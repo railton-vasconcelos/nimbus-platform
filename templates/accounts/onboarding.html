@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_resubmit %}Corrigir Dados{% else %}Complete seu Perfil{% endif %} — Nimbus{% endblock %}
+
+{% block body %}
+<div class="min-h-screen" style="background-color: #09090B;">
+    <!-- Header -->
+    <div class="px-6 pt-12 pb-6">
+        <h1 class="text-2xl font-bold text-white" style="font-family: 'Inter', sans-serif;">
+            {% if is_resubmit %}Corrigir Dados{% else %}Complete seu Perfil{% endif %}
+        </h1>
+        <p class="text-sm mt-3 leading-relaxed" style="font-family: 'Inter', sans-serif; color: #A1A1AA;">
+            {% if is_resubmit %}
+            Atualize as informações solicitadas pela comissão para prosseguirmos com a sua aprovação.
+            {% else %}
+            Para utilizar o transporte universitário, você precisa fornecer as informações abaixo. A liberação ocorrerá após a análise da comissão.
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- Divider -->
+    <div class="h-[2px] w-full" style="background-color: #262D34;"></div>
+
+    <!-- Formulário -->
+    <form method="post" enctype="multipart/form-data" class="px-6 pt-6 pb-12">
+        {% csrf_token %}
+
+        <div class="space-y-5">
+            <!-- Nome Completo -->
+            <div>
+                <label class="block text-sm mb-2" style="font-family: 'Inter', sans-serif; color: #A1A1AA;">
+                    Nome Completo
+                </label>
+                {{ form.nome_completo }}
+                {% if form.nome_completo.errors %}
+                <p class="text-xs mt-1.5" style="color: #FF5963;">{{ form.nome_completo.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- CPF -->
+            <div>
+                <label class="block text-sm mb-2" style="font-family: 'Inter', sans-serif; color: #A1A1AA;">
+                    CPF <span style="color: #FF5963;">*</span>
+                </label>
+                {{ form.cpf }}
+                {% if form.cpf.errors %}
+                <p class="text-xs mt-1.5" style="color: #FF5963;">{{ form.cpf.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Instituição -->
+            <div>
+                <label class="block text-sm mb-2" style="font-family: 'Inter', sans-serif; color: #A1A1AA;">
+                    Instituição de Ensino
+                </label>
+                {{ form.instituicao }}
+                {% if form.instituicao.errors %}
+                <p class="text-xs mt-1.5" style="color: #FF5963;">{{ form.instituicao.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Curso -->
+            <div>
+                <label class="block text-sm mb-2" style="font-family: 'Inter', sans-serif; color: #A1A1AA;">
+                    Curso
+                </label>
+                {{ form.curso }}
+                {% if form.curso.errors %}
+                <p class="text-xs mt-1.5" style="color: #FF5963;">{{ form.curso.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Ano Ingresso / Formatura (lado a lado) -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm mb-2" style="font-family: 'Inter', sans-serif; color: #A1A1AA;">
+                        Ano de Ingresso
+                    </label>
+                    {{ form.ano_ingresso }}
+                    {% if form.ano_ingresso.errors %}
+                    <p class="text-xs mt-1.5" style="color: #FF5963;">{{ form.ano_ingresso.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm mb-2" style="font-family: 'Inter', sans-serif; color: #A1A1AA;">
+                        Ano de Formatura
+                    </label>
+                    {{ form.ano_formatura }}
+                    {% if form.ano_formatura.errors %}
+                    <p class="text-xs mt-1.5" style="color: #FF5963;">{{ form.ano_formatura.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="h-[1px] w-full my-2" style="background-color: #262D34;"></div>
+
+            <!-- Upload RG -->
+            <div>
+                <label class="block text-sm mb-2" style="font-family: 'Inter', sans-serif; color: #A1A1AA;">
+                    Documento de Identidade (RG) <span style="color: #FF5963;">*</span>
+                </label>
+                <div class="upload-card rounded-xl border border-dashed p-4 text-center cursor-pointer transition-colors hover:border-[#10B981]"
+                     style="border-color: #3F3F46; background-color: #18181B;"
+                     onclick="document.getElementById('rg-input').click()">
+                    <div id="rg-preview" class="flex flex-col items-center gap-2">
+                        {% if perfil.rg_url and not form.rg_file.errors %}
+                        <svg class="w-8 h-8" fill="none" stroke="#10B981" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <p class="text-xs" style="color: #10B981;">Documento já enviado</p>
+                        <p class="text-xs" style="color: #5D5D65;">Clique para substituir</p>
+                        {% else %}
+                        <svg class="w-8 h-8" fill="none" stroke="#5D5D65" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                        <p class="text-xs" style="color: #A1A1AA;">Toque para enviar</p>
+                        <p class="text-xs" style="color: #5D5D65;">JPG, PNG ou PDF (máx. 10MB)</p>
+                        {% endif %}
+                    </div>
+                    {{ form.rg_file }}
+                </div>
+                {% if form.rg_file.errors %}
+                <p class="text-xs mt-1.5" style="color: #FF5963;">{{ form.rg_file.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Upload Matrícula -->
+            <div>
+                <label class="block text-sm mb-2" style="font-family: 'Inter', sans-serif; color: #A1A1AA;">
+                    Comprovante de Matrícula <span style="color: #FF5963;">*</span>
+                </label>
+                <div class="upload-card rounded-xl border border-dashed p-4 text-center cursor-pointer transition-colors hover:border-[#10B981]"
+                     style="border-color: #3F3F46; background-color: #18181B;"
+                     onclick="document.getElementById('matricula-input').click()">
+                    <div id="matricula-preview" class="flex flex-col items-center gap-2">
+                        {% if perfil.matricula_url and not form.matricula_file.errors %}
+                        <svg class="w-8 h-8" fill="none" stroke="#10B981" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <p class="text-xs" style="color: #10B981;">Documento já enviado</p>
+                        <p class="text-xs" style="color: #5D5D65;">Clique para substituir</p>
+                        {% else %}
+                        <svg class="w-8 h-8" fill="none" stroke="#5D5D65" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                        <p class="text-xs" style="color: #A1A1AA;">Toque para enviar</p>
+                        <p class="text-xs" style="color: #5D5D65;">JPG, PNG ou PDF (máx. 10MB)</p>
+                        {% endif %}
+                    </div>
+                    {{ form.matricula_file }}
+                </div>
+                {% if form.matricula_file.errors %}
+                <p class="text-xs mt-1.5" style="color: #FF5963;">{{ form.matricula_file.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Botão Enviar -->
+            <div class="pt-4">
+                <button type="submit"
+                        class="w-full py-4 rounded-xl text-white font-semibold text-base transition-all hover:opacity-90 active:scale-[0.98]"
+                        style="font-family: 'Inter', sans-serif; background-color: #10B981;">
+                    {% if is_resubmit %}Reenviar para Análise{% else %}Enviar para Análise{% endif %}
+                </button>
+            </div>
+
+            <!-- Logout -->
+            <div class="text-center pt-2">
+                <a href="{% url 'logout' %}" class="text-sm transition-colors hover:opacity-80" style="color: #FF5963;">
+                    Sair da conta
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+// Preview de arquivo selecionado
+function setupFilePreview(inputId, previewId) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    input.addEventListener('change', function() {
+        const preview = document.getElementById(previewId);
+        if (this.files && this.files[0]) {
+            const file = this.files[0];
+            const sizeMB = (file.size / 1024 / 1024).toFixed(1);
+            preview.innerHTML = `
+                <svg class="w-8 h-8" fill="none" stroke="#10B981" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <p class="text-xs" style="color: #10B981;">${file.name}</p>
+                <p class="text-xs" style="color: #5D5D65;">${sizeMB} MB</p>
+            `;
+        }
+    });
+}
+setupFilePreview('rg-input', 'rg-preview');
+setupFilePreview('matricula-input', 'matricula-preview');
+</script>
+{% endblock %}

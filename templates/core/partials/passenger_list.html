@@ -1,0 +1,43 @@
+{% if passageiros %}
+<div class="space-y-2">
+    {% regroup passageiros by ponto_ida.nome as grupos_ida %}
+    {% regroup passageiros by ponto_volta.nome as grupos_volta %}
+
+    {% if trecho == 'ida' %}
+    {% for grupo in grupos_ida %}
+    <div class="rounded-xl p-3 mb-2" style="background-color: #18181B; border: 1px solid #27272A;">
+        <p class="text-xs font-bold mb-2" style="color: #10B981;">📍 {{ grupo.grouper }}</p>
+        {% for insc in grupo.list %}
+        <div class="flex items-center gap-3 py-1.5">
+            <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background-color: #27272A;">
+                {{ forloop.counter }}
+            </div>
+            <p class="text-sm text-white" style="font-family: 'Inter', sans-serif;">{{ insc.perfil.nome_completo }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+    {% else %}
+    {% for grupo in grupos_volta %}
+    <div class="rounded-xl p-3 mb-2" style="background-color: #18181B; border: 1px solid #27272A;">
+        <p class="text-xs font-bold mb-2" style="color: #10B981;">📍 {{ grupo.grouper }}</p>
+        {% for insc in grupo.list %}
+        <div class="flex items-center gap-3 py-1.5">
+            <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background-color: #27272A;">
+                {{ forloop.counter }}
+            </div>
+            <p class="text-sm text-white" style="font-family: 'Inter', sans-serif;">{{ insc.perfil.nome_completo }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+    {% endif %}
+</div>
+{% else %}
+<div class="text-center py-8">
+    <svg class="w-10 h-10 mx-auto mb-3" fill="none" stroke="#3F3F46" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+    </svg>
+    <p class="text-sm" style="color: #5D5D65; font-family: 'Inter', sans-serif;">Nenhum passageiro confirmado.</p>
+</div>
+{% endif %}

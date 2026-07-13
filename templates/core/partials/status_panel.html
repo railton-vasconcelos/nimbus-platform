@@ -1,0 +1,176 @@
+{% load i18n %}
+<!-- Card principal -->
+<div class="rounded-3xl p-5 mb-4" style="background-color: #18181B; border: 1px solid #27272A;">
+
+    {% if not janela_aberta and not inscricao %}
+    <!-- Janela fechada, sem inscrição -->
+    <div class="text-center py-6">
+        <svg class="w-10 h-10 mx-auto mb-3" fill="none" stroke="#5D5D65" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <p class="text-sm mb-1" style="color: #A1A1AA; font-family: 'Inter', sans-serif;">Inscrições fechadas</p>
+        {% if seconds_until %}
+        <p class="text-2xl font-mono font-bold" style="color: #10B981;" id="countdown-display">--:--:--</p>
+        <p class="text-xs mt-1" style="color: #5D5D65;">até a próxima abertura</p>
+        <script>
+            (function(){
+                let s = {{ seconds_until }};
+                const el = document.getElementById('countdown-display');
+                function update(){
+                    if(s<=0){el.textContent='ABERTO';return;}
+                    const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+                    el.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+                    s--;setTimeout(update,1000);
+                }
+                update();
+            })();
+        </script>
+        {% elif not config %}
+        <p class="text-sm" style="color: #5D5D65;">Período não configurado pelo administrador.</p>
+        {% endif %}
+    </div>
+
+    {% elif janela_aberta and not inscricao %}
+    <!-- Janela aberta, sem inscrição — formulário -->
+    <div>
+        <div class="flex items-center gap-2 mb-4">
+            <div class="w-2 h-2 rounded-full" style="background-color: #10B981;"></div>
+            <p class="text-sm font-semibold" style="color: #10B981; font-family: 'Inter', sans-serif;">Inscrições Abertas</p>
+        </div>
+
+        <form method="post" action="{% url 'inscricao' %}">
+            {% csrf_token %}
+            <!-- IDA -->
+            <div class="mb-4">
+                <div class="flex items-center gap-2 mb-2">
+                    <svg class="w-5 h-5" fill="none" stroke="#10B981" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    <span class="text-sm font-bold" style="color: #10B981;">IDA</span>
+                    <span class="text-xs ml-auto" style="color: #5D5D65;">{{ confirmados_ida }}/{{ capacidade }}</span>
+                </div>
+                <select name="ponto_ida" class="w-full rounded-xl px-4 py-3 text-sm outline-none border" style="background-color: #27272A; color: #FFFFFF; border-color: #3F3F46; font-family: 'Inter', sans-serif;">
+                    <option value="">Não utilizarei</option>
+                    {% for p in pontos_ida %}
+                    <option value="{{ p.id }}">{{ p.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!-- VOLTA -->
+            <div class="mb-5">
+                <div class="flex items-center gap-2 mb-2">
+                    <svg class="w-5 h-5" fill="none" stroke="#10B981" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/></svg>
+                    <span class="text-sm font-bold" style="color: #10B981;">VOLTA</span>
+                    <span class="text-xs ml-auto" style="color: #5D5D65;">{{ confirmados_volta }}/{{ capacidade }}</span>
+                </div>
+                <select name="ponto_volta" class="w-full rounded-xl px-4 py-3 text-sm outline-none border" style="background-color: #27272A; color: #FFFFFF; border-color: #3F3F46; font-family: 'Inter', sans-serif;">
+                    <option value="">Não utilizarei</option>
+                    {% for p in pontos_volta %}
+                    <option value="{{ p.id }}">{{ p.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-xl text-white font-semibold text-sm transition-all hover:opacity-90 active:scale-[0.98]" style="background-color: #10B981; font-family: 'Inter', sans-serif;">
+                Declarar Interesse
+            </button>
+        </form>
+    </div>
+
+    {% elif inscricao %}
+    <!-- Tem inscrição ativa — mostra status -->
+    <div>
+        <!-- IDA -->
+        {% if inscricao.ponto_ida %}
+        <div class="mb-4">
+            <div class="flex items-center gap-2 mb-2">
+                <svg class="w-5 h-5" fill="none" stroke="#10B981" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                <span class="text-sm font-bold" style="color: #10B981;">IDA</span>
+                <span class="text-xs ml-auto" style="color: #5D5D65;">{{ confirmados_ida }}/{{ capacidade }}</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl p-3" style="{% if inscricao.status_ida == 'confirmado' %}background-color: #022C22; border: 1px solid #10B981;{% else %}background-color: #332B1D; border: 1px solid #F59E0B;{% endif %}">
+                <div>
+                    <p class="text-xs" style="color: {% if inscricao.status_ida == 'confirmado' %}#10B981{% else %}#F59E0B{% endif %};">
+                        {% if inscricao.status_ida == 'confirmado' %}✓ Confirmado{% else %}⏳ Lista de Espera #{{ pos_ida }}{% endif %}
+                    </p>
+                    <p class="text-sm text-white mt-0.5">{{ inscricao.ponto_ida.nome }}</p>
+                </div>
+                {% if janela_aberta %}
+                <form method="post" action="{% url 'cancel_trecho' 'ida' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="text-xs px-3 py-1.5 rounded-lg" style="background-color: #3F3F46; color: #A1A1AA;">Cancelar</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- VOLTA -->
+        {% if inscricao.ponto_volta %}
+        <div class="mb-4">
+            <div class="flex items-center gap-2 mb-2">
+                <svg class="w-5 h-5" fill="none" stroke="#10B981" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/></svg>
+                <span class="text-sm font-bold" style="color: #10B981;">VOLTA</span>
+                <span class="text-xs ml-auto" style="color: #5D5D65;">{{ confirmados_volta }}/{{ capacidade }}</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl p-3" style="{% if inscricao.status_volta == 'confirmado' %}background-color: #022C22; border: 1px solid #10B981;{% else %}background-color: #332B1D; border: 1px solid #F59E0B;{% endif %}">
+                <div>
+                    <p class="text-xs" style="color: {% if inscricao.status_volta == 'confirmado' %}#10B981{% else %}#F59E0B{% endif %};">
+                        {% if inscricao.status_volta == 'confirmado' %}✓ Confirmado{% else %}⏳ Lista de Espera #{{ pos_volta }}{% endif %}
+                    </p>
+                    <p class="text-sm text-white mt-0.5">{{ inscricao.ponto_volta.nome }}</p>
+                </div>
+                {% if janela_aberta %}
+                <form method="post" action="{% url 'cancel_trecho' 'volta' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="text-xs px-3 py-1.5 rounded-lg" style="background-color: #3F3F46; color: #A1A1AA;">Cancelar</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Botão gerenciar (se janela aberta) -->
+        {% if janela_aberta %}
+        <div class="mt-2 pt-3" style="border-top: 1px solid #27272A;">
+            <a href="#" onclick="document.getElementById('manage-form').classList.toggle('hidden')" class="text-xs font-semibold" style="color: #4B39EF;">
+                Alterar pontos de embarque
+            </a>
+            <form id="manage-form" method="post" action="{% url 'inscricao' %}" class="hidden mt-3 space-y-3">
+                {% csrf_token %}
+                <select name="ponto_ida" class="w-full rounded-xl px-4 py-2.5 text-sm outline-none border" style="background-color: #27272A; color: #FFFFFF; border-color: #3F3F46;">
+                    <option value="">Não utilizarei IDA</option>
+                    {% for p in pontos_ida %}
+                    <option value="{{ p.id }}" {% if inscricao.ponto_ida_id == p.id %}selected{% endif %}>{{ p.nome }}</option>
+                    {% endfor %}
+                </select>
+                <select name="ponto_volta" class="w-full rounded-xl px-4 py-2.5 text-sm outline-none border" style="background-color: #27272A; color: #FFFFFF; border-color: #3F3F46;">
+                    <option value="">Não utilizarei VOLTA</option>
+                    {% for p in pontos_volta %}
+                    <option value="{{ p.id }}" {% if inscricao.ponto_volta_id == p.id %}selected{% endif %}>{{ p.nome }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="w-full py-2.5 rounded-xl text-white font-semibold text-sm" style="background-color: #4B39EF;">Salvar Alterações</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Info card: horários -->
+{% if config %}
+<div class="rounded-2xl p-4" style="background-color: #18181B; border: 1px solid #27272A;">
+    <div class="flex items-center gap-2 mb-3">
+        <svg class="w-4 h-4" fill="none" stroke="#5D5D65" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-xs font-bold" style="color: #5D5D65;">HORÁRIOS DE PARTIDA</span>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-lg p-2.5 text-center" style="background-color: #27272A;">
+            <p class="text-xs" style="color: #A1A1AA;">IDA</p>
+            <p class="text-base font-bold text-white">{{ config.horario_ida|time:"H:i" }}</p>
+        </div>
+        <div class="rounded-lg p-2.5 text-center" style="background-color: #27272A;">
+            <p class="text-xs" style="color: #A1A1AA;">VOLTA</p>
+            <p class="text-base font-bold text-white">{{ config.horario_volta|time:"H:i" }}</p>
+        </div>
+    </div>
+</div>
+{% endif %}

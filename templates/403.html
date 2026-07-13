@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Acesso Negado — Nimbus{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-zinc-900 flex items-center justify-center px-6">
+    <div class="text-center max-w-sm">
+        <!-- Ícone -->
+        <div class="mx-auto w-16 h-16 bg-red-900/50 border border-red-700 rounded-full flex items-center justify-center mb-6">
+            <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+            </svg>
+        </div>
+
+        <h1 class="text-2xl font-bold text-zinc-100 mb-2">Acesso Negado</h1>
+        <p class="text-zinc-400 mb-8">Você não tem permissão para acessar esta página.</p>
+
+        <a href="/"
+           class="inline-flex items-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-xl transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Voltar ao início
+        </a>
+    </div>
+</div>
+{% endblock %}

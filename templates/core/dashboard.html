@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Nimbus — Dashboard{% endblock %}
+
+{% block content %}
+<div class="px-5 pt-12">
+    <!-- Header: Bem-vindo + ícones -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <p class="text-sm" style="color: #A1A1AA; font-family: 'Inter', sans-serif;">Bem-vindo,</p>
+            <h1 class="text-xl font-bold text-white" style="font-family: 'Inter', sans-serif;">
+                {{ perfil.nome_completo }}
+            </h1>
+        </div>
+        <div class="flex items-center gap-4">
+            {% if perfil.role == 'admin' %}
+            <a href="/admin-painel/" class="text-[#10B981]">
+                <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </a>
+            {% endif %}
+            <a href="{% url 'profile' %}" style="color: #10B981;">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+
+    <!-- Painel de Status (HTMX polling) -->
+    <div id="status-panel"
+         hx-get="/htmx/status-panel/"
+         hx-trigger="every 3s"
+         hx-swap="innerHTML">
+        {% include 'core/partials/status_panel.html' %}
+    </div>
+</div>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+{% endblock %}

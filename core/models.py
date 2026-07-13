@@ -1,0 +1,95 @@
+from django.db import models
+
+
+class ConfiguracaoOnibus(models.Model):
+    """Singleton — configurações globais do ônibus e janela de inscrição."""
+
+    capacidade = models.PositiveIntegerField(default=40)
+    horario_ida = models.TimeField(help_text="Horário de partida IDA")
+    horario_volta = models.TimeField(help_text="Horário de partida VOLTA")
+
+    # Janela de inscrição (recorrência semanal)
+    dia_abertura = models.PositiveSmallIntegerField(help_text="1=seg ... 7=dom")
+    hora_abertura = models.TimeField()
+    dia_fechamento = models.PositiveSmallIntegerField(help_text="1=seg ... 7=dom")
+    hora_fechamento = models.TimeField()
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Configuração do Ônibus'
+        verbose_name_plural = 'Configurações do Ônibus'
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        return cls.objects.filter(pk=1).first()
+
+
+class PontoEmbarque(models.Model):
+    """Ponto de embarque/desembarque gerenciado pelo admin."""
+
+    class Trecho(models.TextChoices):
+        IDA = 'ida', 'IDA'
+        VOLTA = 'volta', 'VOLTA'
+        AMBOS = 'ambos', 'Ambos'
+
+    nome = models.CharField(max_length=100)
+    trecho = models.CharField(max_length=5, choices=Trecho.choices)
+    ordem = models.PositiveIntegerField(default=0)
+    ativo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['ordem', 'nome']
+        unique_together = [('nome', 'trecho')]
+        verbose_name = 'Ponto de Embarque'
+        verbose_name_plural = 'Pontos de Embarque'
+
+    def __str__(self):
+        return f'{self.nome} ({self.get_trecho_display()})'
+
+    @classmethod
+    def ativos_ida(cls):
+        return cls.objects.filter(ativo=True, trecho__in=['ida', 'ambos'])
+
+    @classmethod
+    def ativos_volta(cls):
+        return cls.objects.filter(ativo=True, trecho__in=['volta', 'ambos'])
+
+
+class Inscricao(models.Model):
+    """Inscrição semanal do aluno no ônibus."""
+
+    class Status(models.TextChoices):
+        CONFIRMADO = 'confirmado', 'Confirmado'
+        LISTA_ESPERA = 'lista_espera', 'Lista de Espera'
+
+    perfil = models.ForeignKey(
+        'accounts.Perfil', on_delete=models.CASCADE, related_name='inscricoes'
+    )
+    ponto_ida = models.ForeignKey(
+        PontoEmbarque, on_delete=models.SET_NULL, null=True, blank=True, related_name='inscricoes_ida'
+    )
+    ponto_volta = models.ForeignKey(
+        PontoEmbarque, on_delete=models.SET_NULL, null=True, blank=True, related_name='inscricoes_volta'
+    )
+    status_ida = models.CharField(max_length=12, choices=Status.choices, blank=True)
+    status_volta = models.CharField(max_length=12, choices=Status.choices, blank=True)
+    ordem_chegada_ida = models.DateTimeField(null=True, blank=True)
+    ordem_chegada_volta = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Inscrição'
+        verbose_name_plural = 'Inscrições'
+        constraints = [
+            models.UniqueConstraint(fields=['perfil'], name='unique_inscricao_por_perfil')
+        ]
+
+    def __str__(self):
+        return f'{self.perfil} - IDA:{self.status_ida} VOLTA:{self.status_volta}'

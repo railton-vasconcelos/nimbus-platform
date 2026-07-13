@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+
+{% block title %}Nimbus — Acesso{% endblock %}
+
+{% block head_extra %}
+<style>
+    /* Cores exatas do FlutterFlow dark theme */
+    :root {
+        --ff-primary: #4B39EF;
+        --ff-secondary: #39D2C0;
+        --ff-tertiary: #EE8B60;
+        --ff-alternate: #262D34;
+        --ff-primary-text: #FFFFFF;
+        --ff-secondary-text: #95A1AC;
+        --ff-primary-bg: #1D2428;
+        --ff-secondary-bg: #14181B;
+        --ff-error: #FF5963;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(80px) scale(0.8); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-up {
+        animation: fadeUp 0.4s ease-in-out forwards;
+    }
+    @keyframes fadeInContent {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-content {
+        animation: fadeInContent 0.4s ease-in-out 0.3s forwards;
+        opacity: 0;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex flex-col" style="background-color: var(--ff-secondary-bg);">
+    <!-- Stack layout como no Flutter -->
+    <div class="relative flex-1">
+        <!-- Header background com "NIMBUS" -->
+        <div class="mx-8 mt-0">
+            <div class="w-full h-[230px] rounded-2xl flex items-center justify-center" style="background-color: var(--ff-secondary-bg);">
+                <p class="text-white text-2xl font-normal pb-[72px]" style="font-family: 'Outfit', sans-serif;">
+                    NIMBUS
+                </p>
+            </div>
+        </div>
+
+        <!-- Card principal (sobreposto ao header, começa em top: 170px) -->
+        <div class="absolute top-[170px] left-0 right-0 px-3">
+            <div class="w-full max-w-[570px] mx-auto rounded-xl shadow-lg border-2 animate-fade-up"
+                 style="background-color: var(--ff-secondary-bg); border-color: var(--ff-primary-bg);">
+                
+                <!-- Tab bar -->
+                <div class="pt-3">
+                    <div class="flex justify-center" id="auth-tabs">
+                        <button onclick="switchTab('login')" id="tab-login"
+                                class="px-8 py-3 text-base font-medium border-b-[3px] transition-colors"
+                                style="font-family: 'Outfit', sans-serif; color: var(--ff-primary-text); border-color: var(--ff-primary);">
+                            Acessar
+                        </button>
+                        <button onclick="switchTab('register')" id="tab-register"
+                                class="px-8 py-3 text-base font-medium border-b-[3px] border-transparent transition-colors"
+                                style="font-family: 'Outfit', sans-serif; color: var(--ff-secondary-text);">
+                            Criar Conta
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Login -->
+                <div id="panel-login" class="px-6 pt-4 pb-6 animate-content">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-normal text-white" style="font-family: 'Outfit', sans-serif;">Bem-vindo</h2>
+                        <p class="text-sm mt-1" style="font-family: 'Inter', sans-serif; color: var(--ff-secondary-text);">
+                            Preencha as informações abaixo para acessar sua conta.
+                        </p>
+                    </div>
+
+                    {% if login_form.non_field_errors %}
+                    <div class="mb-4 p-3 rounded-xl text-sm" style="background-color: rgba(255,89,99,0.15); border: 1px solid var(--ff-error); color: var(--ff-error);">
+                        {% for error in login_form.non_field_errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'login' %}" class="space-y-4">
+                        {% csrf_token %}
+                        <!-- Email -->
+                        <div>
+                            <input type="email" name="email" placeholder="Email"
+                                   value="{{ login_form.email.value|default:'' }}"
+                                   autocomplete="email" required
+                                   class="w-full rounded-full px-6 py-4 text-base outline-none transition-colors border-2"
+                                   style="font-family: 'Inter', sans-serif; background-color: var(--ff-secondary-bg); color: var(--ff-primary-text); border-color: var(--ff-primary-bg);"
+                                   onfocus="this.style.borderColor='var(--ff-primary)'"
+                                   onblur="this.style.borderColor='var(--ff-primary-bg)'">
+                            {% if login_form.email.errors %}
+                            <p class="text-xs mt-1.5 pl-6" style="color: var(--ff-error);">{{ login_form.email.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <!-- Senha -->
+                        <div class="relative">
+                            <input type="password" name="password" id="login-pw" placeholder="Senha"
+                                   autocomplete="current-password" required
+                                   class="w-full rounded-full px-6 py-4 text-base outline-none transition-colors border-2 pr-12"
+                                   style="font-family: 'Inter', sans-serif; background-color: var(--ff-secondary-bg); color: var(--ff-primary-text); border-color: var(--ff-alternate);"
+                                   onfocus="this.style.borderColor='var(--ff-primary)'"
+                                   onblur="this.style.borderColor='var(--ff-alternate)'">
+                            <button type="button" onclick="togglePw('login-pw', this)" class="absolute right-4 top-1/2 -translate-y-1/2" style="color: var(--ff-secondary-text);">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            </button>
+                            {% if login_form.password.errors %}
+                            <p class="text-xs mt-1.5 pl-6" style="color: var(--ff-error);">{{ login_form.password.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Botão Acessar -->
+                        <div class="flex justify-center pt-2">
+                            <button type="submit"
+                                    class="w-[230px] h-[52px] rounded-full text-white font-medium shadow-md transition-all hover:opacity-90 active:scale-95"
+                                    style="font-family: 'Outfit', sans-serif; background-color: var(--ff-primary);">
+                                Acessar
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Esqueceu a senha -->
+                    <div class="flex justify-center mt-4">
+                        <a href="/conta/senha/reset/"
+                           class="px-8 py-2.5 rounded-full font-bold text-sm transition-colors"
+                           style="font-family: 'Inter', sans-serif; color: var(--ff-primary-text); background-color: var(--ff-secondary-bg);">
+                            Esqueceu a senha?
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Criar Conta -->
+                <div id="panel-register" class="px-6 pt-4 pb-6 hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-normal text-white" style="font-family: 'Outfit', sans-serif;">Criar Conta</h2>
+                        <p class="text-sm mt-1" style="font-family: 'Inter', sans-serif; color: var(--ff-secondary-text);">
+                            Cadastre-se para utilizar o Ônibus Universitário.
+                        </p>
+                    </div>
+
+                    {% if register_form.non_field_errors %}
+                    <div class="mb-4 p-3 rounded-xl text-sm" style="background-color: rgba(255,89,99,0.15); border: 1px solid var(--ff-error); color: var(--ff-error);">
+                        {% for error in register_form.non_field_errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'register' %}" class="space-y-4">
+                        {% csrf_token %}
+                        <!-- Email -->
+                        <div>
+                            <input type="email" name="email" placeholder="Email"
+                                   value="{{ register_form.email.value|default:'' }}"
+                                   autocomplete="email" required
+                                   class="w-full rounded-full px-6 py-4 text-base outline-none transition-colors border-2"
+                                   style="font-family: 'Inter', sans-serif; background-color: var(--ff-secondary-bg); color: var(--ff-primary-text); border-color: var(--ff-primary-bg);"
+                                   onfocus="this.style.borderColor='var(--ff-primary)'"
+                                   onblur="this.style.borderColor='var(--ff-primary-bg)'">
+                            {% if register_form.email.errors %}
+                            <p class="text-xs mt-1.5 pl-6" style="color: var(--ff-error);">{{ register_form.email.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <!-- Senha -->
+                        <div class="relative">
+                            <input type="password" name="password" id="reg-pw" placeholder="Senha"
+                                   autocomplete="new-password" required minlength="8"
+                                   class="w-full rounded-full px-6 py-4 text-base outline-none transition-colors border-2 pr-12"
+                                   style="font-family: 'Inter', sans-serif; background-color: var(--ff-secondary-bg); color: var(--ff-primary-text); border-color: var(--ff-alternate);"
+                                   onfocus="this.style.borderColor='var(--ff-primary)'"
+                                   onblur="this.style.borderColor='var(--ff-alternate)'">
+                            <button type="button" onclick="togglePw('reg-pw', this)" class="absolute right-4 top-1/2 -translate-y-1/2" style="color: var(--ff-secondary-text);">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            </button>
+                            {% if register_form.password.errors %}
+                            <p class="text-xs mt-1.5 pl-6" style="color: var(--ff-error);">{{ register_form.password.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <!-- Confirmar senha -->
+                        <div class="relative">
+                            <input type="password" name="password_confirm" id="reg-pw-confirm" placeholder="Confirmar Senha"
+                                   autocomplete="new-password" required minlength="8"
+                                   class="w-full rounded-full px-6 py-4 text-base outline-none transition-colors border-2 pr-12"
+                                   style="font-family: 'Inter', sans-serif; background-color: var(--ff-secondary-bg); color: var(--ff-primary-text); border-color: var(--ff-alternate);"
+                                   onfocus="this.style.borderColor='var(--ff-primary)'"
+                                   onblur="this.style.borderColor='var(--ff-alternate)'">
+                            <button type="button" onclick="togglePw('reg-pw-confirm', this)" class="absolute right-4 top-1/2 -translate-y-1/2" style="color: var(--ff-secondary-text);">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            </button>
+                            {% if register_form.password_confirm.errors %}
+                            <p class="text-xs mt-1.5 pl-6" style="color: var(--ff-error);">{{ register_form.password_confirm.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Botão Criar Conta -->
+                        <div class="flex justify-center pt-2">
+                            <button type="submit"
+                                    class="w-[230px] h-[52px] rounded-full text-white font-medium shadow-md transition-all hover:opacity-90 active:scale-95"
+                                    style="font-family: 'Outfit', sans-serif; background-color: var(--ff-primary);">
+                                Criar Conta
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Google Fonts (Outfit + Inter — mesmas do FlutterFlow) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+    function switchTab(tab) {
+        const loginPanel = document.getElementById('panel-login');
+        const registerPanel = document.getElementById('panel-register');
+        const loginTab = document.getElementById('tab-login');
+        const registerTab = document.getElementById('tab-register');
+
+        if (tab === 'login') {
+            loginPanel.classList.remove('hidden');
+            registerPanel.classList.add('hidden');
+            loginTab.style.color = 'var(--ff-primary-text)';
+            loginTab.style.borderColor = 'var(--ff-primary)';
+            registerTab.style.color = 'var(--ff-secondary-text)';
+            registerTab.style.borderColor = 'transparent';
+        } else {
+            registerPanel.classList.remove('hidden');
+            loginPanel.classList.add('hidden');
+            registerTab.style.color = 'var(--ff-primary-text)';
+            registerTab.style.borderColor = 'var(--ff-primary)';
+            loginTab.style.color = 'var(--ff-secondary-text)';
+            loginTab.style.borderColor = 'transparent';
+        }
+    }
+
+    function togglePw(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            btn.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>';
+        } else {
+            input.type = 'password';
+            btn.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>';
+        }
+    }
+
+    // Se veio com erro no registro, abre a tab de registro
+    {% if register_form.errors %}
+    switchTab('register');
+    {% endif %}
+    {% if active_tab_auth == 'register' %}
+    switchTab('register');
+    {% endif %}
+</script>
+{% endblock %}

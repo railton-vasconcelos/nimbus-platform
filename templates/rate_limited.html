@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Muitas tentativas — Nimbus{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex items-center justify-center px-6" style="background-color: #09090B;">
+    <div class="text-center max-w-sm">
+        <div class="mx-auto w-16 h-16 rounded-full flex items-center justify-center mb-6" style="background-color: rgba(249,207,88,0.15); border: 1px solid #F9CF58;">
+            <svg class="w-8 h-8" fill="none" stroke="#F9CF58" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <h1 class="text-2xl font-normal text-white mb-2" style="font-family: 'Outfit', sans-serif;">Muitas tentativas</h1>
+        <p class="text-sm mb-8" style="font-family: 'Inter', sans-serif; color: #95A1AC;">
+            Aguarde {{ wait_minutes }} minutos antes de tentar novamente.
+        </p>
+        <a href="{% url 'login' %}" class="inline-block px-8 py-3 rounded-full text-white font-medium" style="background-color: #4B39EF; font-family: 'Outfit', sans-serif;">
+            Voltar
+        </a>
+    </div>
+</div>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+{% endblock %}
