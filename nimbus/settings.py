@@ -23,7 +23,7 @@ INSTALLED_APPS = [
     # Apps do projeto (habilitados conforme são criados)
     'accounts',
     'core',
-    # 'attendance',
+    'attendance',
     # 'admin_panel',
     # 'informes',
 ]

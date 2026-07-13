@@ -1,0 +1,21 @@
+{% load attendance_tags %}
+{% for insc in passageiros %}
+<div class="flex items-center justify-between rounded-xl px-4 py-3" style="background-color: #18181B; border: 1px solid #27272A;">
+    <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background-color: #27272A;">
+            {{ forloop.counter }}
+        </div>
+        <div>
+            <p class="text-sm font-medium text-white" style="font-family: 'Inter', sans-serif;">{{ insc.perfil.nome_completo }}</p>
+            <p class="text-[10px]" style="color: #5D5D65;">
+                {% if trecho == 'ida' %}{{ insc.ponto_ida.nome }}{% else %}{{ insc.ponto_volta.nome }}{% endif %}
+            </p>
+        </div>
+    </div>
+    {% include 'attendance/partials/checkbox.html' with chamada=chamadas|get_item:insc.perfil_id perfil_id=insc.perfil_id trecho=trecho %}
+</div>
+{% empty %}
+<div class="text-center py-8">
+    <p class="text-sm" style="color: #5D5D65;">Nenhum passageiro confirmado.</p>
+</div>
+{% endfor %}
