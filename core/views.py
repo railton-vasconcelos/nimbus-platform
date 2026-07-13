@@ -193,6 +193,8 @@ class StatusPanelFragment(LoginRequiredMixin, View):
             'pos_ida': QueueService.get_wait_position(inscricao, 'ida') if inscricao and inscricao.status_ida == 'lista_espera' else 0,
             'pos_volta': QueueService.get_wait_position(inscricao, 'volta') if inscricao and inscricao.status_volta == 'lista_espera' else 0,
             'seconds_until': TimeWindowEngine.seconds_until_next() if not TimeWindowEngine.is_open() else None,
+            'pontos_ida': PontoEmbarque.ativos_ida(),
+            'pontos_volta': PontoEmbarque.ativos_volta(),
         }
         return render(request, 'core/partials/status_panel.html', context)
 
