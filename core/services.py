@@ -1,6 +1,6 @@
 from django.utils import timezone
 from django.db import transaction
-from datetime import timedelta
+from datetime import timedelta, datetime, time as dt_time
 from .models import ConfiguracaoOnibus, Inscricao
 
 
@@ -61,6 +61,79 @@ class TimeWindowEngine:
             return None
         diff = nxt - timezone.localtime()
         return max(0, int(diff.total_seconds()))
+
+
+class ManagementWindowEngine:
+    """
+    Avalia se o aluno pode gerenciar/cancelar sua inscrição.
+    
+    O botão fica disponível SEMPRE, EXCETO durante o blackout de cada trecho:
+    [dia_viagem + horário_viagem - minutos_antes, dia_viagem + horário_viagem + minutos_apos]
+    
+    Como IDA e VOLTA podem ser em dias diferentes (ex: ida sexta 22h, volta domingo 17h),
+    o blackout é calculado para o próximo ou atual dia da viagem na semana.
+    """
+
+    @classmethod
+    def can_manage_ida(cls) -> bool:
+        config = ConfiguracaoOnibus.load()
+        if not config:
+            return False
+        return cls._is_outside_blackout(
+            config.dia_viagem_ida,
+            config.horario_ida,
+            config.minutos_fechar_antes_ida,
+            config.minutos_reabrir_apos_ida,
+        )
+
+    @classmethod
+    def can_manage_volta(cls) -> bool:
+        config = ConfiguracaoOnibus.load()
+        if not config:
+            return False
+        return cls._is_outside_blackout(
+            config.dia_viagem_volta,
+            config.horario_volta,
+            config.minutos_fechar_antes_volta,
+            config.minutos_reabrir_apos_volta,
+        )
+
+    @classmethod
+    def can_manage(cls) -> bool:
+        """Retorna True se pelo menos um trecho pode ser gerenciado."""
+        return cls.can_manage_ida() or cls.can_manage_volta()
+
+    @classmethod
+    def _is_outside_blackout(cls, dia_viagem, horario_viagem, minutos_antes, minutos_apos) -> bool:
+        """
+        Verifica se agora está FORA do blackout semanal.
+        Calcula a viagem mais próxima (esta semana ou próxima) e checa.
+        """
+        now = timezone.localtime()
+        current_weekday = now.isoweekday()
+
+        # Dias até o dia da viagem (pode ser 0 se é hoje)
+        days_until = (dia_viagem - current_weekday) % 7
+
+        # Data da viagem esta semana
+        viagem_date = now.date() + timedelta(days=days_until)
+        viagem_dt = datetime.combine(viagem_date, horario_viagem)
+        viagem_dt = timezone.make_aware(viagem_dt, timezone.get_current_timezone())
+
+        blackout_start = viagem_dt - timedelta(minutes=minutos_antes)
+        blackout_end = viagem_dt + timedelta(minutes=minutos_apos)
+
+        # Checa blackout desta semana
+        if blackout_start <= now <= blackout_end:
+            return False
+
+        # Também checar a viagem da semana passada (caso o blackout_end ainda não passou)
+        viagem_dt_prev = viagem_dt - timedelta(days=7)
+        blackout_end_prev = viagem_dt_prev + timedelta(minutes=minutos_apos)
+        if viagem_dt_prev - timedelta(minutes=minutos_antes) <= now <= blackout_end_prev:
+            return False
+
+        return True
 
 
 class QueueService:

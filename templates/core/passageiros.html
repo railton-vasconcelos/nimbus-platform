@@ -1,39 +1,68 @@
 {% extends 'base.html' %}
 
-{% block title %}Passageiros — Nimbus{% endblock %}
+{% block title %}Lista de Passageiros — Nimbus{% endblock %}
 
 {% block content %}
-<div class="px-5 pt-12">
-    <h1 class="text-xl font-bold text-white mb-6" style="font-family: 'Inter', sans-serif;">Lista de Passageiros</h1>
+<div class="px-5 pt-12 pb-24">
+    <h1 class="text-lg font-bold text-white mb-5" style="font-family: 'Inter', sans-serif; letter-spacing: 0.5px;">LISTA DE PASSAGEIROS</h1>
 
     <!-- Abas IDA/VOLTA -->
-    <div class="flex gap-2 mb-4">
-        <button hx-get="/passageiros/?trecho=ida"
-                hx-target="#passageiros-content"
-                hx-push-url="false"
-                class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-colors {% if trecho == 'ida' %}text-white{% endif %}"
-                style="{% if trecho == 'ida' %}background-color: #10B981;{% else %}background-color: #27272A; color: #A1A1AA;{% endif %} font-family: 'Inter', sans-serif;">
-            IDA ({{ total_ida }})
-        </button>
-        <button hx-get="/passageiros/?trecho=volta"
-                hx-target="#passageiros-content"
-                hx-push-url="false"
-                class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-colors {% if trecho == 'volta' %}text-white{% endif %}"
-                style="{% if trecho == 'volta' %}background-color: #10B981;{% else %}background-color: #27272A; color: #A1A1AA;{% endif %} font-family: 'Inter', sans-serif;">
-            VOLTA ({{ total_volta }})
-        </button>
+    <div class="flex rounded-xl overflow-hidden mb-4" style="background-color: #27272A;">
+        <a href="/passageiros/?trecho=ida"
+           class="flex-1 py-3 text-center text-sm font-bold transition-colors"
+           style="{% if trecho == 'ida' %}background-color: #3F3F46; color: #10B981;{% else %}color: #71717A;{% endif %} font-family: 'Inter', sans-serif;">
+            IDA
+        </a>
+        <a href="/passageiros/?trecho=volta"
+           class="flex-1 py-3 text-center text-sm font-bold transition-colors"
+           style="{% if trecho == 'volta' %}background-color: #3F3F46; color: #10B981;{% else %}color: #71717A;{% endif %} font-family: 'Inter', sans-serif;">
+            VOLTA
+        </a>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="flex rounded-xl overflow-hidden mb-4" style="background-color: #27272A;">
+        <div class="flex-1 text-center py-3 border-r" style="border-color: #3F3F46;">
+            <p class="text-[10px] font-bold tracking-wider" style="color: #71717A;">CONFIRMADOS</p>
+            <p class="text-lg font-bold text-white">{{ total_confirmados }}</p>
+        </div>
+        <div class="flex-1 text-center py-3 border-r" style="border-color: #3F3F46;">
+            <p class="text-[10px] font-bold tracking-wider" style="color: #71717A;">POS. GERAL</p>
+            <p class="text-lg font-bold" style="color: #10B981;">{{ pos_geral }}</p>
+        </div>
+        {% if pos_espera > 0 %}
+        <div class="flex-1 text-center py-3 border-r" style="border-color: #3F3F46;">
+            <p class="text-[10px] font-bold tracking-wider" style="color: #71717A;">POS. ESPERA</p>
+            <p class="text-lg font-bold" style="color: #F59E0B;">{{ pos_espera }}</p>
+        </div>
+        {% endif %}
+        <div class="flex-1 text-center py-3">
+            <p class="text-[10px] font-bold tracking-wider" style="color: #71717A;">NA ESPERA</p>
+            <p class="text-lg font-bold" style="color: #F59E0B;">{{ total_espera }}</p>
+        </div>
+    </div>
+
+    <!-- Filtro por ponto -->
+    <div class="flex gap-2 mb-5 justify-center flex-wrap">
+        {% for ponto in pontos %}
+        <a href="/passageiros/?trecho={{ trecho }}{% if ponto_filter != ponto.id|stringformat:'d' %}&ponto={{ ponto.id }}{% endif %}"
+           class="px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+           style="{% if ponto_filter == ponto.id|stringformat:'d' %}background-color: #3F3F46; color: #FFFFFF;{% else %}background-color: #27272A; color: #A1A1AA;{% endif %}">
+            {{ ponto.nome }}
+        </a>
+        {% endfor %}
     </div>
 
     <!-- Busca -->
-    <input type="text" name="q" value="{{ busca }}" placeholder="Buscar por nome..."
-           hx-get="/passageiros/?trecho={{ trecho }}"
-           hx-target="#passageiros-content"
-           hx-trigger="keyup changed delay:300ms"
-           hx-include="[name='q']"
-           class="w-full rounded-xl px-4 py-3 text-sm outline-none border mb-4"
-           style="background-color: #27272A; color: #FFFFFF; border-color: #3F3F46; font-family: 'Inter', sans-serif;"
-           onfocus="this.style.borderColor='#10B981'"
-           onblur="this.style.borderColor='#3F3F46'">
+    <div class="mb-4" style="display: none;">
+        <input type="text" name="q" value="{{ busca }}" placeholder="Buscar por nome..."
+               hx-get="/passageiros/?trecho={{ trecho }}{% if ponto_filter %}&ponto={{ ponto_filter }}{% endif %}"
+               hx-target="#passageiros-content"
+               hx-trigger="keyup changed delay:300ms"
+               hx-include="[name='q']"
+               class="w-full rounded-xl px-4 py-3 text-sm outline-none"
+               style="background-color: #27272A; color: #FFFFFF; border: 1px solid #3F3F46; font-family: 'Inter', sans-serif;">
+    </div>
 
     <!-- Lista -->
     <div id="passageiros-content">

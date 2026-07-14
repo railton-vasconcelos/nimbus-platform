@@ -1,0 +1,41 @@
+"""Utility para envio de Web Push Notifications via pywebpush."""
+
+import json
+import logging
+
+from pywebpush import webpush, WebPushException
+from django.conf import settings
+
+logger = logging.getLogger(__name__)
+
+
+def send_push_notification(subscription_info, title, body):
+    """
+    Envia uma push notification para o subscription_info fornecido.
+
+    Args:
+        subscription_info: dict com endpoint, keys.p256dh e keys.auth
+        title: título da notificação
+        body: corpo da notificação
+
+    Returns:
+        True se enviou com sucesso, False caso contrário.
+    """
+    if not subscription_info:
+        return False
+
+    if not settings.VAPID_PRIVATE_KEY:
+        logger.warning("VAPID_PRIVATE_KEY não configurada. Push não enviado.")
+        return False
+
+    try:
+        webpush(
+            subscription_info=subscription_info,
+            data=json.dumps({"title": title, "body": body}),
+            vapid_private_key=settings.VAPID_PRIVATE_KEY,
+            vapid_claims={"sub": f"mailto:{settings.VAPID_EMAIL}"},
+        )
+        return True
+    except WebPushException as e:
+        logger.error(f"Erro ao enviar push: {e}")
+        return False

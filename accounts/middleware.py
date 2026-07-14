@@ -78,7 +78,7 @@ class RoleAccessMiddleware:
                 )
 
         if path.startswith('/chamada/'):
-            if perfil.role not in ('admin', 'chamada'):
+            if perfil.role not in ('admin', 'chamada', 'chamada_est'):
                 return HttpResponseForbidden(
                     render_to_string('403.html', request=request)
                 )
@@ -94,8 +94,8 @@ class RateLimitMiddleware:
     """
 
     LIMITS = {
-        '/conta/login/': {'max': 5, 'window': 900},
-        '/conta/senha/reset/': {'max': 3, 'window': 900},
+        '/conta/login/': {'max': 20, 'window': 900},
+        '/conta/senha/reset/': {'max': 10, 'window': 900},
     }
 
     def __init__(self, get_response):
@@ -125,7 +125,8 @@ class RateLimitMiddleware:
         return self.get_response(request)
 
     def _get_client_ip(self, request):
-        x_forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
-        if x_forwarded:
-            return x_forwarded.split(',')[0].strip()
-        return request.META.get('REMOTE_ADDR')
+        # SECURITY: Only trust X-Forwarded-For if behind a known reverse proxy.
+        # In production, configure SECURE_PROXY_SSL_HEADER and use only REMOTE_ADDR
+        # or the first entry set by your trusted proxy.
+        # Fallback to REMOTE_ADDR to prevent spoofing via X-Forwarded-For.
+        return request.META.get('REMOTE_ADDR', '127.0.0.1')

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Gestão de Cadastros{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-zinc-900 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'admin_panel:admin_dashboard' %}" class="text-zinc-400 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            <h1 class="text-2xl font-bold text-white">Gestão de Cadastros</h1>
+        </div>
+
+        <!-- Tabs de status -->
+        <div class="flex gap-1 mb-4 bg-zinc-800 rounded-xl p-1">
+            <a href="?status=pendente"
+               class="flex-1 text-center py-2.5 px-4 rounded-lg text-sm font-medium transition-colors
+                      {% if status_atual == 'pendente' %}bg-emerald-600 text-white{% else %}text-zinc-400 hover:text-white{% endif %}">
+                Pendentes
+            </a>
+            <a href="?status=aprovado"
+               class="flex-1 text-center py-2.5 px-4 rounded-lg text-sm font-medium transition-colors
+                      {% if status_atual == 'aprovado' %}bg-emerald-600 text-white{% else %}text-zinc-400 hover:text-white{% endif %}">
+                Aprovados
+            </a>
+            <a href="?status=reprovado"
+               class="flex-1 text-center py-2.5 px-4 rounded-lg text-sm font-medium transition-colors
+                      {% if status_atual == 'reprovado' %}bg-emerald-600 text-white{% else %}text-zinc-400 hover:text-white{% endif %}">
+                Reprovados
+            </a>
+        </div>
+
+        <!-- Campo de busca HTMX -->
+        <div class="mb-4">
+            <input type="text"
+                   name="q"
+                   placeholder="Buscar por nome ou email..."
+                   class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                   hx-get="{% url 'admin_panel:htmx_cadastros_search' %}?status={{ status_atual }}"
+                   hx-trigger="keyup changed delay:300ms"
+                   hx-target="#cadastros-list"
+                   hx-include="this"
+                   autocomplete="off">
+        </div>
+
+        <!-- Lista de cadastros -->
+        <div id="cadastros-list">
+            {% include 'admin_panel/partials/cadastro_card.html' %}
+        </div>
+    </div>
+</div>
+{% endblock %}

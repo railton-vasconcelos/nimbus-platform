@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Reset Semestral{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-zinc-900 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'admin_panel:admin_dashboard' %}" class="text-zinc-400 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            <h1 class="text-2xl font-bold text-white">Reset Semestral</h1>
+        </div>
+
+        <!-- Warning Banner -->
+        <div class="bg-yellow-900/30 border border-yellow-600/50 rounded-xl p-4 mb-6">
+            <div class="flex items-start gap-3">
+                <svg class="w-6 h-6 text-yellow-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                </svg>
+                <div>
+                    <p class="text-yellow-200 font-semibold">Atenção: Esta ação é irreversível</p>
+                    <p class="text-yellow-300/80 text-sm mt-1">
+                        O reset semestral irá <strong>deletar os comprovantes de matrícula</strong> dos alunos aprovados
+                        nas instituições selecionadas, limpar o campo de matrícula e alterar o status para
+                        <strong>incompleto</strong>. Os dados pessoais (RG, nome, CPF, curso) serão mantidos.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        {% if janela_aberta %}
+        <!-- Error: janela aberta -->
+        <div class="bg-red-900/30 border border-red-600/50 rounded-xl p-4 mb-6">
+            <div class="flex items-center gap-3">
+                <svg class="w-6 h-6 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636"/>
+                </svg>
+                <p class="text-red-200">
+                    Não é possível executar o reset enquanto a <strong>janela de inscrição está aberta</strong>.
+                    Aguarde o fechamento para prosseguir.
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Messages -->
+        {% if messages %}
+        {% for message in messages %}
+        <div class="mb-4 p-4 rounded-xl border
+            {% if message.tags == 'success' %}bg-emerald-900/30 border-emerald-600/50 text-emerald-200
+            {% elif message.tags == 'error' %}bg-red-900/30 border-red-600/50 text-red-200
+            {% else %}bg-zinc-800 border-zinc-700 text-zinc-200{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if instituicoes %}
+        <form method="post" action="{% url 'admin_panel:admin_reset_semestre' %}" id="reset-form">
+            {% csrf_token %}
+
+            <!-- Lista de instituições -->
+            <div class="bg-zinc-800 border border-zinc-700 rounded-xl overflow-hidden mb-6">
+                <div class="px-4 py-3 border-b border-zinc-700">
+                    <h2 class="text-white font-semibold">Selecione as instituições</h2>
+                </div>
+                <div class="divide-y divide-zinc-700">
+                    {% for inst in instituicoes %}
+                    <label class="flex items-center justify-between px-4 py-3 hover:bg-zinc-700/50 cursor-pointer transition-colors">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" name="instituicoes" value="{{ inst.instituicao }}"
+                                   class="w-5 h-5 rounded bg-zinc-700 border-zinc-600 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-0"
+                                   {% if janela_aberta %}disabled{% endif %}>
+                            <span class="text-zinc-100">{{ inst.instituicao }}</span>
+                        </div>
+                        <span class="text-sm text-zinc-400">
+                            {{ inst.total }} aluno{{ inst.total|pluralize:"s" }}
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Botão de submit -->
+            <button type="button"
+                    id="btn-reset"
+                    {% if janela_aberta %}disabled{% endif %}
+                    class="w-full py-3 px-4 rounded-xl font-semibold text-white transition-colors
+                           {% if janela_aberta %}bg-zinc-700 cursor-not-allowed opacity-50
+                           {% else %}bg-red-600 hover:bg-red-700 active:bg-red-800{% endif %}">
+                Executar Reset Semestral
+            </button>
+        </form>
+        {% else %}
+        <!-- Nenhuma instituição -->
+        <div class="bg-zinc-800 border border-zinc-700 rounded-xl p-8 text-center">
+            <p class="text-zinc-400">Nenhuma instituição com alunos aprovados encontrada.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal de confirmação -->
+<div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 px-4">
+    <div class="bg-zinc-800 border border-zinc-700 rounded-2xl p-6 max-w-md w-full">
+        <h3 class="text-lg font-bold text-white mb-2">Confirmar Reset Semestral</h3>
+        <p class="text-zinc-300 text-sm mb-6">
+            Tem certeza que deseja executar o reset semestral? Os comprovantes de matrícula serão
+            <strong class="text-red-400">permanentemente deletados</strong> e os alunos precisarão
+            enviar novos documentos.
+        </p>
+        <div class="flex gap-3">
+            <button type="button" id="btn-cancel"
+                    class="flex-1 py-2.5 px-4 rounded-xl bg-zinc-700 text-zinc-200 font-medium hover:bg-zinc-600 transition-colors">
+                Cancelar
+            </button>
+            <button type="button" id="btn-confirm"
+                    class="flex-1 py-2.5 px-4 rounded-xl bg-red-600 text-white font-medium hover:bg-red-700 transition-colors">
+                Confirmar Reset
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    const btnReset = document.getElementById('btn-reset');
+    const modal = document.getElementById('confirm-modal');
+    const btnCancel = document.getElementById('btn-cancel');
+    const btnConfirm = document.getElementById('btn-confirm');
+    const form = document.getElementById('reset-form');
+
+    if (btnReset && modal && form) {
+        btnReset.addEventListener('click', function() {
+            // Verificar se pelo menos uma checkbox está marcada
+            const checked = form.querySelectorAll('input[name="instituicoes"]:checked');
+            if (checked.length === 0) {
+                alert('Selecione pelo menos uma instituição.');
+                return;
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+
+        btnCancel.addEventListener('click', function() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        });
+
+        btnConfirm.addEventListener('click', function() {
+            form.submit();
+        });
+
+        // Fechar modal ao clicar fora
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}

@@ -12,7 +12,7 @@
         <p class="text-sm mb-6" style="font-family: 'Inter', sans-serif; color: #95A1AC;">
             Seu cadastro foi enviado e está sendo analisado pela comissão. Você receberá acesso assim que aprovado.
         </p>
-        <a href="{% url 'logout' %}" class="text-sm" style="color: #FF5963;">Sair</a>
+        <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button type="submit" class="text-sm bg-transparent border-none cursor-pointer" style="color: #FF5963;">Sair</button></form>
     </div>
 </div>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">

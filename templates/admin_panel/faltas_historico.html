@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Histórico de Faltas{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-zinc-900 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'admin_panel:admin_dashboard' %}" class="text-zinc-400 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            <div>
+                <h1 class="text-2xl font-bold text-white">Histórico de Faltas</h1>
+                <p class="text-zinc-400 text-sm">{{ perfil.nome_completo }} &mdash; {{ perfil.user.email }}</p>
+            </div>
+        </div>
+
+        <!-- Seção Faltas -->
+        <section class="mb-8">
+            <h2 class="text-lg font-semibold text-white mb-4">Faltas</h2>
+
+            {% if faltas %}
+                <div class="space-y-3">
+                    {% for falta in faltas %}
+                        <div class="bg-zinc-800 border border-zinc-700 rounded-xl p-4">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <div class="flex items-center gap-3 flex-wrap">
+                                    <!-- Trecho badge -->
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {% if falta.trecho == 'ida' %}bg-blue-900 text-blue-200{% else %}bg-purple-900 text-purple-200{% endif %}">
+                                        {{ falta.get_trecho_display }}
+                                    </span>
+
+                                    <!-- Data -->
+                                    <span class="text-zinc-300 text-sm">{{ falta.data_falta|date:"d/m/Y" }}</span>
+
+                                    <!-- Expiração -->
+                                    <span class="text-zinc-500 text-xs">Exp: {{ falta.data_expiracao|date:"d/m/Y" }}</span>
+                                </div>
+
+                                <!-- Status -->
+                                <div class="flex items-center gap-2">
+                                    {% if falta.removida %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-700 text-zinc-400">
+                                            Removida
+                                        </span>
+                                    {% elif falta.consumida_por_punicao %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-900 text-amber-200">
+                                            Consumida
+                                        </span>
+                                    {% elif falta.is_ativa %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-900 text-red-200">
+                                            Ativa
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-700 text-zinc-400">
+                                            Expirada
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Remover form (only for active faltas not consumed/removed) -->
+                            {% if falta.is_ativa and not falta.consumida_por_punicao and not falta.removida %}
+                                <form method="post" action="{% url 'admin_panel:admin_remover_falta' falta.pk %}" class="mt-3 flex items-center gap-2">
+                                    {% csrf_token %}
+                                    <input type="text"
+                                           name="motivo_remocao"
+                                           placeholder="Motivo da remoção..."
+                                           class="flex-1 bg-zinc-700 border border-zinc-600 rounded-lg px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                                           required>
+                                    <button type="submit"
+                                            class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-colors">
+                                        Remover
+                                    </button>
+                                </form>
+                            {% endif %}
+
+                            {% if falta.removida and falta.motivo_remocao %}
+                                <p class="mt-2 text-zinc-500 text-xs">Motivo: {{ falta.motivo_remocao }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-zinc-500">Nenhuma falta registrada.</p>
+            {% endif %}
+        </section>
+
+        <!-- Seção Punições -->
+        <section>
+            <h2 class="text-lg font-semibold text-white mb-4">Punições</h2>
+
+            {% if punicoes %}
+                <div class="space-y-3">
+                    {% for punicao in punicoes %}
+                        <div class="bg-zinc-800 border border-zinc-700 rounded-xl p-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-zinc-300 text-sm">{{ punicao.data_inicio|date:"d/m/Y" }} &rarr; {{ punicao.data_fim|date:"d/m/Y" }}</span>
+                                </div>
+                                <div>
+                                    {% if punicao.is_ativa %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-900 text-red-200">
+                                            Ativa
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-700 text-zinc-400">
+                                            Expirada
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-zinc-500">Nenhuma punição registrada.</p>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -5,7 +5,17 @@ class ConfiguracaoOnibus(models.Model):
     """Singleton — configurações globais do ônibus e janela de inscrição."""
 
     capacidade = models.PositiveIntegerField(default=40)
+    
+    # Viagem IDA
+    dia_viagem_ida = models.PositiveSmallIntegerField(
+        default=5, help_text="Dia da viagem IDA (1=seg..7=dom)"
+    )
     horario_ida = models.TimeField(help_text="Horário de partida IDA")
+    
+    # Viagem VOLTA
+    dia_viagem_volta = models.PositiveSmallIntegerField(
+        default=7, help_text="Dia da viagem VOLTA (1=seg..7=dom)"
+    )
     horario_volta = models.TimeField(help_text="Horário de partida VOLTA")
 
     # Janela de inscrição (recorrência semanal)
@@ -13,6 +23,47 @@ class ConfiguracaoOnibus(models.Model):
     hora_abertura = models.TimeField()
     dia_fechamento = models.PositiveSmallIntegerField(help_text="1=seg ... 7=dom")
     hora_fechamento = models.TimeField()
+
+    # Janela de gerenciamento (alterar ponto / cancelar trecho)
+    # Fecha X minutos antes do horário da viagem, reabre Y minutos após
+    minutos_fechar_antes_ida = models.PositiveIntegerField(
+        default=30,
+        help_text="Minutos antes do horário de IDA em que o gerenciamento fecha"
+    )
+    minutos_reabrir_apos_ida = models.PositiveIntegerField(
+        default=60,
+        help_text="Minutos após o horário de IDA em que o gerenciamento reabre"
+    )
+    minutos_fechar_antes_volta = models.PositiveIntegerField(
+        default=30,
+        help_text="Minutos antes do horário de VOLTA em que o gerenciamento fecha"
+    )
+    minutos_reabrir_apos_volta = models.PositiveIntegerField(
+        default=60,
+        help_text="Minutos após o horário de VOLTA em que o gerenciamento reabre"
+    )
+
+    # Reset automático da lista de inscrições
+    RESET_MODE_CHOICES = [
+        ('antes_abertura', 'X minutos antes da abertura do formulário'),
+        ('horario_fixo', 'Horário fixo em dia específico'),
+    ]
+    reset_mode = models.CharField(
+        max_length=15, choices=RESET_MODE_CHOICES, default='antes_abertura',
+        help_text="Modo de reset automático da lista"
+    )
+    reset_minutos_antes_abertura = models.PositiveIntegerField(
+        default=60,
+        help_text="Minutos antes da abertura do formulário para zerar a lista"
+    )
+    reset_dia = models.PositiveSmallIntegerField(
+        null=True, blank=True,
+        help_text="Dia da semana para reset (1=seg..7=dom). Usado no modo horario_fixo"
+    )
+    reset_hora = models.TimeField(
+        null=True, blank=True,
+        help_text="Horário do reset. Usado no modo horario_fixo"
+    )
 
     updated_at = models.DateTimeField(auto_now=True)
 

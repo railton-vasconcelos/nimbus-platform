@@ -6,7 +6,8 @@ from django.utils import timezone
 from django.db import transaction
 
 from .models import ConfiguracaoOnibus, PontoEmbarque, Inscricao
-from .services import TimeWindowEngine, QueueService
+from .services import TimeWindowEngine, QueueService, ManagementWindowEngine
+from attendance.services import PunishmentEngine
 
 
 class DashboardView(LoginRequiredMixin, View):
@@ -17,6 +18,10 @@ class DashboardView(LoginRequiredMixin, View):
         config = ConfiguracaoOnibus.load()
         inscricao = Inscricao.objects.filter(perfil=perfil).first()
         janela_aberta = TimeWindowEngine.is_open()
+
+        # Punishment check
+        is_punido = PunishmentEngine.is_punido(perfil)
+        punicao = PunishmentEngine.get_punicao_ativa(perfil) if is_punido else None
 
         # Contadores
         confirmados_ida = Inscricao.objects.filter(status_ida='confirmado').count()
@@ -35,11 +40,17 @@ class DashboardView(LoginRequiredMixin, View):
         # Countdown
         seconds_until = TimeWindowEngine.seconds_until_next() if not janela_aberta else None
 
+        # Management window (can change point / cancel)
+        can_manage = ManagementWindowEngine.can_manage() if inscricao else False
+
         context = {
             'perfil': perfil,
             'config': config,
             'inscricao': inscricao,
             'janela_aberta': janela_aberta,
+            'can_manage': can_manage,
+            'is_punido': is_punido,
+            'punicao': punicao,
             'confirmados_ida': confirmados_ida,
             'confirmados_volta': confirmados_volta,
             'espera_ida': espera_ida,
@@ -63,7 +74,17 @@ class InscricaoView(LoginRequiredMixin, View):
     def post(self, request):
         perfil = request.user.perfil
 
-        if not TimeWindowEngine.is_open():
+        # Role 'chamada' (só chamada) não pode se inscrever
+        if perfil.role == 'chamada':
+            return HttpResponseForbidden('Seu papel é apenas fazer chamada. Você não pode se inscrever na viagem.')
+
+        # Punishment check — block inscriptions for punished students
+        if PunishmentEngine.is_punido(perfil):
+            return HttpResponseForbidden('Você está temporariamente bloqueado por faltas.')
+
+        # Allow if inscription window is open OR if management window allows changes
+        inscricao_existente = Inscricao.objects.filter(perfil=perfil).exists()
+        if not TimeWindowEngine.is_open() and not (inscricao_existente and ManagementWindowEngine.can_manage()):
             return HttpResponseForbidden('Inscrições fechadas.')
 
         ponto_ida_id = request.POST.get('ponto_ida') or None
@@ -195,44 +216,103 @@ class StatusPanelFragment(LoginRequiredMixin, View):
             'seconds_until': TimeWindowEngine.seconds_until_next() if not TimeWindowEngine.is_open() else None,
             'pontos_ida': PontoEmbarque.ativos_ida(),
             'pontos_volta': PontoEmbarque.ativos_volta(),
+            'can_manage': ManagementWindowEngine.can_manage() if inscricao else False,
         }
         return render(request, 'core/partials/status_panel.html', context)
 
 
 class PassageirosView(LoginRequiredMixin, View):
-    """Lista de passageiros confirmados."""
+    """Lista de passageiros (confirmados + lista de espera)."""
 
     def get(self, request):
         trecho = request.GET.get('trecho', 'ida')
         busca = request.GET.get('q', '')
+        ponto_filter = request.GET.get('ponto', '')
+        perfil = request.user.perfil
 
         if trecho == 'volta':
-            qs = Inscricao.objects.filter(status_volta='confirmado').select_related('perfil', 'ponto_volta')
+            # Todos os passageiros (confirmados + espera) ordenados por ordem de chegada
+            qs = Inscricao.objects.filter(
+                status_volta__in=['confirmado', 'lista_espera']
+            ).select_related('perfil', 'ponto_volta')
             if busca:
                 qs = qs.filter(perfil__nome_completo__icontains=busca)
-            passageiros = qs.order_by('ponto_volta__ordem', 'perfil__nome_completo')
+            if ponto_filter:
+                qs = qs.filter(ponto_volta_id=ponto_filter)
+            passageiros = qs.order_by('ordem_chegada_volta', 'id')
+            pontos = PontoEmbarque.ativos_volta()
+
+            # Stats
+            total_confirmados = Inscricao.objects.filter(status_volta='confirmado').count()
+            total_espera = Inscricao.objects.filter(status_volta='lista_espera').count()
+
+            # Posição do usuário
+            user_insc = Inscricao.objects.filter(perfil=perfil, status_volta__in=['confirmado', 'lista_espera']).first()
+            if user_insc:
+                pos_geral = list(
+                    Inscricao.objects.filter(status_volta__in=['confirmado', 'lista_espera'])
+                    .order_by('ordem_chegada_volta', 'id')
+                    .values_list('perfil_id', flat=True)
+                ).index(perfil.pk) + 1
+                pos_espera = 0
+                if user_insc.status_volta == 'lista_espera':
+                    pos_espera = QueueService.get_wait_position(user_insc, 'volta')
+            else:
+                pos_geral = 0
+                pos_espera = 0
         else:
-            qs = Inscricao.objects.filter(status_ida='confirmado').select_related('perfil', 'ponto_ida')
+            qs = Inscricao.objects.filter(
+                status_ida__in=['confirmado', 'lista_espera']
+            ).select_related('perfil', 'ponto_ida')
             if busca:
                 qs = qs.filter(perfil__nome_completo__icontains=busca)
-            passageiros = qs.order_by('ponto_ida__ordem', 'perfil__nome_completo')
+            if ponto_filter:
+                qs = qs.filter(ponto_ida_id=ponto_filter)
+            passageiros = qs.order_by('ordem_chegada_ida', 'id')
+            pontos = PontoEmbarque.ativos_ida()
 
-        total_ida = Inscricao.objects.filter(status_ida='confirmado').count()
-        total_volta = Inscricao.objects.filter(status_volta='confirmado').count()
+            # Stats
+            total_confirmados = Inscricao.objects.filter(status_ida='confirmado').count()
+            total_espera = Inscricao.objects.filter(status_ida='lista_espera').count()
 
-        # Se request HTMX, retorna apenas o fragmento
-        if request.headers.get('HX-Request'):
-            return render(request, 'core/partials/passenger_list.html', {
-                'passageiros': passageiros,
-                'trecho': trecho,
-            })
+            # Posição do usuário
+            user_insc = Inscricao.objects.filter(perfil=perfil, status_ida__in=['confirmado', 'lista_espera']).first()
+            if user_insc:
+                pos_geral = list(
+                    Inscricao.objects.filter(status_ida__in=['confirmado', 'lista_espera'])
+                    .order_by('ordem_chegada_ida', 'id')
+                    .values_list('perfil_id', flat=True)
+                ).index(perfil.pk) + 1
+                pos_espera = 0
+                if user_insc.status_ida == 'lista_espera':
+                    pos_espera = QueueService.get_wait_position(user_insc, 'ida')
+            else:
+                pos_geral = 0
+                pos_espera = 0
 
-        return render(request, 'core/passageiros.html', {
+        total_ida = Inscricao.objects.filter(status_ida__in=['confirmado', 'lista_espera']).count()
+        total_volta = Inscricao.objects.filter(status_volta__in=['confirmado', 'lista_espera']).count()
+
+        context = {
             'passageiros': passageiros,
             'trecho': trecho,
             'total_ida': total_ida,
             'total_volta': total_volta,
+            'total_confirmados': total_confirmados,
+            'total_espera': total_espera,
+            'pos_geral': pos_geral,
+            'pos_espera': pos_espera,
             'busca': busca,
+            'pontos': pontos,
+            'ponto_filter': ponto_filter,
+            'user_perfil_id': perfil.pk,
+            'is_admin': perfil.role == 'admin',
             'show_navbar': True,
             'active_tab': 'lista',
-        })
+        }
+
+        # Se request HTMX, retorna apenas o fragmento
+        if request.headers.get('HX-Request'):
+            return render(request, 'core/partials/passenger_list.html', context)
+
+        return render(request, 'core/passageiros.html', context)

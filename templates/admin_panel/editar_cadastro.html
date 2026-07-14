@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Cadastro - {{ perfil.nome_completo }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-zinc-900 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'admin_panel:admin_cadastro_detail' perfil.pk %}" class="text-zinc-400 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            <h1 class="text-2xl font-bold text-white">Editar Cadastro</h1>
+        </div>
+
+        <!-- Errors -->
+        {% if errors %}
+        <div class="bg-red-500/10 border border-red-500/30 rounded-2xl p-4 mb-4">
+            <ul class="text-red-400 text-sm space-y-1">
+                {% for error in errors %}
+                <li>• {{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Form -->
+        <form method="post" action="">
+            {% csrf_token %}
+
+            <div class="bg-zinc-800 border border-zinc-700 rounded-2xl p-5 mb-4 space-y-4">
+                <h2 class="text-lg font-semibold text-white mb-2">Dados Pessoais</h2>
+
+                <div>
+                    <label class="block text-sm text-zinc-400 mb-1">Nome Completo</label>
+                    <input type="text"
+                           name="nome_completo"
+                           value="{{ perfil.nome_completo }}"
+                           required
+                           class="w-full bg-zinc-700 border border-zinc-600 rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                </div>
+
+                <div>
+                    <label class="block text-sm text-zinc-400 mb-1">CPF (apenas números, 11 dígitos)</label>
+                    <input type="text"
+                           name="cpf"
+                           value="{{ perfil.cpf|default:'' }}"
+                           maxlength="11"
+                           pattern="\d{11}"
+                           class="w-full bg-zinc-700 border border-zinc-600 rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                </div>
+            </div>
+
+            <div class="bg-zinc-800 border border-zinc-700 rounded-2xl p-5 mb-6 space-y-4">
+                <h2 class="text-lg font-semibold text-white mb-2">Dados Acadêmicos</h2>
+
+                <div>
+                    <label class="block text-sm text-zinc-400 mb-1">Instituição</label>
+                    <input type="text"
+                           name="instituicao"
+                           value="{{ perfil.instituicao }}"
+                           class="w-full bg-zinc-700 border border-zinc-600 rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                </div>
+
+                <div>
+                    <label class="block text-sm text-zinc-400 mb-1">Curso</label>
+                    <input type="text"
+                           name="curso"
+                           value="{{ perfil.curso }}"
+                           class="w-full bg-zinc-700 border border-zinc-600 rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-zinc-400 mb-1">Ano de Ingresso</label>
+                        <input type="number"
+                               name="ano_ingresso"
+                               value="{{ perfil.ano_ingresso|default:'' }}"
+                               min="2000"
+                               max="2099"
+                               class="w-full bg-zinc-700 border border-zinc-600 rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-zinc-400 mb-1">Ano de Formatura</label>
+                        <input type="number"
+                               name="ano_formatura"
+                               value="{{ perfil.ano_formatura|default:'' }}"
+                               min="2000"
+                               max="2099"
+                               class="w-full bg-zinc-700 border border-zinc-600 rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit"
+                    class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl transition-colors">
+                Salvar Alterações
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

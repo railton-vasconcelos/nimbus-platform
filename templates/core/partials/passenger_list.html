@@ -1,43 +1,165 @@
 {% if passageiros %}
-<div class="space-y-2">
-    {% regroup passageiros by ponto_ida.nome as grupos_ida %}
-    {% regroup passageiros by ponto_volta.nome as grupos_volta %}
+<div class="space-y-3">
+    {% for insc in passageiros %}
 
     {% if trecho == 'ida' %}
-    {% for grupo in grupos_ida %}
-    <div class="rounded-xl p-3 mb-2" style="background-color: #18181B; border: 1px solid #27272A;">
-        <p class="text-xs font-bold mb-2" style="color: #10B981;">📍 {{ grupo.grouper }}</p>
-        {% for insc in grupo.list %}
-        <div class="flex items-center gap-3 py-1.5">
-            <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background-color: #27272A;">
-                {{ forloop.counter }}
-            </div>
-            <p class="text-sm text-white" style="font-family: 'Inter', sans-serif;">{{ insc.perfil.nome_completo }}</p>
+    {% with st=insc.status_ida pn=insc.ponto_ida.nome %}
+    <div class="relative overflow-hidden rounded-xl" id="row-{{ insc.pk }}">
+        <!-- Action panel (hidden, slides from right) -->
+        {% if is_admin %}
+        <div class="absolute right-0 top-0 bottom-0 flex items-stretch transition-all duration-200"
+             id="actions-{{ insc.pk }}" style="transform: translateX(100%);">
+            <a href="/admin-painel/inscricoes/{{ insc.perfil_id }}/editar/"
+               class="flex items-center px-4" style="background-color: #1D4ED8;">
+                <svg class="w-5 h-5" fill="none" stroke="white" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            </a>
+            <button onclick="confirmDelete({{ insc.pk }}, '{{ insc.perfil.nome_completo }}', '{{ trecho }}')"
+                    class="flex items-center px-4" style="background-color: #DC2626;">
+                <svg class="w-5 h-5" fill="none" stroke="white" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
         </div>
-        {% endfor %}
+        {% endif %}
+
+        <!-- Main content -->
+        <div class="px-4 py-3 flex items-center gap-3 transition-all"
+             style="background-color: #18181B; border: {% if insc.perfil_id == user_perfil_id %}2px solid {% if st == 'confirmado' %}#10B981{% else %}#F59E0B{% endif %}{% else %}1px solid #27272A{% endif %}; {% if insc.perfil_id == user_perfil_id %}box-shadow: 0 0 12px {% if st == 'confirmado' %}rgba(16,185,129,0.25){% else %}rgba(245,158,11,0.25){% endif %};{% endif %} border-radius: 12px;">
+
+            <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0" style="background-color: #27272A; color: #A1A1AA;">{{ forloop.counter }}</div>
+
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-semibold truncate" style="color: {% if insc.perfil_id == user_perfil_id %}{% if st == 'confirmado' %}#10B981{% else %}#F59E0B{% endif %}{% else %}#FFFFFF{% endif %};">{{ insc.perfil.nome_completo }}</span>
+                    {% if insc.perfil_id == user_perfil_id %}
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold" style="background-color: {% if st == 'confirmado' %}#064E3B{% else %}#422006{% endif %}; color: {% if st == 'confirmado' %}#10B981{% else %}#F59E0B{% endif %};">VOCÊ</span>
+                    {% endif %}
+                </div>
+                <div class="flex items-center gap-1 mt-0.5">
+                    <svg class="w-3 h-3" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span class="text-xs" style="color: #71717A;">{{ pn }}</span>
+                </div>
+            </div>
+
+            <!-- Badge -->
+            <div class="flex items-center gap-1 px-2 py-1 rounded-full shrink-0" style="border: 1px solid {% if st == 'confirmado' %}rgba(16,185,129,0.4){% else %}rgba(245,158,11,0.4){% endif %}; background-color: {% if st == 'confirmado' %}rgba(16,185,129,0.1){% else %}rgba(245,158,11,0.1){% endif %};">
+                {% if st == 'confirmado' %}
+                <svg class="w-3 h-3" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-[10px] font-bold" style="color: #10B981;">CONFIRMADO</span>
+                {% else %}
+                <svg class="w-3 h-3" fill="none" stroke="#F59E0B" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-[10px] font-bold" style="color: #F59E0B;">EM ESPERA</span>
+                {% endif %}
+            </div>
+
+            <!-- Admin: toggle actions button -->
+            {% if is_admin %}
+            <button onclick="toggleActions({{ insc.pk }})" class="shrink-0 ml-1 p-1 rounded-lg" style="color: #52525B;">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+            </button>
+            {% endif %}
+        </div>
     </div>
-    {% endfor %}
+    {% endwith %}
+
     {% else %}
-    {% for grupo in grupos_volta %}
-    <div class="rounded-xl p-3 mb-2" style="background-color: #18181B; border: 1px solid #27272A;">
-        <p class="text-xs font-bold mb-2" style="color: #10B981;">📍 {{ grupo.grouper }}</p>
-        {% for insc in grupo.list %}
-        <div class="flex items-center gap-3 py-1.5">
-            <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background-color: #27272A;">
-                {{ forloop.counter }}
-            </div>
-            <p class="text-sm text-white" style="font-family: 'Inter', sans-serif;">{{ insc.perfil.nome_completo }}</p>
+    {% with st=insc.status_volta pn=insc.ponto_volta.nome %}
+    <div class="relative overflow-hidden rounded-xl" id="row-{{ insc.pk }}">
+        {% if is_admin %}
+        <div class="absolute right-0 top-0 bottom-0 flex items-stretch transition-all duration-200"
+             id="actions-{{ insc.pk }}" style="transform: translateX(100%);">
+            <a href="/admin-painel/inscricoes/{{ insc.perfil_id }}/editar/"
+               class="flex items-center px-4" style="background-color: #1D4ED8;">
+                <svg class="w-5 h-5" fill="none" stroke="white" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            </a>
+            <button onclick="confirmDelete({{ insc.pk }}, '{{ insc.perfil.nome_completo }}', '{{ trecho }}')"
+                    class="flex items-center px-4" style="background-color: #DC2626;">
+                <svg class="w-5 h-5" fill="none" stroke="white" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
         </div>
-        {% endfor %}
+        {% endif %}
+
+        <div class="px-4 py-3 flex items-center gap-3 transition-all"
+             style="background-color: #18181B; border: {% if insc.perfil_id == user_perfil_id %}2px solid {% if st == 'confirmado' %}#10B981{% else %}#F59E0B{% endif %}{% else %}1px solid #27272A{% endif %}; {% if insc.perfil_id == user_perfil_id %}box-shadow: 0 0 12px {% if st == 'confirmado' %}rgba(16,185,129,0.25){% else %}rgba(245,158,11,0.25){% endif %};{% endif %} border-radius: 12px;">
+
+            <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0" style="background-color: #27272A; color: #A1A1AA;">{{ forloop.counter }}</div>
+
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-semibold truncate" style="color: {% if insc.perfil_id == user_perfil_id %}{% if st == 'confirmado' %}#10B981{% else %}#F59E0B{% endif %}{% else %}#FFFFFF{% endif %};">{{ insc.perfil.nome_completo }}</span>
+                    {% if insc.perfil_id == user_perfil_id %}
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold" style="background-color: {% if st == 'confirmado' %}#064E3B{% else %}#422006{% endif %}; color: {% if st == 'confirmado' %}#10B981{% else %}#F59E0B{% endif %};">VOCÊ</span>
+                    {% endif %}
+                </div>
+                <div class="flex items-center gap-1 mt-0.5">
+                    <svg class="w-3 h-3" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span class="text-xs" style="color: #71717A;">{{ pn }}</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1 px-2 py-1 rounded-full shrink-0" style="border: 1px solid {% if st == 'confirmado' %}rgba(16,185,129,0.4){% else %}rgba(245,158,11,0.4){% endif %}; background-color: {% if st == 'confirmado' %}rgba(16,185,129,0.1){% else %}rgba(245,158,11,0.1){% endif %};">
+                {% if st == 'confirmado' %}
+                <svg class="w-3 h-3" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-[10px] font-bold" style="color: #10B981;">CONFIRMADO</span>
+                {% else %}
+                <svg class="w-3 h-3" fill="none" stroke="#F59E0B" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-[10px] font-bold" style="color: #F59E0B;">EM ESPERA</span>
+                {% endif %}
+            </div>
+
+            {% if is_admin %}
+            <button onclick="toggleActions({{ insc.pk }})" class="shrink-0 ml-1 p-1 rounded-lg" style="color: #52525B;">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+            </button>
+            {% endif %}
+        </div>
     </div>
-    {% endfor %}
+    {% endwith %}
     {% endif %}
+
+    {% endfor %}
 </div>
+
+{% if is_admin %}
+<!-- Delete confirmation form (hidden) -->
+<form id="delete-form" method="post" action="" style="display:none;">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+</form>
+<script>
+var openPanel = null;
+function toggleActions(id) {
+    var panel = document.getElementById('actions-' + id);
+    if (openPanel && openPanel !== panel) {
+        openPanel.style.transform = 'translateX(100%)';
+    }
+    if (panel.style.transform === 'translateX(0px)' || panel.style.transform === 'translateX(0%)') {
+        panel.style.transform = 'translateX(100%)';
+        openPanel = null;
+    } else {
+        panel.style.transform = 'translateX(0%)';
+        openPanel = panel;
+    }
+}
+function confirmDelete(inscId, nome, trecho) {
+    if (confirm('Tem certeza que deseja apagar a inscrição de ' + nome + '? Isso liberará a vaga.')) {
+        var form = document.getElementById('delete-form');
+        form.action = '/admin-painel/inscricoes/' + inscId + '/deletar/?trecho=' + trecho;
+        form.submit();
+    }
+}
+// Close panel on click outside
+document.addEventListener('click', function(e) {
+    if (openPanel && !e.target.closest('[id^="row-"]')) {
+        openPanel.style.transform = 'translateX(100%)';
+        openPanel = null;
+    }
+});
+</script>
+{% endif %}
+
 {% else %}
-<div class="text-center py-8">
-    <svg class="w-10 h-10 mx-auto mb-3" fill="none" stroke="#3F3F46" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+<div class="text-center py-12">
+    <svg class="w-12 h-12 mx-auto mb-3" fill="none" stroke="#3F3F46" viewBox="0 0 24 24" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
     </svg>
-    <p class="text-sm" style="color: #5D5D65; font-family: 'Inter', sans-serif;">Nenhum passageiro confirmado.</p>
+    <p class="text-sm" style="color: #5D5D65;">Nenhum passageiro na lista.</p>
 </div>
 {% endif %}

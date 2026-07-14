@@ -37,3 +37,37 @@ self.addEventListener('fetch', (event) => {
         );
     }
 });
+
+// Push: exibe notificação recebida do servidor
+self.addEventListener('push', (event) => {
+    let data = { title: 'Nimbus', body: '' };
+    try {
+        data = event.data.json();
+    } catch (e) {
+        data.body = event.data ? event.data.text() : '';
+    }
+
+    event.waitUntil(
+        self.registration.showNotification(data.title, {
+            body: data.body,
+            icon: '/static/icons/icon-192.png',
+            badge: '/static/icons/icon-192.png',
+            vibrate: [200, 100, 200],
+        })
+    );
+});
+
+// Notification click: abre o app
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    event.waitUntil(
+        clients.matchAll({ type: 'window' }).then((clientList) => {
+            for (const client of clientList) {
+                if (client.url.includes('/') && 'focus' in client) {
+                    return client.focus();
+                }
+            }
+            return clients.openWindow('/');
+        })
+    );
+});

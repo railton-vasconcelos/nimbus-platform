@@ -7,7 +7,8 @@ class Perfil(models.Model):
 
     class Role(models.TextChoices):
         ESTUDANTE = 'estudante', 'Estudante'
-        CHAMADA = 'chamada', 'Chamada'
+        CHAMADA = 'chamada', 'Só Chamada'
+        CHAMADA_ESTUDANTE = 'chamada_est', 'Chamada + Estudante'
         ADMIN = 'admin', 'Administrador'
 
     class StatusAnalise(models.TextChoices):
@@ -17,7 +18,7 @@ class Perfil(models.Model):
         REPROVADO = 'reprovado', 'Reprovado'
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='perfil')
-    role = models.CharField(max_length=10, choices=Role.choices, default=Role.ESTUDANTE)
+    role = models.CharField(max_length=12, choices=Role.choices, default=Role.ESTUDANTE)
     status_analise = models.CharField(
         max_length=11, choices=StatusAnalise.choices, default=StatusAnalise.INCOMPLETO
     )

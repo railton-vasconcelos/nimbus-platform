@@ -68,16 +68,95 @@
                     </svg>
                     <span class="text-xs font-medium">LISTA</span>
                 </a>
+
+                {% if request.user.perfil.role == 'admin' or request.user.perfil.role == 'chamada' or request.user.perfil.role == 'chamada_est' %}
+                <a href="/chamada/"
+                   class="flex flex-col items-center gap-0.5 px-3 py-2 rounded-lg transition-colors
+                          {% if active_tab == 'chamada' %}text-emerald-400{% else %}text-zinc-400 hover:text-zinc-200{% endif %}">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                    </svg>
+                    <span class="text-xs font-medium">CHAMADA</span>
+                </a>
+                {% endif %}
             </div>
         </nav>
         {% endif %}
     </div>
     {% endblock %}
 
-    <!-- Service Worker Registration -->
+    <!-- Service Worker Registration + Push Subscription -->
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/static/js/sw.js').catch(() => {});
+            navigator.serviceWorker.register('/static/js/sw.js')
+                .then(function(registration) {
+                    // Push notifications
+                    if (!('PushManager' in window)) return;
+
+                    var vapidPublicKey = '{{ VAPID_PUBLIC_KEY }}';
+                    if (!vapidPublicKey) return;
+
+                    if (Notification.permission === 'default') {
+                        Notification.requestPermission().then(function(permission) {
+                            if (permission === 'granted') {
+                                subscribePush(registration, vapidPublicKey);
+                            }
+                        });
+                    } else if (Notification.permission === 'granted') {
+                        subscribePush(registration, vapidPublicKey);
+                    }
+                })
+                .catch(function() {});
+        }
+
+        function subscribePush(registration, vapidPublicKey) {
+            var applicationServerKey = urlBase64ToUint8Array(vapidPublicKey);
+            registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: applicationServerKey
+            }).then(function(subscription) {
+                var subJson = subscription.toJSON();
+                fetch('/conta/push/subscribe/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCsrfToken()
+                    },
+                    body: JSON.stringify(subJson)
+                });
+            }).catch(function() {});
+        }
+
+        function urlBase64ToUint8Array(base64String) {
+            var padding = '='.repeat((4 - base64String.length % 4) % 4);
+            var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            var rawData = window.atob(base64);
+            var outputArray = new Uint8Array(rawData.length);
+            for (var i = 0; i < rawData.length; ++i) {
+                outputArray[i] = rawData.charCodeAt(i);
+            }
+            return outputArray;
+        }
+
+        function getCsrfToken() {
+            var name = 'csrftoken';
+            var cookies = document.cookie.split(';');
+            for (var i = 0; i < cookies.length; i++) {
+                var cookie = cookies[i].trim();
+                if (cookie.startsWith(name + '=')) {
+                    return cookie.substring(name.length + 1);
+                }
+            }
+            // Fallback: get from hx-headers attribute
+            var body = document.querySelector('[hx-headers]');
+            if (body) {
+                try {
+                    var headers = JSON.parse(body.getAttribute('hx-headers'));
+                    return headers['X-CSRFToken'] || '';
+                } catch(e) {}
+            }
+            return '';
         }
     </script>
 

@@ -41,10 +41,12 @@
 
     <!-- Logout -->
     <div class="mt-6 text-center">
-        <a href="{% url 'logout' %}" 
-           class="text-sm text-red-400 hover:text-red-300 transition-colors">
-            Sair da conta
-        </a>
+        <form method="post" action="{% url 'logout' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="text-sm text-red-400 hover:text-red-300 transition-colors bg-transparent border-none cursor-pointer">
+                Sair da conta
+            </button>
+        </form>
     </div>
 </div>
 {% endblock %}

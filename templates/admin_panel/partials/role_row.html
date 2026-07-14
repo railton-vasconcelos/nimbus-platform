@@ -1,0 +1,45 @@
+<div id="role-row-{{ perfil.pk }}" class="bg-zinc-800 border border-zinc-700 rounded-2xl p-4 transition-colors">
+    <div class="flex items-center justify-between gap-3">
+        <div class="flex-1 min-w-0">
+            <p class="text-white font-semibold truncate">{{ perfil.nome_completo|default:"Sem nome" }}</p>
+            <p class="text-sm text-zinc-400 truncate">{{ perfil.user.email }}</p>
+        </div>
+
+        <!-- Badge de role -->
+        <div class="flex-shrink-0">
+            {% if perfil.role == 'admin' %}
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-400">
+                Admin
+            </span>
+            {% elif perfil.role == 'chamada' %}
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-yellow-500/20 text-yellow-400">
+                Chamada
+            </span>
+            {% else %}
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-500/20 text-zinc-400">
+                Estudante
+            </span>
+            {% endif %}
+        </div>
+
+        <!-- Dropdown de alteração de role -->
+        <div class="flex-shrink-0">
+            <select name="role"
+                    class="bg-zinc-700 border border-zinc-600 text-zinc-100 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer"
+                    hx-post="{% url 'admin_panel:admin_alterar_role' perfil.pk %}"
+                    hx-target="#role-row-{{ perfil.pk }}"
+                    hx-swap="outerHTML"
+                    hx-include="this">
+                <option value="estudante" {% if perfil.role == 'estudante' %}selected{% endif %}>Estudante</option>
+                <option value="chamada" {% if perfil.role == 'chamada' %}selected{% endif %}>Chamada</option>
+                <option value="admin" {% if perfil.role == 'admin' %}selected{% endif %}>Admin</option>
+            </select>
+        </div>
+    </div>
+
+    {% if error %}
+    <div class="mt-2 text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+        {{ error }}
+    </div>
+    {% endif %}
+</div>

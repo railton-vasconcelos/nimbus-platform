@@ -6,19 +6,13 @@ from . import views
 
 
 @login_required
-def onboarding_placeholder(request):
-    """Placeholder — será implementado na Task 7."""
-    return render(request, 'accounts/onboarding_placeholder.html', {'show_navbar': False})
-
-
-@login_required
-def awaiting_review_placeholder(request):
-    """Placeholder — será implementado na Task 7."""
+def awaiting_review_view(request):
+    """Tela de aguardando análise do cadastro."""
     return render(request, 'accounts/awaiting_review_placeholder.html', {'show_navbar': False})
 
 
 @login_required
-def rejected_placeholder(request):
+def rejected_view(request):
     """Tela de cadastro reprovado com dados reais do perfil."""
     return render(request, 'accounts/rejected.html', {
         'perfil': request.user.perfil,
@@ -33,12 +27,16 @@ urlpatterns = [
 
     # Fluxo de onboarding
     path('completar-perfil/', views.OnboardingView.as_view(), name='onboarding'),
-    path('aguardando-analise/', awaiting_review_placeholder, name='awaiting_review'),
-    path('reprovado/', rejected_placeholder, name='rejected'),
+    path('aguardando-analise/', awaiting_review_view, name='awaiting_review'),
+    path('reprovado/', rejected_view, name='rejected'),
 
     # Perfil
     path('perfil/', views.ProfileView.as_view(), name='profile'),
+    path('perfil/editar/', views.ProfileEditView.as_view(), name='profile_edit'),
     path('documento/<str:filename>/', views.ServeDocumentView.as_view(), name='serve_document'),
+
+    # Push notifications
+    path('push/subscribe/', views.SavePushSubscriptionView.as_view(), name='push_subscribe'),
 
     # Recuperação de senha (Django built-in com templates customizados)
     path('senha/reset/', auth_views.PasswordResetView.as_view(

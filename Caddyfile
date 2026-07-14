@@ -1,0 +1,21 @@
+{$DOMAIN:localhost} {
+    # Security headers
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        X-XSS-Protection "1; mode=block"
+        Referrer-Policy strict-origin-when-cross-origin
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    }
+
+    # Static files
+    handle /static/* {
+        root * /srv/static
+        file_server
+    }
+
+    # Proxy to Django
+    handle {
+        reverse_proxy web:8000
+    }
+}

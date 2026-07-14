@@ -14,6 +14,6 @@ urlpatterns = [
     path('', include('core.urls')),
     path('conta/', include('accounts.urls')),
     path('chamada/', include('attendance.urls')),
-    # path('admin-painel/', include('admin_panel.urls')),
-    # path('informes/', include('informes.urls')),
+    path('admin-painel/', include('admin_panel.urls')),
+    path('informes/', include('informes.urls')),
 ]

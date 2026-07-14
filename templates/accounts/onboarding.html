@@ -166,9 +166,12 @@
 
             <!-- Logout -->
             <div class="text-center pt-2">
-                <a href="{% url 'logout' %}" class="text-sm transition-colors hover:opacity-80" style="color: #FF5963;">
-                    Sair da conta
-                </a>
+                <form method="post" action="{% url 'logout' %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="text-sm transition-colors hover:opacity-80 bg-transparent border-none cursor-pointer" style="color: #FF5963;">
+                        Sair da conta
+                    </button>
+                </form>
             </div>
         </div>
     </form>

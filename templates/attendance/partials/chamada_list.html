@@ -1,21 +1,23 @@
 {% load attendance_tags %}
 {% for insc in passageiros %}
-<div class="flex items-center justify-between rounded-xl px-4 py-3" style="background-color: #18181B; border: 1px solid #27272A;">
-    <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background-color: #27272A;">
-            {{ forloop.counter }}
-        </div>
-        <div>
-            <p class="text-sm font-medium text-white" style="font-family: 'Inter', sans-serif;">{{ insc.perfil.nome_completo }}</p>
-            <p class="text-[10px]" style="color: #5D5D65;">
-                {% if trecho == 'ida' %}{{ insc.ponto_ida.nome }}{% else %}{{ insc.ponto_volta.nome }}{% endif %}
-            </p>
-        </div>
+{% with chamada_obj=chamadas|get_item:insc.perfil_id %}
+<div class="rounded-xl px-4 py-3 flex items-center gap-3" style="background-color: #18181B; border: 1px solid #27272A;">
+    <!-- Número -->
+    <div class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0" style="background-color: #27272A; color: #71717A;">
+        {{ forloop.counter }}
     </div>
-    {% include 'attendance/partials/checkbox.html' with chamada=chamadas|get_item:insc.perfil_id perfil_id=insc.perfil_id trecho=trecho %}
+    <!-- Info -->
+    <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-white truncate">{{ insc.perfil.nome_completo }}</p>
+        <p class="text-[10px]" style="color: #52525B;">{% if trecho == 'ida' %}{{ insc.ponto_ida.nome }}{% else %}{{ insc.ponto_volta.nome }}{% endif %}</p>
+    </div>
+    <!-- Toggle -->
+    {% include 'attendance/partials/checkbox.html' with chamada=chamada_obj perfil_id=insc.perfil_id trecho=trecho %}
 </div>
+{% endwith %}
 {% empty %}
-<div class="text-center py-8">
-    <p class="text-sm" style="color: #5D5D65;">Nenhum passageiro confirmado.</p>
+<div class="text-center py-12">
+    <svg class="w-10 h-10 mx-auto mb-2" fill="none" stroke="#27272A" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+    <p class="text-xs" style="color: #3F3F46;">Nenhum passageiro neste filtro.</p>
 </div>
 {% endfor %}

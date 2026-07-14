@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Cadastro - {{ perfil.nome_completo }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-zinc-900 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'admin_panel:admin_cadastros' %}" class="text-zinc-400 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            <h1 class="text-2xl font-bold text-white">Detalhes do Cadastro</h1>
+        </div>
+
+        <!-- Status badge -->
+        <div class="mb-4 flex items-center gap-3">
+            {% if perfil.status_analise == 'pendente' %}
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-500/20 text-yellow-400">
+                ⏳ Pendente
+            </span>
+            {% elif perfil.status_analise == 'aprovado' %}
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-emerald-500/20 text-emerald-400">
+                ✓ Aprovado
+            </span>
+            {% elif perfil.status_analise == 'reprovado' %}
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-500/20 text-red-400">
+                ✗ Reprovado
+            </span>
+            {% endif %}
+            <a href="{% url 'admin_panel:admin_editar_cadastro' perfil.pk %}"
+               class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-zinc-700 text-zinc-200 hover:bg-zinc-600 transition-colors">
+                ✎ Editar
+            </a>
+        </div>
+
+        <!-- Dados pessoais -->
+        <div class="bg-zinc-800 border border-zinc-700 rounded-2xl p-5 mb-4">
+            <h2 class="text-lg font-semibold text-white mb-4">Dados Pessoais</h2>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-zinc-400 text-sm">Nome</span>
+                    <span class="text-white font-medium">{{ perfil.nome_completo|default:"—" }}</span>
+                </div>
+                <div class="border-t border-zinc-700"></div>
+                <div class="flex justify-between items-center">
+                    <span class="text-zinc-400 text-sm">Email</span>
+                    <span class="text-white font-medium">{{ perfil.user.email }}</span>
+                </div>
+                <div class="border-t border-zinc-700"></div>
+                <div class="flex justify-between items-center">
+                    <span class="text-zinc-400 text-sm">CPF</span>
+                    <span class="text-white font-medium">{{ perfil.cpf_mascarado|default:"—" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dados acadêmicos -->
+        <div class="bg-zinc-800 border border-zinc-700 rounded-2xl p-5 mb-4">
+            <h2 class="text-lg font-semibold text-white mb-4">Dados Acadêmicos</h2>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-zinc-400 text-sm">Instituição</span>
+                    <span class="text-white font-medium">{{ perfil.instituicao|default:"—" }}</span>
+                </div>
+                <div class="border-t border-zinc-700"></div>
+                <div class="flex justify-between items-center">
+                    <span class="text-zinc-400 text-sm">Curso</span>
+                    <span class="text-white font-medium">{{ perfil.curso|default:"—" }}</span>
+                </div>
+                <div class="border-t border-zinc-700"></div>
+                <div class="flex justify-between items-center">
+                    <span class="text-zinc-400 text-sm">Ano de Ingresso</span>
+                    <span class="text-white font-medium">{{ perfil.ano_ingresso|default:"—" }}</span>
+                </div>
+                <div class="border-t border-zinc-700"></div>
+                <div class="flex justify-between items-center">
+                    <span class="text-zinc-400 text-sm">Ano de Formatura</span>
+                    <span class="text-white font-medium">{{ perfil.ano_formatura|default:"—" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documentos -->
+        <div class="bg-zinc-800 border border-zinc-700 rounded-2xl p-5 mb-4">
+            <h2 class="text-lg font-semibold text-white mb-4">Documentos</h2>
+            <div class="space-y-3">
+                {% if perfil.rg_url %}
+                <a href="{% url 'serve_document' perfil.rg_url %}"
+                   target="_blank"
+                   class="flex items-center justify-between p-3 bg-zinc-700/50 rounded-xl hover:bg-zinc-700 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <span class="text-white text-sm font-medium">Documento de Identidade (RG)</span>
+                    </div>
+                    <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
+                </a>
+                {% else %}
+                <div class="flex items-center gap-3 p-3 bg-zinc-700/30 rounded-xl">
+                    <svg class="w-5 h-5 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span class="text-zinc-500 text-sm">RG não enviado</span>
+                </div>
+                {% endif %}
+
+                {% if perfil.matricula_url %}
+                <a href="{% url 'serve_document' perfil.matricula_url %}"
+                   target="_blank"
+                   class="flex items-center justify-between p-3 bg-zinc-700/50 rounded-xl hover:bg-zinc-700 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <span class="text-white text-sm font-medium">Comprovante de Matrícula</span>
+                    </div>
+                    <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
+                </a>
+                {% else %}
+                <div class="flex items-center gap-3 p-3 bg-zinc-700/30 rounded-xl">
+                    <svg class="w-5 h-5 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span class="text-zinc-500 text-sm">Comprovante de matrícula não enviado</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Motivo de rejeição (se reprovado) -->
+        {% if perfil.status_analise == 'reprovado' and perfil.motivo_rejeicao %}
+        <div class="bg-red-500/10 border border-red-500/30 rounded-2xl p-5 mb-4">
+            <h2 class="text-lg font-semibold text-red-400 mb-2">Motivo da Rejeição</h2>
+            <p class="text-zinc-300 text-sm">{{ perfil.motivo_rejeicao }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Ações (apenas para pendentes) -->
+        {% if perfil.status_analise == 'pendente' %}
+        <div class="space-y-4 mt-6">
+            <!-- Botão Aprovar -->
+            <form method="post" action="{% url 'admin_panel:admin_aprovar' perfil.pk %}">
+                {% csrf_token %}
+                <button type="submit"
+                        class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl transition-colors">
+                    ✓ Aprovar Cadastro
+                </button>
+            </form>
+
+            <!-- Formulário de Rejeição -->
+            <div class="bg-zinc-800 border border-zinc-700 rounded-2xl p-5">
+                <h3 class="text-white font-semibold mb-3">Rejeitar Cadastro</h3>
+                <form method="post" action="{% url 'admin_panel:admin_rejeitar' perfil.pk %}">
+                    {% csrf_token %}
+
+                    <!-- Chips de motivo -->
+                    <p class="text-sm text-zinc-400 mb-2">Selecione os motivos:</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        {% for motivo in motivos_chips %}
+                        <label class="cursor-pointer">
+                            <input type="checkbox" name="motivos" value="{{ motivo }}" class="peer hidden">
+                            <span class="inline-block px-3 py-1.5 rounded-full text-sm border border-zinc-600 text-zinc-300
+                                         peer-checked:border-red-500 peer-checked:bg-red-500/20 peer-checked:text-red-300
+                                         hover:border-zinc-500 transition-colors">
+                                {{ motivo }}
+                            </span>
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Texto livre -->
+                    <textarea name="motivo_texto"
+                              rows="3"
+                              placeholder="Motivo adicional (opcional)..."
+                              class="w-full bg-zinc-700 border border-zinc-600 rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-red-500 transition-colors resize-none mb-4"></textarea>
+
+                    <button type="submit"
+                            class="w-full py-3 px-4 bg-red-600 hover:bg-red-500 text-white font-semibold rounded-xl transition-colors">
+                        ✗ Rejeitar Cadastro
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

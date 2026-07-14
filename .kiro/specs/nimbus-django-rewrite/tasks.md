@@ -64,7 +64,7 @@
 
 ## Task 9: App accounts — Perfil e Documento Protegido
 - [x] 9.1 Implementar ProfileView (GET: exibe perfil completo com CPF mascarado)
-- [ ] 9.2 Implementar ProfileEditView (POST via HTMX: edita instituicao/curso sem mudar status)
+- [x] 9.2 Implementar ProfileEditView (POST via HTMX: edita instituicao/curso sem mudar status)
 - [x] 9.3 Implementar ServeDocumentView (verifica ownership ou admin, serve arquivo com FileResponse)
 - [x] 9.4 Criar template profile.html (dados pessoais, acadêmicos, documentos, faltas ativas)
 
@@ -80,7 +80,7 @@
 - [x] 11.1 Implementar TimeWindowEngine.is_open() com lógica de wrap-around semanal
 - [x] 11.2 Implementar TimeWindowEngine.next_opening() para contagem regressiva
 - [x] 11.3 Implementar TimeWindowEngine.seconds_until_next() helper
-- [ ] 11.4 Testar manualmente com diferentes configurações (mesmo dia, cross-day, cross-week)
+- [x] 11.4 Testar manualmente com diferentes configurações (mesmo dia, cross-day, cross-week)
 
 ## Task 12: App core — QueueService (Fila e Promoção)
 - [x] 12.1 Implementar QueueService.get_confirmed_count(trecho)
@@ -105,128 +105,128 @@
 - [x] 14.5 Configurar core/urls.py e registrar no urls.py principal
 
 ## Task 15: App attendance — Models (Chamada, Falta, Punicao)
-- [ ] 15.1 Criar app attendance: `python manage.py startapp attendance`
-- [ ] 15.2 Implementar modelo Chamada (perfil, trecho, presente, registrado_por, consolidada, timestamp)
-- [ ] 15.3 Implementar modelo Falta (perfil, trecho, data_falta, data_expiracao, consumida_por_punicao, removida)
-- [ ] 15.4 Implementar modelo Punicao (perfil, data_inicio, data_fim, propriedade is_ativa)
-- [ ] 15.5 Implementar save() customizado em Falta (auto-calcula data_expiracao) e Punicao (auto-calcula data_fim)
-- [ ] 15.6 Criar e rodar migrations
+- [x] 15.1 Criar app attendance: `python manage.py startapp attendance`
+- [x] 15.2 Implementar modelo Chamada (perfil, trecho, presente, registrado_por, consolidada, timestamp)
+- [x] 15.3 Implementar modelo Falta (perfil, trecho, data_falta, data_expiracao, consumida_por_punicao, removida)
+- [x] 15.4 Implementar modelo Punicao (perfil, data_inicio, data_fim, propriedade is_ativa)
+- [x] 15.5 Implementar save() customizado em Falta (auto-calcula data_expiracao) e Punicao (auto-calcula data_fim)
+- [x] 15.6 Criar e rodar migrations
 
 ## Task 16: App attendance — PunishmentEngine
-- [ ] 16.1 Implementar PunishmentEngine.get_faltas_ativas(perfil) — filtra não expiradas, não consumidas, não removidas
-- [ ] 16.2 Implementar PunishmentEngine.get_punicao_ativa(perfil) — retorna punição vigente ou None
-- [ ] 16.3 Implementar PunishmentEngine.is_punido(perfil)
-- [ ] 16.4 Implementar PunishmentEngine.registrar_falta(perfil, trecho) — cria falta e verifica threshold (>=3 → punição)
-- [ ] 16.5 Implementar _aplicar_punicao() — cria Punicao + consome faltas
+- [x] 16.1 Implementar PunishmentEngine.get_faltas_ativas(perfil) — filtra não expiradas, não consumidas, não removidas
+- [x] 16.2 Implementar PunishmentEngine.get_punicao_ativa(perfil) — retorna punição vigente ou None
+- [x] 16.3 Implementar PunishmentEngine.is_punido(perfil)
+- [x] 16.4 Implementar PunishmentEngine.registrar_falta(perfil, trecho) — cria falta e verifica threshold (>=3 → punição)
+- [x] 16.5 Implementar _aplicar_punicao() — cria Punicao + consome faltas
 
 ## Task 17: App attendance — Views de Chamada
-- [ ] 17.1 Implementar ChamadaView (GET: lista passageiros confirmados com checkboxes, filtros por ponto e trecho)
-- [ ] 17.2 Implementar MarcarPresencaView (POST via HTMX: toggle presença, retorna checkbox atualizado)
-- [ ] 17.3 Implementar ConsolidarChamadaView (POST: marca faltas em ausentes, verifica punição, desabilita botão)
-- [ ] 17.4 Implementar ChamadaListFragment e ChamadaCountersFragment (HTMX: filtros e contadores)
-- [ ] 17.5 Criar templates: chamada.html, partials/passenger_row.html, partials/counters.html
-- [ ] 17.6 Configurar attendance/urls.py
+- [x] 17.1 Implementar ChamadaView (GET: lista passageiros confirmados com checkboxes, filtros por ponto e trecho)
+- [x] 17.2 Implementar MarcarPresencaView (POST via HTMX: toggle presença, retorna checkbox atualizado)
+- [x] 17.3 Implementar ConsolidarChamadaView (POST: marca faltas em ausentes, verifica punição, desabilita botão)
+- [x] 17.4 Implementar ChamadaListFragment e ChamadaCountersFragment (HTMX: filtros e contadores)
+- [x] 17.5 Criar templates: chamada.html, partials/passenger_row.html, partials/counters.html
+- [x] 17.6 Configurar attendance/urls.py
 
 ## Task 18: App admin_panel — Models e Dashboard
-- [ ] 18.1 Criar app admin_panel: `python manage.py startapp admin_panel`
-- [ ] 18.2 Implementar modelo AuditLog (executor, acao, descricao, alvo_perfil, timestamp)
-- [ ] 18.3 Implementar AdminDashboardView (GET: dashboard com cards de navegação)
-- [ ] 18.4 Criar template admin_panel/dashboard.html (menu: Cadastros Pendentes, Config, Roles, Rotas, Informes, Reset)
-- [ ] 18.5 Configurar admin_panel/urls.py
+- [x] 18.1 Criar app admin_panel: `python manage.py startapp admin_panel`
+- [x] 18.2 Implementar modelo AuditLog (executor, acao, descricao, alvo_perfil, timestamp)
+- [x] 18.3 Implementar AdminDashboardView (GET: dashboard com cards de navegação)
+- [x] 18.4 Criar template admin_panel/dashboard.html (menu: Cadastros Pendentes, Config, Roles, Rotas, Informes, Reset)
+- [x] 18.5 Configurar admin_panel/urls.py
 
 ## Task 19: App admin_panel — Gestão de Cadastros
-- [ ] 19.1 Implementar CadastrosListView (GET: lista perfis com filtro por status via abas HTMX + busca)
-- [ ] 19.2 Implementar CadastroDetailView (GET: detalhes + links para documentos + botões aprovar/rejeitar)
-- [ ] 19.3 Implementar AprovarCadastroView (POST: atualiza status para aprovado + AuditLog)
-- [ ] 19.4 Implementar RejeitarCadastroView (POST: chips de motivo + texto livre, atualiza status=reprovado + motivo + AuditLog)
-- [ ] 19.5 Criar templates: cadastros.html, cadastro_detail.html, partials/cadastro_card.html
+- [x] 19.1 Implementar CadastrosListView (GET: lista perfis com filtro por status via abas HTMX + busca)
+- [x] 19.2 Implementar CadastroDetailView (GET: detalhes + links para documentos + botões aprovar/rejeitar)
+- [x] 19.3 Implementar AprovarCadastroView (POST: atualiza status para aprovado + AuditLog)
+- [x] 19.4 Implementar RejeitarCadastroView (POST: chips de motivo + texto livre, atualiza status=reprovado + motivo + AuditLog)
+- [x] 19.5 Criar templates: cadastros.html, cadastro_detail.html, partials/cadastro_card.html
 
 ## Task 20: App admin_panel — Configuração do Ônibus
-- [ ] 20.1 Implementar ConfigForm (capacidade, horário_ida, horário_volta, janela completa) com validações
-- [ ] 20.2 Implementar ConfigView (GET: formulário pré-preenchido, POST: salva + demote/promote se capacidade mudou + AuditLog)
-- [ ] 20.3 Criar template config.html
+- [x] 20.1 Implementar ConfigForm (capacidade, horário_ida, horário_volta, janela completa) com validações
+- [x] 20.2 Implementar ConfigView (GET: formulário pré-preenchido, POST: salva + demote/promote se capacidade mudou + AuditLog)
+- [x] 20.3 Criar template config.html
 
 ## Task 21: App admin_panel — Gestão de Roles
-- [ ] 21.1 Implementar RolesView (GET: lista alunos aprovados com papel atual + busca HTMX)
-- [ ] 21.2 Implementar AlterarRoleView (POST via HTMX: altera role, impede auto-revogação de admin, AuditLog)
-- [ ] 21.3 Criar template roles.html (lista com dropdown por aluno, badges de role)
+- [x] 21.1 Implementar RolesView (GET: lista alunos aprovados com papel atual + busca HTMX)
+- [x] 21.2 Implementar AlterarRoleView (POST via HTMX: altera role, impede auto-revogação de admin, AuditLog)
+- [x] 21.3 Criar template roles.html (lista com dropdown por aluno, badges de role)
 
 ## Task 22: App admin_panel — Gestão de Rotas (Pontos de Embarque)
-- [ ] 22.1 Implementar RotasView (GET: lista pontos separados por trecho com ações)
-- [ ] 22.2 Implementar AdicionarPontoView (POST via HTMX: cria ponto, valida unicidade nome+trecho)
-- [ ] 22.3 Implementar EditarPontoView (POST: atualiza nome)
-- [ ] 22.4 Implementar DesativarPontoView (POST: desativa com alerta se há inscrições ativas)
-- [ ] 22.5 Implementar ReordenarPontosView (POST: persiste nova ordem)
-- [ ] 22.6 Criar template rotas.html (formulário inline de adição + lista com controles)
+- [x] 22.1 Implementar RotasView (GET: lista pontos separados por trecho com ações)
+- [x] 22.2 Implementar AdicionarPontoView (POST via HTMX: cria ponto, valida unicidade nome+trecho)
+- [x] 22.3 Implementar EditarPontoView (POST: atualiza nome)
+- [x] 22.4 Implementar DesativarPontoView (POST: desativa com alerta se há inscrições ativas)
+- [x] 22.5 Implementar ReordenarPontosView (POST: persiste nova ordem)
+- [x] 22.6 Criar template rotas.html (formulário inline de adição + lista com controles)
 
 ## Task 23: App admin_panel — Reset Semestral
-- [ ] 23.1 Implementar ResetSemestreView (GET: lista instituições com checkboxes + contagem de afetados, POST: executa reset)
-- [ ] 23.2 Implementar lógica de reset: deletar matricula_url do filesystem, limpar campo, setar status=incompleto
-- [ ] 23.3 Validar que janela não está aberta antes de permitir reset
-- [ ] 23.4 Criar template reset_semestre.html (seleção de instituições + modal de confirmação)
-- [ ] 23.5 Registrar AuditLog com detalhes
+- [x] 23.1 Implementar ResetSemestreView (GET: lista instituições com checkboxes + contagem de afetados, POST: executa reset)
+- [x] 23.2 Implementar lógica de reset: deletar matricula_url do filesystem, limpar campo, setar status=incompleto
+- [x] 23.3 Validar que janela não está aberta antes de permitir reset
+- [x] 23.4 Criar template reset_semestre.html (seleção de instituições + modal de confirmação)
+- [x] 23.5 Registrar AuditLog com detalhes
 
 ## Task 24: App admin_panel — Histórico de Faltas
-- [ ] 24.1 Implementar FaltasHistoricoView (GET: lista faltas e punições de um aluno específico)
-- [ ] 24.2 Implementar RemoverFaltaView (POST: soft-delete de falta com motivo + AuditLog)
-- [ ] 24.3 Criar templates para visualização do histórico
+- [x] 24.1 Implementar FaltasHistoricoView (GET: lista faltas e punições de um aluno específico)
+- [x] 24.2 Implementar RemoverFaltaView (POST: soft-delete de falta com motivo + AuditLog)
+- [x] 24.3 Criar templates para visualização do histórico
 
 ## Task 25: App informes — Models e Views
-- [ ] 25.1 Criar app informes: `python manage.py startapp informes`
-- [ ] 25.2 Implementar modelo Informe (titulo, conteudo, publicado_em, ativo, autor)
-- [ ] 25.3 Implementar modelo InformeRead (perfil, informe, lido_em, unique_together)
-- [ ] 25.4 Implementar InformesListView (GET: lista informes ativos, marca como lidos)
-- [ ] 25.5 Implementar InformeCriarView (POST: cria informe, só admin)
-- [ ] 25.6 Implementar InformeExcluirView (POST: soft-delete, só admin)
-- [ ] 25.7 Implementar InformeBadgeFragment (HTMX: retorna contagem de não lidos para navbar)
-- [ ] 25.8 Criar templates: list.html, partials/informe_card.html
-- [ ] 25.9 Configurar informes/urls.py
+- [x] 25.1 Criar app informes: `python manage.py startapp informes`
+- [x] 25.2 Implementar modelo Informe (titulo, conteudo, publicado_em, ativo, autor)
+- [x] 25.3 Implementar modelo InformeRead (perfil, informe, lido_em, unique_together)
+- [x] 25.4 Implementar InformesListView (GET: lista informes ativos, marca como lidos)
+- [x] 25.5 Implementar InformeCriarView (POST: cria informe, só admin)
+- [x] 25.6 Implementar InformeExcluirView (POST: soft-delete, só admin)
+- [x] 25.7 Implementar InformeBadgeFragment (HTMX: retorna contagem de não lidos para navbar)
+- [x] 25.8 Criar templates: list.html, partials/informe_card.html
+- [x] 25.9 Configurar informes/urls.py
 
 ## Task 26: Management Command seed
-- [ ] 26.1 Criar accounts/management/commands/seed.py
-- [ ] 26.2 Criar admin (admin@nimbus.com / admin123)
-- [ ] 26.3 Criar 5 alunos em estados variados (aprovado x2, pendente, reprovado, incompleto)
-- [ ] 26.4 Criar ConfiguracaoOnibus com valores padrão
-- [ ] 26.5 Criar PontoEmbarque (Pici, Benfica, Centro, Messejana)
-- [ ] 26.6 Criar inscrições de exemplo para alunos aprovados
+- [x] 26.1 Criar accounts/management/commands/seed.py
+- [x] 26.2 Criar admin (admin@nimbus.com / admin123)
+- [x] 26.3 Criar 5 alunos em estados variados (aprovado x2, pendente, reprovado, incompleto)
+- [x] 26.4 Criar ConfiguracaoOnibus com valores padrão
+- [x] 26.5 Criar PontoEmbarque (Pici, Benfica, Centro, Messejana)
+- [x] 26.6 Criar inscrições de exemplo para alunos aprovados
 
 ## Task 27: Integração Aluno Punido no Dashboard
-- [ ] 27.1 Atualizar DashboardView para verificar PunishmentEngine.is_punido() antes de mostrar formulário
-- [ ] 27.2 Exibir card de punição com data de início e liberação quando aluno está punido
-- [ ] 27.3 Atualizar ProfileView para exibir faltas ativas e status de punição
-- [ ] 27.4 Bloquear InscricaoView com 403 se aluno punido
+- [x] 27.1 Atualizar DashboardView para verificar PunishmentEngine.is_punido() antes de mostrar formulário
+- [x] 27.2 Exibir card de punição com data de início e liberação quando aluno está punido
+- [x] 27.3 Atualizar ProfileView para exibir faltas ativas e status de punição
+- [x] 27.4 Bloquear InscricaoView com 403 se aluno punido
 
 ## Task 28: PWA e Service Worker
-- [ ] 28.1 Criar static/js/sw.js (cache de assets estáticos, network-first para HTML)
-- [ ] 28.2 Registrar service worker no base.html
-- [ ] 28.3 Criar static/icons/ com ícones 192x192 e 512x512 (placeholder)
-- [ ] 28.4 Testar instalabilidade via DevTools do Chrome
+- [x] 28.1 Criar static/js/sw.js (cache de assets estáticos, network-first para HTML)
+- [x] 28.2 Registrar service worker no base.html
+- [x] 28.3 Criar static/icons/ com ícones 192x192 e 512x512 (placeholder)
+- [x] 28.4 Testar instalabilidade via DevTools do Chrome
 
 ## Task 29: Web Push Notifications
-- [ ] 29.1 Criar endpoint para salvar push subscription no Perfil (POST via JS)
-- [ ] 29.2 Criar utility send_push_notification() usando pywebpush
-- [ ] 29.3 Criar management command notify_window_open (verifica janela, envia push para todos os aprovados com subscription)
-- [ ] 29.4 Adicionar JS no base.html para solicitar permissão e registrar subscription
-- [ ] 29.5 Documentar configuração de VAPID keys no .env
+- [x] 29.1 Criar endpoint para salvar push subscription no Perfil (POST via JS)
+- [x] 29.2 Criar utility send_push_notification() usando pywebpush
+- [x] 29.3 Criar management command notify_window_open (verifica janela, envia push para todos os aprovados com subscription)
+- [x] 29.4 Adicionar JS no base.html para solicitar permissão e registrar subscription
+- [x] 29.5 Documentar configuração de VAPID keys no .env
 
 ## Task 30: Capacitor — Setup e Build Android
-- [ ] 30.1 Criar diretório capacitor/ com package.json e capacitor.config.ts apontando para URL de produção
-- [ ] 30.2 Adicionar @capacitor/core, @capacitor/android, @capacitor/push-notifications
-- [ ] 30.3 Gerar projeto Android com `npx cap add android`
-- [ ] 30.4 Configurar ícones e splash screen em resources/
-- [ ] 30.5 Documentar processo de build de APK no README
+- [x] 30.1 Criar diretório capacitor/ com package.json e capacitor.config.ts apontando para URL de produção
+- [x] 30.2 Adicionar @capacitor/core, @capacitor/android, @capacitor/push-notifications
+- [x] 30.3 Gerar projeto Android com `npx cap add android`
+- [x] 30.4 Configurar ícones e splash screen em resources/
+- [x] 30.5 Documentar processo de build de APK no README
 
 ## Task 31: Docker e Deploy de Produção
-- [ ] 31.1 Criar Dockerfile (python:3.12-slim, libmagic1, pip install, collectstatic, gunicorn)
-- [ ] 31.2 Criar docker-compose.yml (web + caddy, volumes para data/ e staticfiles/)
-- [ ] 31.3 Criar Caddyfile com HTTPS automático, headers de segurança, static file serving
-- [ ] 31.4 Criar .env.example com todas as variáveis
-- [ ] 31.5 Criar Makefile (build, deploy, migrate, seed, logs, restart, backup)
-- [ ] 31.6 Criar settings de produção (SECURE_*, SESSION_COOKIE_SECURE, etc.)
+- [x] 31.1 Criar Dockerfile (python:3.12-slim, libmagic1, pip install, collectstatic, gunicorn)
+- [x] 31.2 Criar docker-compose.yml (web + caddy, volumes para data/ e staticfiles/)
+- [x] 31.3 Criar Caddyfile com HTTPS automático, headers de segurança, static file serving
+- [x] 31.4 Criar .env.example com todas as variáveis
+- [x] 31.5 Criar Makefile (build, deploy, migrate, seed, logs, restart, backup)
+- [x] 31.6 Criar settings de produção (SECURE_*, SESSION_COOKIE_SECURE, etc.)
 
 ## Task 32: README e Documentação Final
-- [ ] 32.1 Criar README.md com: visão geral, setup local em 5 comandos, estrutura do projeto
-- [ ] 32.2 Documentar credenciais de teste do seed
-- [ ] 32.3 Documentar comandos de produção (docker-compose up, backup)
-- [ ] 32.4 Documentar processo de build do APK
-- [ ] 32.5 Criar .env.example completo com comentários
+- [x] 32.1 Criar README.md com: visão geral, setup local em 5 comandos, estrutura do projeto
+- [x] 32.2 Documentar credenciais de teste do seed
+- [x] 32.3 Documentar comandos de produção (docker-compose up, backup)
+- [x] 32.4 Documentar processo de build do APK
+- [x] 32.5 Criar .env.example completo com comentários

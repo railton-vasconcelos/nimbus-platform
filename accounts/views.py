@@ -1,14 +1,18 @@
+import json
+
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
 from django.contrib import messages
 from django.db import transaction
+from django.http import JsonResponse
 from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
 
-from .forms import RegisterForm, LoginForm, ProfileForm
+from .forms import RegisterForm, LoginForm, ProfileForm, ProfileEditForm
 from .validators import save_upload
 from .models import Perfil
+from attendance.services import PunishmentEngine
 
 
 class AuthPageView(View):
@@ -88,10 +92,12 @@ class RegisterView(View):
 
 
 class LogoutView(View):
-    """Logout e redirect para login."""
+    """Logout via POST only (GET redirects to home if authenticated, login if not)."""
 
     def get(self, request):
-        logout(request)
+        # SECURITY: Don't log out on GET to prevent CSRF logout via <img> tags
+        if request.user.is_authenticated:
+            return redirect('/')
         return redirect('login')
 
     def post(self, request):
@@ -188,8 +194,14 @@ class ProfileView(LoginRequiredMixin, View):
     """Visualização do perfil do aluno."""
 
     def get(self, request):
+        perfil = request.user.perfil
+        faltas_ativas = PunishmentEngine.get_faltas_ativas(perfil).count()
+        punicao_ativa = PunishmentEngine.get_punicao_ativa(perfil)
+
         return render(request, 'accounts/profile.html', {
-            'perfil': request.user.perfil,
+            'perfil': perfil,
+            'faltas_ativas': faltas_ativas,
+            'punicao_ativa': punicao_ativa,
             'show_navbar': True,
             'active_tab': 'perfil',
         })
@@ -200,10 +212,19 @@ class ServeDocumentView(LoginRequiredMixin, View):
 
     def get(self, request, filename):
         import os
+        from pathlib import Path
         from django.http import FileResponse, Http404, HttpResponseForbidden
         from django.conf import settings
 
         perfil = request.user.perfil
+
+        # SECURITY: Reject any path traversal attempts (../, /, etc.)
+        if '..' in filename or '/' in filename or '\\' in filename:
+            raise Http404
+
+        # SECURITY: Validate filename is a simple basename (no directory components)
+        if filename != os.path.basename(filename):
+            raise Http404
 
         # Verifica ownership ou admin
         is_owner = (perfil.rg_url == filename or perfil.matricula_url == filename)
@@ -212,8 +233,71 @@ class ServeDocumentView(LoginRequiredMixin, View):
         if not is_owner and not is_admin:
             return HttpResponseForbidden()
 
-        filepath = os.path.join(settings.UPLOAD_DIR, filename)
-        if not os.path.exists(filepath):
+        filepath = Path(settings.UPLOAD_DIR) / filename
+
+        # SECURITY: Resolve and verify the path is within UPLOAD_DIR
+        try:
+            filepath = filepath.resolve(strict=True)
+        except (OSError, ValueError):
+            raise Http404
+
+        upload_dir = Path(settings.UPLOAD_DIR).resolve()
+        if not str(filepath).startswith(str(upload_dir)):
             raise Http404
 
         return FileResponse(open(filepath, 'rb'))
+
+
+class ProfileEditView(LoginRequiredMixin, View):
+    """Edição de instituição e curso via HTMX (não altera status_analise)."""
+
+    def get(self, request):
+        perfil = request.user.perfil
+        if perfil.status_analise != 'aprovado':
+            from django.http import HttpResponseForbidden
+            return HttpResponseForbidden()
+
+        form = ProfileEditForm(initial={
+            'instituicao': perfil.instituicao,
+            'curso': perfil.curso,
+        })
+        return render(request, 'accounts/partials/profile_edit_form.html', {
+            'form': form,
+        })
+
+    def post(self, request):
+        perfil = request.user.perfil
+        if perfil.status_analise != 'aprovado':
+            from django.http import HttpResponseForbidden
+            return HttpResponseForbidden()
+
+        form = ProfileEditForm(request.POST)
+        if form.is_valid():
+            perfil.instituicao = form.cleaned_data['instituicao']
+            perfil.curso = form.cleaned_data['curso']
+            perfil.save(update_fields=['instituicao', 'curso', 'updated_at'])
+
+            return render(request, 'accounts/partials/profile_academic_section.html', {
+                'perfil': perfil,
+            })
+
+        return render(request, 'accounts/partials/profile_edit_form.html', {
+            'form': form,
+        })
+
+
+class SavePushSubscriptionView(LoginRequiredMixin, View):
+    """Salva a push subscription do navegador no perfil do usuário."""
+
+    def post(self, request):
+        try:
+            data = json.loads(request.body)
+            # Valida campos mínimos
+            if not data.get("endpoint") or not data.get("keys"):
+                return JsonResponse({"ok": False}, status=400)
+            perfil = request.user.perfil
+            perfil.push_subscription = data
+            perfil.save(update_fields=["push_subscription", "updated_at"])
+            return JsonResponse({"ok": True})
+        except (json.JSONDecodeError, Exception):
+            return JsonResponse({"ok": False}, status=400)

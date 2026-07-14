@@ -34,8 +34,11 @@ class Falta(models.Model):
     perfil = models.ForeignKey('accounts.Perfil', on_delete=models.CASCADE, related_name='faltas')
     trecho = models.CharField(max_length=5, choices=Chamada.Trecho.choices)
     data_falta = models.DateField()
-    data_expiracao = models.DateField()
-    consumida_por_punicao = models.BooleanField(default=False)
+    data_expiracao = models.DateField(help_text="data_falta + 30 dias")
+    consumida_por_punicao = models.BooleanField(
+        default=False,
+        help_text="True se esta falta já foi contabilizada em uma punição"
+    )
     removida = models.BooleanField(default=False)
     removida_por = models.ForeignKey('accounts.Perfil', on_delete=models.SET_NULL, null=True, blank=True, related_name='faltas_removidas')
     motivo_remocao = models.TextField(blank=True)
@@ -61,7 +64,7 @@ class Punicao(models.Model):
 
     perfil = models.ForeignKey('accounts.Perfil', on_delete=models.CASCADE, related_name='punicoes')
     data_inicio = models.DateField()
-    data_fim = models.DateField()
+    data_fim = models.DateField(help_text="data_inicio + 7 dias")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -221,3 +221,28 @@ class ProfileForm(forms.Form):
         if f:
             validate_upload(f)
         return f
+
+
+class ProfileEditForm(forms.Form):
+    """Formulário para edição de instituição e curso (aluno aprovado)."""
+
+    instituicao = forms.CharField(
+        max_length=200,
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Ex: UFC, UECE, IFCE...',
+            'class': INPUT_CLASS,
+            'style': INPUT_STYLE,
+            'onfocus': "this.style.borderColor='#10B981'",
+            'onblur': "this.style.borderColor='#3F3F46'",
+        })
+    )
+    curso = forms.CharField(
+        max_length=200,
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Ex: Ciência da Computação',
+            'class': INPUT_CLASS,
+            'style': INPUT_STYLE,
+            'onfocus': "this.style.borderColor='#10B981'",
+            'onblur': "this.style.borderColor='#3F3F46'",
+        })
+    )

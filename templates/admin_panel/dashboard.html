@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Painel Administrativo{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-zinc-900 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-2xl font-bold text-white mb-6">Painel Administrativo</h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <!-- Cadastros Pendentes -->
+            <a href="/admin-painel/cadastros/"
+               class="block bg-zinc-800 border border-zinc-700 rounded-2xl p-5 hover:border-emerald-500/50 transition-colors">
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0">
+                        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4-4v-2"/>
+                            <circle cx="9" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/>
+                            <polyline points="16,11 18,13 22,9" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-white font-bold">Cadastros Pendentes</span>
+                            {% if pendentes_count > 0 %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500 text-white">
+                                {{ pendentes_count }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <p class="text-sm text-zinc-400 mt-1">Aprovar ou reprovar cadastros de alunos</p>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Configuração -->
+            <a href="/admin-painel/config/"
+               class="block bg-zinc-800 border border-zinc-700 rounded-2xl p-5 hover:border-emerald-500/50 transition-colors">
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0">
+                        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="text-white font-bold">Configuração</span>
+                        <p class="text-sm text-zinc-400 mt-1">Configurações gerais do sistema</p>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Roles -->
+            <a href="/admin-painel/roles/"
+               class="block bg-zinc-800 border border-zinc-700 rounded-2xl p-5 hover:border-emerald-500/50 transition-colors">
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0">
+                        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="text-white font-bold">Roles</span>
+                        <p class="text-sm text-zinc-400 mt-1">Gerenciar roles dos usuários</p>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Rotas -->
+            <a href="/admin-painel/rotas/"
+               class="block bg-zinc-800 border border-zinc-700 rounded-2xl p-5 hover:border-emerald-500/50 transition-colors">
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0">
+                        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+                            <circle cx="12" cy="10" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="text-white font-bold">Rotas</span>
+                        <p class="text-sm text-zinc-400 mt-1">Gerenciar rotas de ônibus</p>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Informes -->
+            <a href="/informes/"
+               class="block bg-zinc-800 border border-zinc-700 rounded-2xl p-5 hover:border-emerald-500/50 transition-colors">
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0">
+                        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M2 10l5-3v6l-5-3zM7 7l5-3v12l-5-3V7z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M12 4l6 3.5v9L12 20V4z"/>
+                            <line x1="22" y1="10" x2="22" y2="14" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="text-white font-bold">Informes</span>
+                        <p class="text-sm text-zinc-400 mt-1">Criar e gerenciar informes</p>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Inscrições -->
+            <a href="/admin-painel/inscricoes/"
+               class="block bg-zinc-800 border border-zinc-700 rounded-2xl p-5 hover:border-emerald-500/50 transition-colors">
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0">
+                        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="text-white font-bold">Inscrições</span>
+                        <p class="text-sm text-zinc-400 mt-1">Gerenciar inscrições dos alunos</p>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Reset Semestral -->
+            <a href="/admin-painel/reset-semestre/"
+               class="block bg-zinc-800 border border-zinc-700 rounded-2xl p-5 hover:border-emerald-500/50 transition-colors">
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0">
+                        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <polyline points="23,4 23,10 17,10" stroke-linecap="round" stroke-linejoin="round"/>
+                            <polyline points="1,20 1,14 7,14" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="text-white font-bold">Reset Semestral</span>
+                        <p class="text-sm text-zinc-400 mt-1">Resetar dados ao início do semestre</p>
+                    </div>
+                </div>
+            </a>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

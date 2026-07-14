@@ -7,11 +7,14 @@
     <!-- Header -->
     <div class="flex items-center justify-between mb-6">
         <h1 class="text-2xl font-bold text-white" style="font-family: 'Inter', sans-serif;">Meu Perfil</h1>
-        <a href="{% url 'logout' %}" class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: #27272A;">
-            <svg class="w-5 h-5" fill="none" stroke="#EF4444" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-            </svg>
-        </a>
+        <form method="post" action="{% url 'logout' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="w-10 h-10 rounded-full flex items-center justify-center bg-transparent border-none cursor-pointer" style="background-color: #27272A;">
+                <svg class="w-5 h-5" fill="none" stroke="#EF4444" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+            </button>
+        </form>
     </div>
 
     <!-- User card -->
@@ -64,7 +67,7 @@
 
         <p class="text-sm font-bold mt-6" style="color: #A1A1AA;">DADOS ACADÊMICOS</p>
 
-        <div class="rounded-2xl p-4 space-y-3" style="background-color: #18181B; border: 1px solid #27272A;">
+        <div id="profile-academic-section" class="rounded-2xl p-4 space-y-3" style="background-color: #18181B; border: 1px solid #27272A;">
             <div class="flex items-center gap-3">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="#A1A1AA" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
@@ -103,6 +106,58 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Botão Editar -->
+            <div class="pt-2">
+                <button hx-get="{% url 'profile_edit' %}"
+                        hx-target="#profile-academic-section"
+                        hx-swap="outerHTML"
+                        class="w-full rounded-xl px-4 py-2.5 text-sm font-bold transition-colors"
+                        style="background-color: #27272A; color: #10B981; border: 1px solid #10B981;">
+                    <svg class="w-4 h-4 inline-block mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                    </svg>
+                    Editar Dados Acadêmicos
+                </button>
+            </div>
+        </div>
+
+        <!-- Frequência e Punição -->
+        <p class="text-sm font-bold mt-6" style="color: #A1A1AA;">FREQUÊNCIA</p>
+        <div class="rounded-2xl p-4 space-y-3" style="background-color: #18181B; border: 1px solid #27272A;">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="#F59E0B" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                    </svg>
+                    <div>
+                        <p class="text-xs" style="color: #5D5D65;">Faltas ativas</p>
+                        <p class="text-sm text-white font-bold">{{ faltas_ativas }}</p>
+                    </div>
+                </div>
+                {% if punicao_ativa %}
+                <div class="px-2.5 py-1 rounded-full text-xs font-bold" style="background-color: #1C1012; color: #EF4444; border: 1px solid #EF4444;">
+                    Punido
+                </div>
+                {% else %}
+                <div class="px-2.5 py-1 rounded-full text-xs font-bold" style="background-color: #0A1B17; color: #10B981; border: 1px solid #10B981;">
+                    Regular
+                </div>
+                {% endif %}
+            </div>
+            {% if punicao_ativa %}
+            <div style="border-top: 1px solid #27272A; padding-top: 12px; margin-top: 12px;">
+                <p class="text-xs mb-2" style="color: #EF4444; font-weight: 600;">Suspensão ativa</p>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs" style="color: #71717A;">Início:</span>
+                    <span class="text-xs text-white font-semibold">{{ punicao_ativa.data_inicio|date:"d/m/Y" }}</span>
+                </div>
+                <div class="flex items-center justify-between mt-1">
+                    <span class="text-xs" style="color: #71717A;">Liberação:</span>
+                    <span class="text-xs font-semibold" style="color: #10B981;">{{ punicao_ativa.data_fim|date:"d/m/Y" }}</span>
+                </div>
+            </div>
+            {% endif %}
         </div>
 
         <!-- Documentos -->
