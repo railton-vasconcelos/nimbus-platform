@@ -1,4 +1,4 @@
-{$DOMAIN:localhost} {
+:80 {
     # Security headers
     header {
         X-Content-Type-Options nosniff
@@ -19,7 +19,8 @@
     # Proxy to Django
     handle {
         reverse_proxy web:8000 {
-            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Proto https
+            header_up X-Forwarded-For {remote_host}
         }
     }
 }
