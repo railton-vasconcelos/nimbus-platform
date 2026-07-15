@@ -97,7 +97,7 @@
     <!-- Service Worker Registration + Push Subscription -->
     <script nonce="{{ csp_nonce }}">
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/static/js/sw.js')
+            navigator.serviceWorker.register('/sw.js', {scope: '/'})
                 .then(function(registration) {
                     // Push notifications
                     if (!('PushManager' in window)) return;
