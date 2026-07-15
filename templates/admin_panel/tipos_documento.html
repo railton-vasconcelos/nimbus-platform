@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Documentos — Admin{% endblock %}
+{% block content %}
+<div class="relative min-h-screen pb-28" style="background: #050506;">
+    <div class="relative z-10 px-5 pt-12 max-w-2xl mx-auto">
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'admin_panel:admin_dashboard' %}" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                <svg class="w-4 h-4" fill="none" stroke="#A1A1AA" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            <div>
+                <h1 class="text-lg font-extrabold text-white">Documentos Exigidos</h1>
+                <p class="text-xs" style="color: #71717A;">Gerenciar tipos de documento obrigatório</p>
+            </div>
+        </div>
+
+        {% include 'components/toast.html' %}
+
+        <!-- Lista de tipos existentes -->
+        <div class="space-y-3 mb-8">
+            {% for tipo in tipos %}
+            <div class="rounded-2xl p-4 flex items-center gap-3" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                        <p class="text-sm font-bold text-white">{{ tipo.nome }}</p>
+                        {% if not tipo.ativo %}
+                        <span class="text-[9px] px-2 py-0.5 rounded-full" style="background: rgba(239,68,68,0.1); color: #EF4444; border: 1px solid rgba(239,68,68,0.2);">Inativo</span>
+                        {% endif %}
+                        {% if not tipo.obrigatorio %}
+                        <span class="text-[9px] px-2 py-0.5 rounded-full" style="background: rgba(251,191,36,0.1); color: #FBBF24;">Opcional</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-[11px] mt-0.5" style="color: #71717A;">{{ tipo.descricao|default:"—" }}</p>
+                    <div class="flex gap-3 mt-1.5">
+                        <span class="text-[10px]" style="color: #52525B;">Formato: <strong style="color: #A1A1AA;">{{ tipo.get_formato_aceito_display }}</strong></span>
+                        <span class="text-[10px]" style="color: #52525B;">Política: <strong style="color: #A1A1AA;">{{ tipo.get_politica_display }}</strong></span>
+                    </div>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                    <a href="{% url 'admin_panel:admin_editar_tipo_doc' tipo.pk %}" class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(255,255,255,0.04);">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="#A1A1AA" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    </a>
+                    <form method="post" action="{% url 'admin_panel:admin_toggle_tipo_doc' tipo.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(255,255,255,0.04);" title="{% if tipo.ativo %}Desativar{% else %}Ativar{% endif %}">
+                            {% if tipo.ativo %}
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                            {% else %}
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            {% endif %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-sm text-center py-8" style="color: #52525B;">Nenhum tipo de documento cadastrado.</p>
+            {% endfor %}
+        </div>
+
+        <!-- Formulário novo tipo -->
+        <div class="rounded-2xl p-5" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+            <h3 class="text-sm font-bold text-white mb-4">Adicionar novo tipo</h3>
+            <form method="post" class="space-y-3">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-[10px] font-medium mb-1" style="color: #71717A;">Nome *</label>
+                    <input type="text" name="nome" required placeholder="Ex: Comprovante de Endereço" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-medium mb-1" style="color: #71717A;">Descrição (ajuda pro aluno)</label>
+                    <input type="text" name="descricao" placeholder="Ex: Conta de luz ou água recente" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-medium mb-1" style="color: #71717A;">Formato aceito</label>
+                        <select name="formato_aceito" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                            <option value="ambos">Imagem ou PDF</option>
+                            <option value="imagem">Apenas imagem</option>
+                            <option value="pdf">Apenas PDF</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-medium mb-1" style="color: #71717A;">Política</label>
+                        <select name="politica" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                            <option value="novos">Só novos cadastros</option>
+                            <option value="todos">Todos (trava aprovados)</option>
+                            <option value="proximo_reset">No próximo reset</option>
+                        </select>
+                    </div>
+                </div>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="obrigatorio" checked class="rounded">
+                    <span class="text-xs" style="color: #A1A1AA;">Obrigatório</span>
+                </label>
+                <button type="submit" class="w-full py-3 rounded-xl text-sm font-bold text-white mt-2" style="background: #10B981;">
+                    Adicionar
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

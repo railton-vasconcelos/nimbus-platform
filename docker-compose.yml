@@ -5,6 +5,7 @@ services:
     env_file: .env
     volumes:
       - ./data:/app/data
+      - ./data/logs:/app/data/logs
     expose:
       - "8000"
 

@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
+from django.contrib.auth.password_validation import validate_password
 from datetime import date
 import re
 from .validators import validate_cpf, validate_upload
@@ -52,8 +53,7 @@ class RegisterForm(forms.Form):
 
     def clean_email(self):
         email = self.cleaned_data['email'].lower()
-        if User.objects.filter(email=email).exists():
-            raise forms.ValidationError('Este e-mail já está em uso.')
+        # Não revelamos se o e-mail já existe — tratado na view
         return email
 
     def clean(self):
@@ -62,6 +62,12 @@ class RegisterForm(forms.Form):
         pw_confirm = cleaned_data.get('password_confirm')
         if pw and pw_confirm and pw != pw_confirm:
             self.add_error('password_confirm', 'As senhas não coincidem.')
+        # Roda AUTH_PASSWORD_VALIDATORS (sequencial, comum, numérica, etc.)
+        if pw:
+            try:
+                validate_password(pw)
+            except forms.ValidationError as e:
+                self.add_error('password', e)
         return cleaned_data
 
 
@@ -190,25 +196,25 @@ class ProfileForm(forms.Form):
         return validate_cpf(cpf_raw)
 
     def clean_ano_ingresso(self):
-        value = self.cleaned_data['ano_ingresso']
-        # Extrai apenas os 4 primeiros dígitos
-        digits = re.sub(r'[^0-9]', '', value)[:4]
-        if len(digits) != 4:
-            raise forms.ValidationError('Ano de ingresso inválido.')
-        year = int(digits)
+        value = self.cleaned_data['ano_ingresso'].strip()
+        # Formato esperado: AAAA.S (ex: 2022.1)
+        match = re.match(r'^(\d{4})\.[12]$', value)
+        if not match:
+            raise forms.ValidationError('Formato inválido. Use AAAA.S (ex: 2022.1)')
+        year = int(match.group(1))
         if year < 1990 or year > date.today().year:
             raise forms.ValidationError(f'Ano deve estar entre 1990 e {date.today().year}.')
-        return year
+        return value
 
     def clean_ano_formatura(self):
-        value = self.cleaned_data['ano_formatura']
-        digits = re.sub(r'[^0-9]', '', value)[:4]
-        if len(digits) != 4:
-            raise forms.ValidationError('Ano de formatura inválido.')
-        year = int(digits)
+        value = self.cleaned_data['ano_formatura'].strip()
+        match = re.match(r'^(\d{4})\.[12]$', value)
+        if not match:
+            raise forms.ValidationError('Formato inválido. Use AAAA.S (ex: 2026.2)')
+        year = int(match.group(1))
         if year < 1990 or year > date.today().year + 10:
             raise forms.ValidationError(f'Ano deve estar entre 1990 e {date.today().year + 10}.')
-        return year
+        return value
 
     def clean_rg_file(self):
         f = self.cleaned_data.get('rg_file')

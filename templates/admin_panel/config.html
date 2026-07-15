@@ -1,226 +1,239 @@
 {% extends "base.html" %}
 
-{% block title %}Configuração do Ônibus{% endblock %}
+{% block title %}Configuração — Nimbus{% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-zinc-900 px-4 py-6 sm:px-6 lg:px-8">
-    <div class="max-w-2xl mx-auto">
+<div class="relative min-h-screen pb-28" style="background: #050506;">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-20 -right-20 w-56 h-56 rounded-full opacity-[0.05]" style="background: #8B5CF6; filter: blur(70px);"></div>
+    </div>
+    <div class="relative z-10 px-5 pt-12 max-w-2xl mx-auto">
 
-        <!-- Header com seta de voltar -->
-        <div class="flex items-center gap-3 mb-6">
+        <!-- Header -->
+        <div class="flex items-center gap-3 mb-8">
             <a href="{% url 'admin_panel:admin_dashboard' %}"
-               class="flex items-center justify-center w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 hover:border-zinc-600 transition-colors">
-                <svg class="w-5 h-5 text-zinc-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+               class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90"
+               style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                 </svg>
             </a>
-            <h1 class="text-2xl font-bold text-white">Configuração do Ônibus</h1>
+            <div>
+                <h1 class="text-lg font-extrabold text-white">Configurações</h1>
+                <p class="text-[10px]" style="color: #3F3F46;">Ônibus, horários e janelas</p>
+            </div>
         </div>
 
-        <form method="post" class="space-y-8">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="rounded-xl p-3 mb-4 text-sm" style="background-color: {% if message.tags == 'success' %}rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #10B981;{% else %}rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #EF4444;{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- ═══ CONTROLE MANUAL ═══ -->
+        <section class="rounded-2xl p-5 mb-5" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+            <div class="flex items-center gap-2 mb-3">
+                <svg class="w-5 h-5" fill="none" stroke="#F59E0B" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                <h2 class="text-sm font-bold text-white">Controle Manual</h2>
+            </div>
+
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-2 h-2 rounded-full" style="background-color: {% if form.instance.override_janela == 'aberto' %}#10B981{% elif form.instance.override_janela == 'fechado' %}#EF4444{% else %}#F59E0B{% endif %};"></div>
+                <span class="text-xs font-medium" style="color: #A1A1AA;">
+                    {% if form.instance.override_janela == 'aberto' %}Formulário ABERTO manualmente{% elif form.instance.override_janela == 'fechado' %}Formulário FECHADO manualmente{% else %}Modo automático (segue horário){% endif %}
+                </span>
+            </div>
+
+            <div class="flex gap-2">
+                <form method="post" action="{% url 'admin_panel:admin_toggle_formulario' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="acao" value="abrir">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all active:scale-95"
+                            style="{% if form.instance.override_janela == 'aberto' %}background-color: #10B981; color: white;{% else %}background-color: #27272A; color: #10B981; border: 1px solid #27272A;{% endif %}">
+                        Abrir
+                    </button>
+                </form>
+                <form method="post" action="{% url 'admin_panel:admin_toggle_formulario' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="acao" value="fechar">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all active:scale-95"
+                            style="{% if form.instance.override_janela == 'fechado' %}background-color: #EF4444; color: white;{% else %}background-color: #27272A; color: #EF4444; border: 1px solid #27272A;{% endif %}">
+                        Fechar
+                    </button>
+                </form>
+                <form method="post" action="{% url 'admin_panel:admin_toggle_formulario' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="acao" value="auto">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all active:scale-95"
+                            style="{% if not form.instance.override_janela %}background-color: #F59E0B; color: white;{% else %}background-color: #27272A; color: #F59E0B; border: 1px solid #27272A;{% endif %}">
+                        Auto
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ═══ FORM DE CONFIGURAÇÃO ═══ -->
+        <form method="post" class="space-y-5">
             {% csrf_token %}
 
-            <!-- Seção: Capacidade e Horários -->
-            <section class="bg-zinc-800 border border-zinc-700 rounded-2xl p-6">
-                <h2 class="text-lg font-semibold text-white mb-2">Capacidade e Viagem</h2>
-                <p class="text-sm text-zinc-400 mb-5">Capacidade total e dias/horários reais de partida. Ex: IDA sexta 22h, VOLTA domingo 17h.</p>
+            <!-- Capacidade e Viagem -->
+            <section class="rounded-2xl p-5" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                <div class="flex items-center gap-2 mb-4">
+                    <svg class="w-5 h-5" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12l-2 13H6L4 7h4zm0 0V5a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                    </svg>
+                    <h2 class="text-sm font-bold text-white">Capacidade e Viagem</h2>
+                </div>
 
                 <div class="space-y-4">
-                    <!-- Capacidade -->
                     <div>
-                        <label for="{{ form.capacidade.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                            {{ form.capacidade.label }}
-                        </label>
+                        <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Capacidade do ônibus</label>
                         {{ form.capacidade }}
-                        {% if form.capacidade.errors %}
-                        <p class="mt-1 text-sm text-red-400">{{ form.capacidade.errors.0 }}</p>
-                        {% endif %}
+                        {% if form.capacidade.errors %}<p class="mt-1 text-xs" style="color: #EF4444;">{{ form.capacidade.errors.0 }}</p>{% endif %}
                     </div>
 
-                    <!-- IDA: dia + horário -->
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label for="{{ form.dia_viagem_ida.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                                {{ form.dia_viagem_ida.label }}
-                            </label>
+                            <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Dia IDA</label>
                             {{ form.dia_viagem_ida }}
                         </div>
                         <div>
-                            <label for="{{ form.horario_ida.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                                {{ form.horario_ida.label }}
-                            </label>
+                            <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Horário IDA</label>
                             {{ form.horario_ida }}
-                            {% if form.horario_ida.errors %}
-                            <p class="mt-1 text-sm text-red-400">{{ form.horario_ida.errors.0 }}</p>
-                            {% endif %}
+                            {% if form.horario_ida.errors %}<p class="mt-1 text-xs" style="color: #EF4444;">{{ form.horario_ida.errors.0 }}</p>{% endif %}
                         </div>
                     </div>
 
-                    <!-- VOLTA: dia + horário -->
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label for="{{ form.dia_viagem_volta.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                                {{ form.dia_viagem_volta.label }}
-                            </label>
+                            <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Dia VOLTA</label>
                             {{ form.dia_viagem_volta }}
                         </div>
                         <div>
-                            <label for="{{ form.horario_volta.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                                {{ form.horario_volta.label }}
-                            </label>
+                            <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Horário VOLTA</label>
                             {{ form.horario_volta }}
-                            {% if form.horario_volta.errors %}
-                            <p class="mt-1 text-sm text-red-400">{{ form.horario_volta.errors.0 }}</p>
-                            {% endif %}
+                            {% if form.horario_volta.errors %}<p class="mt-1 text-xs" style="color: #EF4444;">{{ form.horario_volta.errors.0 }}</p>{% endif %}
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Seção: Janela de Inscrição -->
-            <section class="bg-zinc-800 border border-zinc-700 rounded-2xl p-6">
-                <h2 class="text-lg font-semibold text-white mb-5">Janela de Inscrição</h2>
+            <!-- Janela de Inscrição -->
+            <section class="rounded-2xl p-5" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                <div class="flex items-center gap-2 mb-4">
+                    <svg class="w-5 h-5" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <h2 class="text-sm font-bold text-white">Janela de Inscrição</h2>
+                </div>
+                <p class="text-xs mb-4" style="color: #52525B;">Quando o formulário abre e fecha automaticamente a cada semana.</p>
 
                 <div class="space-y-4">
-                    <!-- Dia de abertura -->
-                    <div>
-                        <label for="{{ form.dia_abertura.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                            {{ form.dia_abertura.label }}
-                        </label>
-                        {{ form.dia_abertura }}
-                        {% if form.dia_abertura.errors %}
-                        <p class="mt-1 text-sm text-red-400">{{ form.dia_abertura.errors.0 }}</p>
-                        {% endif %}
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Abre (dia)</label>
+                            {{ form.dia_abertura }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Abre (hora)</label>
+                            {{ form.hora_abertura }}
+                            {% if form.hora_abertura.errors %}<p class="mt-1 text-xs" style="color: #EF4444;">{{ form.hora_abertura.errors.0 }}</p>{% endif %}
+                        </div>
                     </div>
-
-                    <!-- Hora de abertura -->
-                    <div>
-                        <label for="{{ form.hora_abertura.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                            {{ form.hora_abertura.label }}
-                        </label>
-                        {{ form.hora_abertura }}
-                        {% if form.hora_abertura.errors %}
-                        <p class="mt-1 text-sm text-red-400">{{ form.hora_abertura.errors.0 }}</p>
-                        {% endif %}
-                    </div>
-
-                    <!-- Dia de fechamento -->
-                    <div>
-                        <label for="{{ form.dia_fechamento.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                            {{ form.dia_fechamento.label }}
-                        </label>
-                        {{ form.dia_fechamento }}
-                        {% if form.dia_fechamento.errors %}
-                        <p class="mt-1 text-sm text-red-400">{{ form.dia_fechamento.errors.0 }}</p>
-                        {% endif %}
-                    </div>
-
-                    <!-- Hora de fechamento -->
-                    <div>
-                        <label for="{{ form.hora_fechamento.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                            {{ form.hora_fechamento.label }}
-                        </label>
-                        {{ form.hora_fechamento }}
-                        {% if form.hora_fechamento.errors %}
-                        <p class="mt-1 text-sm text-red-400">{{ form.hora_fechamento.errors.0 }}</p>
-                        {% endif %}
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Fecha (dia)</label>
+                            {{ form.dia_fechamento }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Fecha (hora)</label>
+                            {{ form.hora_fechamento }}
+                            {% if form.hora_fechamento.errors %}<p class="mt-1 text-xs" style="color: #EF4444;">{{ form.hora_fechamento.errors.0 }}</p>{% endif %}
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Seção: Janela de Gerenciamento -->
-            <section class="bg-zinc-800 border border-zinc-700 rounded-2xl p-6">
-                <h2 class="text-lg font-semibold text-white mb-2">Janela de Gerenciamento</h2>
-                <p class="text-sm text-zinc-400 mb-5">Controla quando o aluno pode alterar ponto ou cancelar trecho. O botão "Gerenciar" fecha X minutos antes da viagem e reabre Y minutos após.</p>
+            <!-- Blackout de Gerenciamento -->
+            <section class="rounded-2xl p-5" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                <div class="flex items-center gap-2 mb-4">
+                    <svg class="w-5 h-5" fill="none" stroke="#F59E0B" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    <h2 class="text-sm font-bold text-white">Blackout de Gerenciamento</h2>
+                </div>
+                <p class="text-xs mb-4" style="color: #52525B;">Período antes/depois da viagem onde o aluno não pode alterar ou cancelar.</p>
 
-                <div class="space-y-4">
-                    <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-3">
+                    <p class="text-xs font-semibold" style="color: #10B981;">IDA</p>
+                    <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label for="{{ form.minutos_fechar_antes_ida.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                                {{ form.minutos_fechar_antes_ida.label }}
-                            </label>
+                            <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Fecha (min antes)</label>
                             {{ form.minutos_fechar_antes_ida }}
-                            {% if form.minutos_fechar_antes_ida.errors %}
-                            <p class="mt-1 text-sm text-red-400">{{ form.minutos_fechar_antes_ida.errors.0 }}</p>
-                            {% endif %}
                         </div>
                         <div>
-                            <label for="{{ form.minutos_reabrir_apos_ida.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                                {{ form.minutos_reabrir_apos_ida.label }}
-                            </label>
+                            <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Reabre (min após)</label>
                             {{ form.minutos_reabrir_apos_ida }}
-                            {% if form.minutos_reabrir_apos_ida.errors %}
-                            <p class="mt-1 text-sm text-red-400">{{ form.minutos_reabrir_apos_ida.errors.0 }}</p>
-                            {% endif %}
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-4">
+                    <p class="text-xs font-semibold" style="color: #3B82F6;">VOLTA</p>
+                    <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label for="{{ form.minutos_fechar_antes_volta.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                                {{ form.minutos_fechar_antes_volta.label }}
-                            </label>
+                            <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Fecha (min antes)</label>
                             {{ form.minutos_fechar_antes_volta }}
-                            {% if form.minutos_fechar_antes_volta.errors %}
-                            <p class="mt-1 text-sm text-red-400">{{ form.minutos_fechar_antes_volta.errors.0 }}</p>
-                            {% endif %}
                         </div>
                         <div>
-                            <label for="{{ form.minutos_reabrir_apos_volta.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                                {{ form.minutos_reabrir_apos_volta.label }}
-                            </label>
+                            <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Reabre (min após)</label>
                             {{ form.minutos_reabrir_apos_volta }}
-                            {% if form.minutos_reabrir_apos_volta.errors %}
-                            <p class="mt-1 text-sm text-red-400">{{ form.minutos_reabrir_apos_volta.errors.0 }}</p>
-                            {% endif %}
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Seção: Reset Automático da Lista -->
-            <section class="bg-zinc-800 border border-zinc-700 rounded-2xl p-6">
-                <h2 class="text-lg font-semibold text-white mb-2">Reset Automático da Lista</h2>
-                <p class="text-sm text-zinc-400 mb-5">Configura quando a lista de inscrições é zerada automaticamente (para preparar a próxima rodada).</p>
+            <!-- Reset Automático -->
+            <section class="rounded-2xl p-5" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                <div class="flex items-center gap-2 mb-4">
+                    <svg class="w-5 h-5" fill="none" stroke="#8B5CF6" viewBox="0 0 24 24" stroke-width="2">
+                        <polyline points="23,4 23,10 17,10" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>
+                    </svg>
+                    <h2 class="text-sm font-bold text-white">Reset Automático</h2>
+                </div>
+                <p class="text-xs mb-4" style="color: #52525B;">Quando a lista de inscrições é zerada para preparar a próxima semana.</p>
 
                 <div class="space-y-4">
                     <div>
-                        <label for="{{ form.reset_mode.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                            {{ form.reset_mode.label }}
-                        </label>
+                        <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Modo</label>
                         {{ form.reset_mode }}
                     </div>
                     <div>
-                        <label for="{{ form.reset_minutos_antes_abertura.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                            {{ form.reset_minutos_antes_abertura.label }}
-                        </label>
+                        <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Minutos antes da abertura</label>
                         {{ form.reset_minutos_antes_abertura }}
-                        <p class="mt-1 text-xs text-zinc-500">Usado no modo "antes da abertura"</p>
+                        <p class="text-xs mt-1" style="color: #3F3F46;">Usado no modo "antes da abertura"</p>
                     </div>
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label for="{{ form.reset_dia.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                                {{ form.reset_dia.label }}
-                            </label>
+                            <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Dia (fixo)</label>
                             {{ form.reset_dia }}
                         </div>
                         <div>
-                            <label for="{{ form.reset_hora.id_for_label }}" class="block text-sm font-medium text-zinc-300 mb-1">
-                                {{ form.reset_hora.label }}
-                            </label>
+                            <label class="block text-xs font-medium mb-1.5" style="color: #71717A;">Hora (fixo)</label>
                             {{ form.reset_hora }}
                         </div>
                     </div>
-                    <p class="text-xs text-zinc-500">Dia e hora usados no modo "horário fixo". Execute <code class="text-emerald-400">python manage.py reset_inscricoes</code> via cron a cada minuto.</p>
                 </div>
             </section>
 
             <!-- Botão Salvar -->
-            <div>
-                <button type="submit"
-                        class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 px-6 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-zinc-900">
-                    Salvar Configurações
-                </button>
-            </div>
+            <button type="submit"
+                    class="w-full py-4 rounded-xl text-white font-bold text-sm transition-all active:scale-[0.98] hover:opacity-90"
+                    style="background-color: #10B981;">
+                Salvar Configurações
+            </button>
         </form>
 
     </div>

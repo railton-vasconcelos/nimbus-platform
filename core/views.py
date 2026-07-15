@@ -3,9 +3,11 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponseForbidden, JsonResponse
 from django.views import View
 from django.utils import timezone
-from django.db import transaction
+from django.db import transaction, OperationalError
+import time
 
-from .models import ConfiguracaoOnibus, PontoEmbarque, Inscricao
+from accounts.models import Perfil
+from .models import ConfiguracaoOnibus, PontoEmbarque, Inscricao, Instituicao, Curso
 from .services import TimeWindowEngine, QueueService, ManagementWindowEngine
 from attendance.services import PunishmentEngine
 
@@ -40,8 +42,24 @@ class DashboardView(LoginRequiredMixin, View):
         # Countdown
         seconds_until = TimeWindowEngine.seconds_until_next() if not janela_aberta else None
 
+        # Pre-format countdown for server-side rendering
+        seconds_until_display = ''
+        current_time_display = ''
+        if seconds_until:
+            h = seconds_until // 3600
+            m = (seconds_until % 3600) // 60
+            s = seconds_until % 60
+            seconds_until_display = f'{h:02d}:{m:02d}:{s:02d}'
+            now = timezone.localtime()
+            current_time_display = now.strftime('%H:%M')
+
         # Management window (can change point / cancel)
         can_manage = ManagementWindowEngine.can_manage() if inscricao else False
+
+        # Admin: count pending registrations
+        pendentes_count = 0
+        if perfil.role == 'admin':
+            pendentes_count = Perfil.objects.filter(status_analise='pendente').count()
 
         context = {
             'perfil': perfil,
@@ -51,6 +69,7 @@ class DashboardView(LoginRequiredMixin, View):
             'can_manage': can_manage,
             'is_punido': is_punido,
             'punicao': punicao,
+            'pendentes_count': pendentes_count,
             'confirmados_ida': confirmados_ida,
             'confirmados_volta': confirmados_volta,
             'espera_ida': espera_ida,
@@ -59,6 +78,8 @@ class DashboardView(LoginRequiredMixin, View):
             'pos_volta': pos_volta,
             'capacidade': config.capacidade if config else 0,
             'seconds_until': seconds_until,
+            'seconds_until_display': seconds_until_display,
+            'current_time_display': current_time_display,
             'pontos_ida': PontoEmbarque.ativos_ida(),
             'pontos_volta': PontoEmbarque.ativos_volta(),
             'show_navbar': True,
@@ -70,9 +91,26 @@ class DashboardView(LoginRequiredMixin, View):
 class InscricaoView(LoginRequiredMixin, View):
     """Cria ou modifica inscrição."""
 
-    @transaction.atomic
+    MAX_RETRIES = 3
+
     def post(self, request):
+        """Wrapper com retry para lidar com SQLite database locked."""
+        for attempt in range(self.MAX_RETRIES):
+            try:
+                return self._do_inscricao(request)
+            except OperationalError as e:
+                if 'database is locked' in str(e) and attempt < self.MAX_RETRIES - 1:
+                    time.sleep(0.1 * (attempt + 1))  # 100ms, 200ms backoff
+                    continue
+                raise
+
+    @transaction.atomic
+    def _do_inscricao(self, request):
         perfil = request.user.perfil
+
+        # Defense in depth: only approved students can subscribe
+        if perfil.status_analise not in ('aprovado', 'aprovado_prov'):
+            return HttpResponseForbidden('Apenas alunos com cadastro aprovado podem se inscrever.')
 
         # Role 'chamada' (só chamada) não pode se inscrever
         if perfil.role == 'chamada':
@@ -90,7 +128,19 @@ class InscricaoView(LoginRequiredMixin, View):
         ponto_ida_id = request.POST.get('ponto_ida') or None
         ponto_volta_id = request.POST.get('ponto_volta') or None
 
+        # Se ambos vazios: cancelar tudo (manter registro com status cancelado)
         if not ponto_ida_id and not ponto_volta_id:
+            inscricao = Inscricao.objects.select_for_update().filter(perfil=perfil).first()
+            if inscricao:
+                had_ida = inscricao.status_ida == 'confirmado'
+                had_volta = inscricao.status_volta == 'confirmado'
+                inscricao.status_ida = 'cancelado'
+                inscricao.status_volta = 'cancelado'
+                inscricao.save(update_fields=['status_ida', 'status_volta'])
+                if had_ida:
+                    QueueService.promote_next('ida')
+                if had_volta:
+                    QueueService.promote_next('volta')
             return redirect('dashboard')
 
         now = timezone.now()
@@ -108,58 +158,47 @@ class InscricaoView(LoginRequiredMixin, View):
             # Modificação de inscrição existente
             # IDA
             if ponto_ida_id:
-                if not inscricao.ponto_ida_id:
+                if inscricao.status_ida == 'cancelado' or not inscricao.ponto_ida_id:
                     inscricao.ordem_chegada_ida = now
                 inscricao.ponto_ida_id = ponto_ida_id
+                inscricao.status_ida = ''  # will be assigned below
             else:
-                if inscricao.ponto_ida_id and inscricao.status_ida == 'confirmado':
-                    inscricao.ponto_ida_id = None
-                    inscricao.status_ida = ''
-                    inscricao.ordem_chegada_ida = None
+                if inscricao.status_ida in ('confirmado', 'lista_espera'):
+                    was_confirmed = inscricao.status_ida == 'confirmado'
+                    inscricao.status_ida = 'cancelado'
                     inscricao.save()
-                    QueueService.promote_next('ida')
+                    if was_confirmed:
+                        QueueService.promote_next('ida')
                     inscricao.refresh_from_db()
-                else:
-                    inscricao.ponto_ida_id = None
-                    inscricao.status_ida = ''
-                    inscricao.ordem_chegada_ida = None
 
             # VOLTA
             if ponto_volta_id:
-                if not inscricao.ponto_volta_id:
+                if inscricao.status_volta == 'cancelado' or not inscricao.ponto_volta_id:
                     inscricao.ordem_chegada_volta = now
                 inscricao.ponto_volta_id = ponto_volta_id
+                inscricao.status_volta = ''  # will be assigned below
             else:
-                if inscricao.ponto_volta_id and inscricao.status_volta == 'confirmado':
-                    inscricao.ponto_volta_id = None
-                    inscricao.status_volta = ''
-                    inscricao.ordem_chegada_volta = None
+                if inscricao.status_volta in ('confirmado', 'lista_espera'):
+                    was_confirmed = inscricao.status_volta == 'confirmado'
+                    inscricao.status_volta = 'cancelado'
                     inscricao.save()
-                    QueueService.promote_next('volta')
+                    if was_confirmed:
+                        QueueService.promote_next('volta')
                     inscricao.refresh_from_db()
-                else:
-                    inscricao.ponto_volta_id = None
-                    inscricao.status_volta = ''
-                    inscricao.ordem_chegada_volta = None
 
             inscricao.save()
 
-            # Deleta se ambos nulos
-            if not inscricao.ponto_ida_id and not inscricao.ponto_volta_id:
-                inscricao.delete()
-                return redirect('dashboard')
-
-        # Atribui status
-        if inscricao.ponto_ida_id and not inscricao.status_ida:
+        # Atribui status para trechos novos/reativados
+        if inscricao.ponto_ida_id and inscricao.status_ida not in ('confirmado', 'lista_espera', 'cancelado'):
             QueueService.assign_status(inscricao, 'ida')
-        if inscricao.ponto_volta_id and not inscricao.status_volta:
+        if inscricao.ponto_volta_id and inscricao.status_volta not in ('confirmado', 'lista_espera', 'cancelado'):
             QueueService.assign_status(inscricao, 'volta')
 
         return redirect('dashboard')
 
 
 class CancelTrechoView(LoginRequiredMixin, View):
-    """Cancela um trecho específico."""
+    """Cancela um trecho específico — mantém registro com status 'cancelado'."""
 
     @transaction.atomic
     def post(self, request, trecho):
@@ -170,22 +209,14 @@ class CancelTrechoView(LoginRequiredMixin, View):
 
         if trecho == 'ida':
             was_confirmed = inscricao.status_ida == 'confirmado'
-            inscricao.ponto_ida = None
-            inscricao.status_ida = ''
-            inscricao.ordem_chegada_ida = None
+            inscricao.status_ida = 'cancelado'
         elif trecho == 'volta':
             was_confirmed = inscricao.status_volta == 'confirmado'
-            inscricao.ponto_volta = None
-            inscricao.status_volta = ''
-            inscricao.ordem_chegada_volta = None
+            inscricao.status_volta = 'cancelado'
         else:
             return redirect('dashboard')
 
-        # Deleta se ambos vazios
-        if not inscricao.ponto_ida and not inscricao.ponto_volta:
-            inscricao.delete()
-        else:
-            inscricao.save()
+        inscricao.save()
 
         # Promove próximo
         if was_confirmed:
@@ -195,17 +226,30 @@ class CancelTrechoView(LoginRequiredMixin, View):
 
 
 class StatusPanelFragment(LoginRequiredMixin, View):
-    """Fragmento HTMX — painel de status atualizado a cada 3s."""
+    """Fragmento HTMX — painel de status atualizado."""
 
     def get(self, request):
         perfil = request.user.perfil
         config = ConfiguracaoOnibus.load()
         inscricao = Inscricao.objects.filter(perfil=perfil).first()
+        janela_aberta = TimeWindowEngine.is_open()
+        seconds_until = TimeWindowEngine.seconds_until_next() if not janela_aberta else None
+
+        # Pre-format countdown for server-side rendering (avoids --:--:-- flash)
+        seconds_until_display = ''
+        current_time_display = ''
+        if seconds_until:
+            h = seconds_until // 3600
+            m = (seconds_until % 3600) // 60
+            s = seconds_until % 60
+            seconds_until_display = f'{h:02d}:{m:02d}:{s:02d}'
+            now = timezone.localtime()
+            current_time_display = now.strftime('%H:%M')
 
         context = {
             'config': config,
             'inscricao': inscricao,
-            'janela_aberta': TimeWindowEngine.is_open(),
+            'janela_aberta': janela_aberta,
             'confirmados_ida': Inscricao.objects.filter(status_ida='confirmado').count(),
             'confirmados_volta': Inscricao.objects.filter(status_volta='confirmado').count(),
             'espera_ida': Inscricao.objects.filter(status_ida='lista_espera').count(),
@@ -213,7 +257,9 @@ class StatusPanelFragment(LoginRequiredMixin, View):
             'capacidade': config.capacidade if config else 0,
             'pos_ida': QueueService.get_wait_position(inscricao, 'ida') if inscricao and inscricao.status_ida == 'lista_espera' else 0,
             'pos_volta': QueueService.get_wait_position(inscricao, 'volta') if inscricao and inscricao.status_volta == 'lista_espera' else 0,
-            'seconds_until': TimeWindowEngine.seconds_until_next() if not TimeWindowEngine.is_open() else None,
+            'seconds_until': seconds_until,
+            'seconds_until_display': seconds_until_display,
+            'current_time_display': current_time_display,
             'pontos_ida': PontoEmbarque.ativos_ida(),
             'pontos_volta': PontoEmbarque.ativos_volta(),
             'can_manage': ManagementWindowEngine.can_manage() if inscricao else False,
@@ -227,7 +273,7 @@ class PassageirosView(LoginRequiredMixin, View):
     def get(self, request):
         trecho = request.GET.get('trecho', 'ida')
         busca = request.GET.get('q', '')
-        ponto_filter = request.GET.get('ponto', '')
+        ponto_filter = request.GET.getlist('ponto')  # Suporta múltiplos: ?ponto=1&ponto=3
         perfil = request.user.perfil
 
         if trecho == 'volta':
@@ -238,7 +284,7 @@ class PassageirosView(LoginRequiredMixin, View):
             if busca:
                 qs = qs.filter(perfil__nome_completo__icontains=busca)
             if ponto_filter:
-                qs = qs.filter(ponto_volta_id=ponto_filter)
+                qs = qs.filter(ponto_volta_id__in=ponto_filter)
             passageiros = qs.order_by('ordem_chegada_volta', 'id')
             pontos = PontoEmbarque.ativos_volta()
 
@@ -267,7 +313,7 @@ class PassageirosView(LoginRequiredMixin, View):
             if busca:
                 qs = qs.filter(perfil__nome_completo__icontains=busca)
             if ponto_filter:
-                qs = qs.filter(ponto_ida_id=ponto_filter)
+                qs = qs.filter(ponto_ida_id__in=ponto_filter)
             passageiros = qs.order_by('ordem_chegada_ida', 'id')
             pontos = PontoEmbarque.ativos_ida()
 
@@ -311,8 +357,31 @@ class PassageirosView(LoginRequiredMixin, View):
             'active_tab': 'lista',
         }
 
-        # Se request HTMX, retorna apenas o fragmento
+        # Se request HTMX
         if request.headers.get('HX-Request'):
+            # Stats only
+            if request.GET.get('stats_only'):
+                return render(request, 'core/partials/stats_bar.html', context)
             return render(request, 'core/partials/passenger_list.html', context)
 
         return render(request, 'core/passageiros.html', context)
+
+
+class InstituicoesJSON(LoginRequiredMixin, View):
+    """GET: retorna lista de instituições ativas como JSON."""
+
+    def get(self, request):
+        instituicoes = list(
+            Instituicao.objects.filter(ativo=True).values('id', 'nome')
+        )
+        return JsonResponse({'instituicoes': instituicoes})
+
+
+class CursosJSON(LoginRequiredMixin, View):
+    """GET: retorna todos os cursos ativos como JSON."""
+
+    def get(self, request):
+        cursos = list(
+            Curso.objects.filter(ativo=True).values_list('nome', flat=True)
+        )
+        return JsonResponse({'cursos': cursos})

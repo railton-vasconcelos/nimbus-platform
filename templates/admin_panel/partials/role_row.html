@@ -1,45 +1,31 @@
-<div id="role-row-{{ perfil.pk }}" class="bg-zinc-800 border border-zinc-700 rounded-2xl p-4 transition-colors">
-    <div class="flex items-center justify-between gap-3">
-        <div class="flex-1 min-w-0">
-            <p class="text-white font-semibold truncate">{{ perfil.nome_completo|default:"Sem nome" }}</p>
-            <p class="text-sm text-zinc-400 truncate">{{ perfil.user.email }}</p>
-        </div>
-
-        <!-- Badge de role -->
-        <div class="flex-shrink-0">
-            {% if perfil.role == 'admin' %}
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-400">
-                Admin
-            </span>
-            {% elif perfil.role == 'chamada' %}
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-yellow-500/20 text-yellow-400">
-                Chamada
-            </span>
-            {% else %}
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-500/20 text-zinc-400">
-                Estudante
-            </span>
-            {% endif %}
-        </div>
-
-        <!-- Dropdown de alteração de role -->
-        <div class="flex-shrink-0">
-            <select name="role"
-                    class="bg-zinc-700 border border-zinc-600 text-zinc-100 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer"
-                    hx-post="{% url 'admin_panel:admin_alterar_role' perfil.pk %}"
-                    hx-target="#role-row-{{ perfil.pk }}"
-                    hx-swap="outerHTML"
-                    hx-include="this">
-                <option value="estudante" {% if perfil.role == 'estudante' %}selected{% endif %}>Estudante</option>
-                <option value="chamada" {% if perfil.role == 'chamada' %}selected{% endif %}>Chamada</option>
-                <option value="admin" {% if perfil.role == 'admin' %}selected{% endif %}>Admin</option>
-            </select>
-        </div>
+<div id="role-row-{{ perfil.pk }}" class="flex items-center gap-3 rounded-2xl p-3.5 transition-all" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+    <!-- Avatar -->
+    <div class="w-9 h-9 rounded-lg flex items-center justify-center text-[10px] font-bold shrink-0"
+         style="background: {% if perfil.role == 'admin' %}rgba(16,185,129,0.1); color: #10B981;{% elif perfil.role == 'chamada' or perfil.role == 'chamada_est' %}rgba(245,158,11,0.1); color: #F59E0B;{% else %}rgba(255,255,255,0.05); color: #52525B;{% endif %}">
+        {{ perfil.nome_completo.0|default:"?" }}
     </div>
+
+    <!-- Info -->
+    <div class="flex-1 min-w-0">
+        <p class="text-[12px] font-semibold text-white truncate">{{ perfil.nome_completo|default:"Sem nome" }}</p>
+        <p class="text-[10px] truncate" style="color: #3F3F46;">{{ perfil.user.email }}</p>
+    </div>
+
+    <!-- Role select -->
+    <select name="role"
+            class="shrink-0 rounded-lg px-2 py-1.5 text-[10px] font-bold outline-none cursor-pointer transition-all"
+            style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: {% if perfil.role == 'admin' %}#10B981{% elif perfil.role == 'chamada' or perfil.role == 'chamada_est' %}#F59E0B{% else %}#71717A{% endif %};"
+            hx-post="{% url 'admin_panel:admin_alterar_role' perfil.pk %}"
+            hx-target="#role-row-{{ perfil.pk }}"
+            hx-swap="outerHTML"
+            hx-include="this">
+        <option value="estudante" {% if perfil.role == 'estudante' %}selected{% endif %}>Estudante</option>
+        <option value="chamada" {% if perfil.role == 'chamada' %}selected{% endif %}>Chamada</option>
+        <option value="chamada_est" {% if perfil.role == 'chamada_est' %}selected{% endif %}>Chamada+Est</option>
+        <option value="admin" {% if perfil.role == 'admin' %}selected{% endif %}>Admin</option>
+    </select>
 
     {% if error %}
-    <div class="mt-2 text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-        {{ error }}
-    </div>
+    <span class="text-[9px] font-medium shrink-0" style="color: #EF4444;">{{ error }}</span>
     {% endif %}
 </div>

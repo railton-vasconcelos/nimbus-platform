@@ -1,23 +1,6 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
-from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
 from . import views
-
-
-@login_required
-def awaiting_review_view(request):
-    """Tela de aguardando análise do cadastro."""
-    return render(request, 'accounts/awaiting_review_placeholder.html', {'show_navbar': False})
-
-
-@login_required
-def rejected_view(request):
-    """Tela de cadastro reprovado com dados reais do perfil."""
-    return render(request, 'accounts/rejected.html', {
-        'perfil': request.user.perfil,
-        'show_navbar': False,
-    })
 
 
 urlpatterns = [
@@ -27,16 +10,24 @@ urlpatterns = [
 
     # Fluxo de onboarding
     path('completar-perfil/', views.OnboardingView.as_view(), name='onboarding'),
-    path('aguardando-analise/', awaiting_review_view, name='awaiting_review'),
-    path('reprovado/', rejected_view, name='rejected'),
+    path('aguardando-analise/', views.AwaitingReviewView.as_view(), name='awaiting_review'),
+    path('reprovado/', views.RejectedView.as_view(), name='rejected'),
 
     # Perfil
     path('perfil/', views.ProfileView.as_view(), name='profile'),
     path('perfil/editar/', views.ProfileEditView.as_view(), name='profile_edit'),
+    path('perfil/conquistas/', views.ConquistasView.as_view(), name='conquistas'),
     path('documento/<str:filename>/', views.ServeDocumentView.as_view(), name='serve_document'),
 
     # Push notifications
     path('push/subscribe/', views.SavePushSubscriptionView.as_view(), name='push_subscribe'),
+
+    # Re-autenticação para ações destrutivas
+    path('confirmar-senha/', views.ConfirmPasswordView.as_view(), name='confirm_password'),
+
+    # Verificação de e-mail
+    path('verificar-email/<uuid:token>/', views.VerifyEmailView.as_view(), name='verify_email'),
+    path('verificar-email/enviado/', views.EmailVerificationSentView.as_view(), name='email_verification_sent'),
 
     # Recuperação de senha (Django built-in com templates customizados)
     path('senha/reset/', auth_views.PasswordResetView.as_view(

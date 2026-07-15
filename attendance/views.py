@@ -10,19 +10,21 @@ from .models import Chamada, Falta
 from .services import PunishmentEngine
 
 
-def _get_chamada_queryset(trecho, ponto_filter='', busca=''):
-    """Helper: retorna queryset de passageiros confirmados filtrado por trecho, ponto e busca."""
+def _get_chamada_queryset(trecho, ponto_filter=None, busca=''):
+    """Helper: retorna queryset de passageiros confirmados filtrado por trecho, pontos e busca."""
+    if ponto_filter is None:
+        ponto_filter = []
     if trecho == 'volta':
         qs = Inscricao.objects.filter(status_volta='confirmado').select_related('perfil', 'ponto_volta')
         if ponto_filter:
-            qs = qs.filter(ponto_volta_id=ponto_filter)
+            qs = qs.filter(ponto_volta_id__in=ponto_filter)
         if busca:
             qs = qs.filter(perfil__nome_completo__icontains=busca)
         return qs.order_by('ponto_volta__ordem', 'perfil__nome_completo')
     else:
         qs = Inscricao.objects.filter(status_ida='confirmado').select_related('perfil', 'ponto_ida')
         if ponto_filter:
-            qs = qs.filter(ponto_ida_id=ponto_filter)
+            qs = qs.filter(ponto_ida_id__in=ponto_filter)
         if busca:
             qs = qs.filter(perfil__nome_completo__icontains=busca)
         return qs.order_by('ponto_ida__ordem', 'perfil__nome_completo')
@@ -48,7 +50,7 @@ class ChamadaView(LoginRequiredMixin, View):
             return HttpResponseForbidden()
 
         trecho = request.GET.get('trecho', 'ida')
-        ponto_filter = request.GET.get('ponto', '')
+        ponto_filter = request.GET.getlist('ponto')
         busca = request.GET.get('q', '')
 
         passageiros = _get_chamada_queryset(trecho, ponto_filter, busca)
@@ -76,16 +78,27 @@ class ChamadaView(LoginRequiredMixin, View):
             'trecho': trecho, 'consolidada': consolidada,
             'total': total, 'presentes': presentes, 'ausentes': ausentes,
             'pontos': pontos, 'ponto_filter': ponto_filter, 'busca': busca,
-            'show_navbar': False,
+            'show_navbar': True,
+            'active_tab': 'chamada',
         })
 
 
 class MarcarPresencaView(LoginRequiredMixin, View):
     """Toggle presença via HTMX."""
 
+    TRECHOS_VALIDOS = ('ida', 'volta')
+
     def post(self, request, perfil_id, trecho):
         user_perfil = request.user.perfil
         if user_perfil.role not in ('admin', 'chamada', 'chamada_est'):
+            return HttpResponseForbidden()
+
+        if trecho not in self.TRECHOS_VALIDOS:
+            return HttpResponseForbidden()
+
+        # Validar que o perfil está confirmado neste trecho
+        field_filter = {f'status_{trecho}': 'confirmado', 'perfil_id': perfil_id}
+        if not Inscricao.objects.filter(**field_filter).exists():
             return HttpResponseForbidden()
 
         chamada, created = Chamada.objects.get_or_create(
@@ -106,10 +119,15 @@ class MarcarPresencaView(LoginRequiredMixin, View):
 class ConsolidarChamadaView(LoginRequiredMixin, View):
     """Consolida chamada — marca faltas em ausentes."""
 
+    TRECHOS_VALIDOS = ('ida', 'volta')
+
     @transaction.atomic
     def post(self, request, trecho):
         user_perfil = request.user.perfil
         if user_perfil.role != 'admin':
+            return HttpResponseForbidden()
+
+        if trecho not in self.TRECHOS_VALIDOS:
             return HttpResponseForbidden()
 
         # Verifica se já consolidou
@@ -132,6 +150,14 @@ class ConsolidarChamadaView(LoginRequiredMixin, View):
             if insc.perfil_id not in chamadas_presentes:
                 PunishmentEngine.registrar_falta(insc.perfil, trecho)
 
+        # Gamificação: atualizar streaks e conquistas
+        from accounts.gamification import update_streak, check_achievements_after_chamada
+        for insc in confirmados:
+            presente = insc.perfil_id in chamadas_presentes
+            update_streak(insc.perfil, presente)
+            if presente:
+                check_achievements_after_chamada(insc.perfil)
+
         # Marca todas as chamadas como consolidadas
         Chamada.objects.filter(trecho=trecho).update(
             consolidada=True, consolidada_em=now, consolidada_por=user_perfil
@@ -143,12 +169,17 @@ class ConsolidarChamadaView(LoginRequiredMixin, View):
 class ChamadaListFragment(LoginRequiredMixin, View):
     """Fragmento HTMX: retorna lista de passageiros filtrada por trecho, ponto e busca."""
 
+    TRECHOS_VALIDOS = ('ida', 'volta')
+
     def get(self, request, trecho):
         perfil = request.user.perfil
         if perfil.role not in ('admin', 'chamada', 'chamada_est'):
             return HttpResponseForbidden()
 
-        ponto_filter = request.GET.get('ponto', '')
+        if trecho not in self.TRECHOS_VALIDOS:
+            return HttpResponseForbidden()
+
+        ponto_filter = request.GET.getlist('ponto')
         busca = request.GET.get('q', '')
 
         passageiros = _get_chamada_queryset(trecho, ponto_filter, busca)
@@ -166,12 +197,17 @@ class ChamadaListFragment(LoginRequiredMixin, View):
 class ChamadaCountersFragment(LoginRequiredMixin, View):
     """Fragmento HTMX: retorna contadores (total, presentes, ausentes) para um trecho."""
 
+    TRECHOS_VALIDOS = ('ida', 'volta')
+
     def get(self, request, trecho):
         perfil = request.user.perfil
         if perfil.role not in ('admin', 'chamada', 'chamada_est'):
             return HttpResponseForbidden()
 
-        ponto_filter = request.GET.get('ponto', '')
+        if trecho not in self.TRECHOS_VALIDOS:
+            return HttpResponseForbidden()
+
+        ponto_filter = request.GET.getlist('ponto')
         busca = request.GET.get('q', '')
 
         passageiros = _get_chamada_queryset(trecho, ponto_filter, busca)

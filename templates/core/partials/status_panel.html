@@ -1,200 +1,252 @@
+{% load core_tags %}
 {% if inscricao %}
-<!-- === TEM INSCRIÇÃO ATIVA === -->
-<div class="rounded-3xl mt-8" style="background-color: #18181B; border: 1px solid #27272A; padding: 20px 20px 24px 20px;">
+<!-- ═══ INSCRIÇÃO ATIVA ═══ -->
+<div class="space-y-4 mt-2 ">
+
     {% if inscricao.ponto_ida %}
-    <div class="pb-3">
-        <!-- Header IDA -->
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12l-2 13H6L4 7h4zm0 0V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-                <span style="color: #10B981; font-size: 16px; font-weight: 700; font-family: 'Inter', sans-serif;">IDA</span>
+    <!-- CARD IDA -->
+    <div class="relative overflow-hidden rounded-[20px] p-5" style="background: linear-gradient(145deg, {% if inscricao.status_ida == 'cancelado' %}#1A1A1A 0%, #0D0D0D{% else %}#0C1F17 0%, #0A0F0D{% endif %} 100%); border: 1px solid {% if inscricao.status_ida == 'cancelado' %}rgba(255,255,255,0.05){% else %}rgba(16,185,129,0.15){% endif %}; {% if inscricao.status_ida == 'cancelado' %}opacity: 0.6;{% endif %}">
+        <!-- Decorative circle -->
+        <div class="absolute -top-8 -right-8 w-32 h-32 rounded-full opacity-[0.04]" style="background: {% if inscricao.status_ida == 'cancelado' %}#71717A{% else %}#10B981{% endif %};"></div>
+
+        <div class="flex items-start justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: rgba(16,185,129,0.12);">
+                    <svg class="w-4 h-4" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-[2px]" style="color: #10B981;">IDA</p>
+                    <p class="text-white text-sm font-bold mt-0.5">{{ inscricao.ponto_ida.nome }}</p>
+                </div>
             </div>
-            <!-- Badge: verde se confirmado, amarelo se lista_espera -->
-            <div class="flex items-center gap-1 px-2.5 h-7" style="border-radius: 20px; background-color: {% if inscricao.status_ida == 'confirmado' %}#022C22{% elif inscricao.status_ida == 'lista_espera' %}#332B1D{% else %}#49515A{% endif %}; border: 1px solid {% if inscricao.status_ida == 'confirmado' %}rgba(16,185,129,0.3){% elif inscricao.status_ida == 'lista_espera' %}#683E05{% else %}#52525B{% endif %};">
-                {% if inscricao.status_ida == 'confirmado' %}<svg class="w-3.5 h-3.5" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>{% endif %}
-                <span style="font-size: 12px; font-weight: 700; color: {% if inscricao.status_ida == 'confirmado' %}#10B981{% elif inscricao.status_ida == 'lista_espera' %}#F2B224{% else %}#959FA6{% endif %};">{% if inscricao.status_ida == 'confirmado' %}CONFIRMADO{% elif inscricao.status_ida == 'lista_espera' %}LISTA DE ESPERA{% else %}CANCELADO{% endif %}</span>
+            <!-- Status badge -->
+            <div class="px-2.5 py-1 rounded-lg" style="background: {% if inscricao.status_ida == 'confirmado' %}rgba(16,185,129,0.12){% elif inscricao.status_ida == 'cancelado' %}rgba(113,113,122,0.12){% else %}rgba(251,191,36,0.12){% endif %};">
+                <span class="text-[10px] font-bold" style="color: {% if inscricao.status_ida == 'confirmado' %}#10B981{% elif inscricao.status_ida == 'cancelado' %}#71717A{% else %}#FBBF24{% endif %};">{% if inscricao.status_ida == 'confirmado' %}✓ CONFIRMADO{% elif inscricao.status_ida == 'cancelado' %}CANCELADO{% else %}⏳ ESPERA{% endif %}</span>
             </div>
         </div>
 
-        {% if inscricao.status_ida != 'cancelado' %}
-        <!-- Embarque -->
-        <p style="color: #A1A1AA; font-size: 10px; font-weight: 500; letter-spacing: 1.5px; margin-top: 24px;">SEU EMBARQUE:</p>
-        <div class="flex items-center gap-2" style="margin-top: 12px;">
-            <svg class="w-[22px] h-[22px]" fill="none" stroke="{% if inscricao.status_ida == 'confirmado' %}#10B981{% else %}#F2B224{% endif %}" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            <span style="font-size: 18px; font-weight: 700; color: white; font-family: 'Inter', sans-serif;">{{ inscricao.ponto_ida.nome }}</span>
+        <!-- Occupancy -->
+        <div class="flex items-center gap-3">
+            <!-- Progress ring -->
+            <div class="relative w-12 h-12 shrink-0">
+                <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+                    <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="4"/>
+                    <circle cx="24" cy="24" r="20" fill="none" stroke="#10B981" stroke-width="4" stroke-linecap="round"
+                            stroke-dasharray="125.6" stroke-dashoffset="{% widthratio confirmados_ida capacidade 1256 %}" style="transition: stroke-dashoffset 0.8s ease;"/>
+                    <!-- Note: 125.6 = 2*pi*20. dashoffset = 125.6 * (1 - ratio) but we use widthratio inverted -->
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <span class="text-[10px] font-bold text-white">{{ confirmados_ida }}</span>
+                </div>
+            </div>
+            <div class="flex-1">
+                <div class="flex items-baseline justify-between">
+                    <span class="text-xs" style="color: #52525B;">Vagas</span>
+                    <span class="text-xs font-bold text-white">{{ confirmados_ida }}/{{ capacidade }}</span>
+                </div>
+                <div class="h-1.5 rounded-full mt-2" style="background: rgba(255,255,255,0.05);">
+                    <div class="h-1.5 rounded-full transition-all duration-700" style="background: linear-gradient(90deg, #10B981, #34D399); width: {% widthratio confirmados_ida capacidade 100 %}%;"></div>
+                </div>
+                {% if espera_ida > 0 %}
+                <p class="text-[10px] mt-1.5 text-right" style="color: #FBBF24;">+{{ espera_ida }} na espera</p>
+                {% endif %}
+            </div>
         </div>
 
-        <!-- Posição na fila -->
         {% if pos_ida > 0 %}
-        <div class="inline-flex mt-3" style="padding: 6px; border-radius: 8px; background-color: {% if inscricao.status_ida == 'confirmado' %}#022C22{% else %}#332B1D{% endif %}; border: 1px solid {% if inscricao.status_ida == 'confirmado' %}rgba(16,185,129,0.3){% else %}#683E05{% endif %};">
-            <span style="font-size: 12px; font-weight: 500; color: {% if inscricao.status_ida == 'confirmado' %}#10B981{% else %}#F2B224{% endif %};"># Sua posição: {{ pos_ida }}</span>
+        <div class="mt-3 px-3 py-2 rounded-lg" style="background: rgba(0,0,0,0.3);">
+            <span class="text-[11px] font-semibold" style="color: {% if inscricao.status_ida == 'confirmado' %}#10B981{% else %}#FBBF24{% endif %};">Posição #{{ pos_ida }}</span>
         </div>
-        {% endif %}
-
-        <!-- Ocupação -->
-        <div class="flex items-center justify-between" style="margin-top: 12px;">
-            <span style="color: #A1A1AA; font-size: 12px;">Ocupação do ônibus:</span>
-            <span style="color: white; font-size: 12px; font-weight: 700;">{{ confirmados_ida }}/{{ capacidade }}</span>
-        </div>
-        <div style="height: 8px; background-color: #27272A; border-radius: 8px; margin-top: 10px;">
-            <div style="height: 8px; border-radius: 8px; background-color: #FBBF24; width: {% widthratio confirmados_ida capacidade 100 %}%; transition: width 0.5s ease;"></div>
-        </div>
-        {% if espera_ida > 0 %}
-        <p style="text-align: right; margin-top: 8px; color: #FBBF24; font-size: 10px; font-weight: 500;">+ {{ espera_ida }} pessoas esperando</p>
-        {% endif %}
         {% endif %}
     </div>
     {% endif %}
 
-    {% if inscricao.ponto_ida and inscricao.ponto_volta %}
-    <div style="border-top: 2px dotted #27272A; margin: 12px 0;"></div>
-    {% endif %}
-
     {% if inscricao.ponto_volta %}
-    <div class="pt-3">
-        <!-- Header VOLTA (AZUL) -->
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12l-2 13H6L4 7h4zm0 0V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-                <span style="color: #3B82F6; font-size: 16px; font-weight: 700; font-family: 'Inter', sans-serif;">VOLTA</span>
+    <!-- CARD VOLTA -->
+    <div class="relative overflow-hidden rounded-[20px] p-5" style="background: linear-gradient(145deg, {% if inscricao.status_volta == 'cancelado' %}#1A1A1A 0%, #0D0D0D{% else %}#0C1526 0%, #080B12{% endif %} 100%); border: 1px solid {% if inscricao.status_volta == 'cancelado' %}rgba(255,255,255,0.05){% else %}rgba(59,130,246,0.15){% endif %}; {% if inscricao.status_volta == 'cancelado' %}opacity: 0.6;{% endif %}">
+        <div class="absolute -top-8 -right-8 w-32 h-32 rounded-full opacity-[0.04]" style="background: {% if inscricao.status_volta == 'cancelado' %}#71717A{% else %}#3B82F6{% endif %};"></div>
+
+        <div class="flex items-start justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: rgba(59,130,246,0.12);">
+                    <svg class="w-4 h-4" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-[2px]" style="color: #3B82F6;">VOLTA</p>
+                    <p class="text-white text-sm font-bold mt-0.5">{{ inscricao.ponto_volta.nome }}</p>
+                </div>
             </div>
-            <div class="flex items-center gap-1 px-2.5 h-7" style="border-radius: 20px; background-color: {% if inscricao.status_volta == 'confirmado' %}#022C22{% elif inscricao.status_volta == 'lista_espera' %}#332B1D{% else %}#49515A{% endif %}; border: 1px solid {% if inscricao.status_volta == 'confirmado' %}rgba(16,185,129,0.3){% elif inscricao.status_volta == 'lista_espera' %}#683E05{% else %}#52525B{% endif %};">
-                {% if inscricao.status_volta == 'confirmado' %}<svg class="w-3.5 h-3.5" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>{% endif %}
-                <span style="font-size: 12px; font-weight: 700; color: {% if inscricao.status_volta == 'confirmado' %}#10B981{% elif inscricao.status_volta == 'lista_espera' %}#F2B224{% else %}#959FA6{% endif %};">{% if inscricao.status_volta == 'confirmado' %}CONFIRMADO{% elif inscricao.status_volta == 'lista_espera' %}LISTA DE ESPERA{% else %}CANCELADO{% endif %}</span>
+            <div class="px-2.5 py-1 rounded-lg" style="background: {% if inscricao.status_volta == 'confirmado' %}rgba(16,185,129,0.12){% elif inscricao.status_volta == 'cancelado' %}rgba(113,113,122,0.12){% else %}rgba(251,191,36,0.12){% endif %};">
+                <span class="text-[10px] font-bold" style="color: {% if inscricao.status_volta == 'confirmado' %}#10B981{% elif inscricao.status_volta == 'cancelado' %}#71717A{% else %}#FBBF24{% endif %};">{% if inscricao.status_volta == 'confirmado' %}✓ CONFIRMADO{% elif inscricao.status_volta == 'cancelado' %}CANCELADO{% else %}⏳ ESPERA{% endif %}</span>
             </div>
         </div>
 
-        {% if inscricao.status_volta != 'cancelado' %}
-        <p style="color: #A1A1AA; font-size: 10px; font-weight: 500; letter-spacing: 1.5px; margin-top: 24px;">SEU EMBARQUE:</p>
-        <div class="flex items-center gap-2" style="margin-top: 12px;">
-            <svg class="w-[22px] h-[22px]" fill="none" stroke="{% if inscricao.status_volta == 'confirmado' %}#10B981{% else %}#F2B224{% endif %}" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            <span style="font-size: 18px; font-weight: 700; color: white; font-family: 'Inter', sans-serif;">{{ inscricao.ponto_volta.nome }}</span>
+        <div class="flex items-center gap-3">
+            <div class="relative w-12 h-12 shrink-0">
+                <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+                    <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="4"/>
+                    <circle cx="24" cy="24" r="20" fill="none" stroke="#3B82F6" stroke-width="4" stroke-linecap="round"
+                            stroke-dasharray="125.6" stroke-dashoffset="{% widthratio confirmados_volta capacidade 1256 %}"/>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <span class="text-[10px] font-bold text-white">{{ confirmados_volta }}</span>
+                </div>
+            </div>
+            <div class="flex-1">
+                <div class="flex items-baseline justify-between">
+                    <span class="text-xs" style="color: #52525B;">Vagas</span>
+                    <span class="text-xs font-bold text-white">{{ confirmados_volta }}/{{ capacidade }}</span>
+                </div>
+                <div class="h-1.5 rounded-full mt-2" style="background: rgba(255,255,255,0.05);">
+                    <div class="h-1.5 rounded-full transition-all duration-700" style="background: linear-gradient(90deg, #3B82F6, #60A5FA); width: {% widthratio confirmados_volta capacidade 100 %}%;"></div>
+                </div>
+                {% if espera_volta > 0 %}
+                <p class="text-[10px] mt-1.5 text-right" style="color: #FBBF24;">+{{ espera_volta }} na espera</p>
+                {% endif %}
+            </div>
         </div>
+
         {% if pos_volta > 0 %}
-        <div class="inline-flex mt-3" style="padding: 6px; border-radius: 8px; background-color: {% if inscricao.status_volta == 'confirmado' %}#022C22{% else %}#332B1D{% endif %}; border: 1px solid {% if inscricao.status_volta == 'confirmado' %}rgba(16,185,129,0.3){% else %}#683E05{% endif %};">
-            <span style="font-size: 12px; font-weight: 500; color: {% if inscricao.status_volta == 'confirmado' %}#10B981{% else %}#F2B224{% endif %};"># Sua posição: {{ pos_volta }}</span>
+        <div class="mt-3 px-3 py-2 rounded-lg" style="background: rgba(0,0,0,0.3);">
+            <span class="text-[11px] font-semibold" style="color: {% if inscricao.status_volta == 'confirmado' %}#10B981{% else %}#FBBF24{% endif %};">Posição #{{ pos_volta }}</span>
         </div>
-        {% endif %}
-        <div class="flex items-center justify-between" style="margin-top: 12px;">
-            <span style="color: #A1A1AA; font-size: 12px;">Ocupação do ônibus:</span>
-            <span style="color: white; font-size: 12px; font-weight: 700;">{{ confirmados_volta }}/{{ capacidade }}</span>
-        </div>
-        <div style="height: 8px; background-color: #27272A; border-radius: 8px; margin-top: 10px;">
-            <div style="height: 8px; border-radius: 8px; background-color: #FBBF24; width: {% widthratio confirmados_volta capacidade 100 %}%; transition: width 0.5s ease;"></div>
-        </div>
-        {% if espera_volta > 0 %}
-        <p style="text-align: right; margin-top: 8px; color: #FBBF24; font-size: 10px; font-weight: 500;">+ {{ espera_volta }} pessoas esperando</p>
-        {% endif %}
         {% endif %}
     </div>
     {% endif %}
 </div>
 
-<!-- Botão GERENCIAR OU CANCELAR -->
+<!-- Manage button -->
 {% if can_manage %}
-<div style="margin-top: 24px;">
-    <a href="#" onclick="document.getElementById('manage-modal').classList.remove('hidden'); return false;" class="flex items-center justify-between w-full rounded-2xl active:scale-[0.98] transition-transform" style="background-color: #18181B; border: 1px solid #27272A; padding: 18px 20px;">
+<div class="mt-5 ">
+    <a href="#" onclick="document.getElementById('manage-modal').classList.remove('hidden'); return false;"
+       class="group flex items-center justify-between w-full rounded-2xl px-5 py-4 transition-all duration-200 active:scale-[0.97]"
+       style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);">
         <div class="flex items-center gap-3">
-            <svg class="w-5 h-5" fill="none" stroke="#A1A1AA" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            <span style="font-size: 14px; font-weight: 700; color: white; font-family: 'Inter', sans-serif;">GERENCIAR OU CANCELAR</span>
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(255,255,255,0.05);">
+                <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            </div>
+            <span class="text-xs font-bold text-white">Gerenciar inscrição</span>
         </div>
-        <svg class="w-5 h-5" fill="none" stroke="#5D5D65" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="#3F3F46" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
     </a>
 </div>
 {% endif %}
 
 {% elif janela_aberta and not inscricao %}
-<!-- === JANELA ABERTA, SEM INSCRIÇÃO === -->
-<div class="rounded-3xl mt-8" style="background-color: #18181B; border: 1px solid #10B981; padding: 20px 20px 24px 20px;">
-    <!-- IDA -->
-    <div class="pb-3">
-        <div class="flex items-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12l-2 13H6L4 7h4zm0 0V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-            <span style="color: #10B981; font-size: 16px; font-weight: 700; font-family: 'Inter', sans-serif;">IDA</span>
-        </div>
-        <p style="color: #A1A1AA; font-size: 14px; margin-top: 16px; font-family: 'Inter', sans-serif;">Aguardando confirmação.</p>
-        <div class="flex items-center justify-between" style="margin-top: 12px;">
-            <span style="color: #A1A1AA; font-size: 12px;">Ocupação do ônibus:</span>
-            <span style="color: white; font-size: 12px; font-weight: 700;">{{ confirmados_ida }}/{{ capacidade }}</span>
-        </div>
-        <div style="height: 8px; background-color: #27272A; border-radius: 8px; margin-top: 10px;">
-            <div style="height: 8px; border-radius: 8px; background-color: #FBBF24; width: {% widthratio confirmados_ida capacidade 100 %}%; transition: width 0.5s ease;"></div>
-        </div>
-        {% if espera_ida > 0 %}
-        <p style="text-align: right; margin-top: 8px; color: #FBBF24; font-size: 10px; font-weight: 500;">+ {{ espera_ida }} pessoas esperando</p>
-        {% endif %}
+<!-- ═══ JANELA ABERTA — INSCREVER-SE ═══ -->
+<div class="mt-2">
+    <!-- Open indicator -->
+    <div class="flex items-center gap-2 mb-5">
+        <div class="w-2 h-2 rounded-full animate-pulse" style="background: #10B981;"></div>
+        <span class="text-[11px] font-bold uppercase tracking-[2px]" style="color: #10B981;">Inscrições abertas</span>
     </div>
 
-    <div style="border-top: 2px dotted #27272A; margin: 12px 0;"></div>
-
-    <!-- VOLTA -->
-    <div class="pt-3">
-        <div class="flex items-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12l-2 13H6L4 7h4zm0 0V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-            <span style="color: #3B82F6; font-size: 16px; font-weight: 700; font-family: 'Inter', sans-serif;">VOLTA</span>
+    <!-- Card IDA -->
+    <div class="rounded-2xl p-4 mb-3" style="background: linear-gradient(145deg, #0C1F17, #080D0B); border: 1px solid rgba(16,185,129,0.12);">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded-md flex items-center justify-center" style="background: rgba(16,185,129,0.15);">
+                    <svg class="w-3 h-3" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </div>
+                <span class="text-xs font-bold" style="color: #10B981;">IDA</span>
+            </div>
+            <span class="text-xs font-bold text-white">{{ confirmados_ida }}/{{ capacidade }}</span>
         </div>
-        <p style="color: #A1A1AA; font-size: 14px; margin-top: 16px; font-family: 'Inter', sans-serif;">Aguardando confirmação.</p>
-        <div class="flex items-center justify-between" style="margin-top: 12px;">
-            <span style="color: #A1A1AA; font-size: 12px;">Ocupação do ônibus:</span>
-            <span style="color: white; font-size: 12px; font-weight: 700;">{{ confirmados_volta }}/{{ capacidade }}</span>
+        <div class="h-1.5 rounded-full mb-2" style="background: rgba(255,255,255,0.05);">
+            <div class="h-1.5 rounded-full" style="background: linear-gradient(90deg, #10B981, #34D399); width: {% widthratio confirmados_ida capacidade 100 %}%; transition: width 0.5s;"></div>
         </div>
-        <div style="height: 8px; background-color: #27272A; border-radius: 8px; margin-top: 10px;">
-            <div style="height: 8px; border-radius: 8px; background-color: #FBBF24; width: {% widthratio confirmados_volta capacidade 100 %}%; transition: width 0.5s ease;"></div>
+        <div class="flex items-center justify-between">
+            <span class="text-[10px]" style="color: #52525B;">{{ confirmados_ida }} confirmado{{ confirmados_ida|pluralize:"s" }}</span>
+            {% if espera_ida > 0 %}
+            <span class="text-[10px] font-semibold" style="color: #FBBF24;">+{{ espera_ida }} na espera</span>
+            {% else %}
+            <span class="text-[10px]" style="color: #3F3F46;">Vagas disponíveis</span>
+            {% endif %}
         </div>
-        {% if espera_volta > 0 %}
-        <p style="text-align: right; margin-top: 8px; color: #FBBF24; font-size: 10px; font-weight: 500;">+ {{ espera_volta }} pessoas esperando</p>
-        {% endif %}
     </div>
-</div>
 
-<!-- Botão DECLARAR INTERESSE -->
-<div style="margin-top: 24px;">
-    <a href="#" onclick="document.getElementById('inscricao-modal').classList.remove('hidden'); return false;" class="flex items-center justify-between w-full rounded-2xl active:scale-[0.98] transition-transform" style="background-color: #10B981; padding: 18px 20px;">
-        <div class="flex items-center gap-3">
-            <svg class="w-6 h-6" fill="none" stroke="white" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span style="font-size: 14px; font-weight: 700; color: white; font-family: 'Inter', sans-serif;">DECLARAR INTERESSE</span>
+    <!-- Card VOLTA -->
+    <div class="rounded-2xl p-4 mb-5" style="background: linear-gradient(145deg, #0C1526, #080B11); border: 1px solid rgba(59,130,246,0.12);">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded-md flex items-center justify-center" style="background: rgba(59,130,246,0.15);">
+                    <svg class="w-3 h-3" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </div>
+                <span class="text-xs font-bold" style="color: #3B82F6;">VOLTA</span>
+            </div>
+            <span class="text-xs font-bold text-white">{{ confirmados_volta }}/{{ capacidade }}</span>
         </div>
-        <svg class="w-5 h-5" fill="none" stroke="white" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        <div class="h-1.5 rounded-full mb-2" style="background: rgba(255,255,255,0.05);">
+            <div class="h-1.5 rounded-full" style="background: linear-gradient(90deg, #3B82F6, #60A5FA); width: {% widthratio confirmados_volta capacidade 100 %}%; transition: width 0.5s;"></div>
+        </div>
+        <div class="flex items-center justify-between">
+            <span class="text-[10px]" style="color: #52525B;">{{ confirmados_volta }} confirmado{{ confirmados_volta|pluralize:"s" }}</span>
+            {% if espera_volta > 0 %}
+            <span class="text-[10px] font-semibold" style="color: #FBBF24;">+{{ espera_volta }} na espera</span>
+            {% else %}
+            <span class="text-[10px]" style="color: #3F3F46;">Vagas disponíveis</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- CTA Button -->
+    <a href="#" onclick="document.getElementById('inscricao-modal').classList.remove('hidden'); return false;"
+       class="group flex items-center justify-center gap-3 w-full rounded-2xl py-5 transition-all duration-200 active:scale-[0.96]"
+       style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); box-shadow: 0 8px 32px rgba(16,185,129,0.2);">
+        <svg class="w-5 h-5" fill="none" stroke="white" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span class="text-sm font-bold text-white tracking-wide">INSCREVER-SE</span>
     </a>
 </div>
 
 {% else %}
-<!-- === JANELA FECHADA === -->
-<div class="rounded-3xl mt-8" style="background-color: #18181B; border: 1px solid #27272A; padding: 20px 20px 24px 20px;">
-    <div class="pb-3">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12l-2 13H6L4 7h4zm0 0V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-                <span style="color: #10B981; font-size: 16px; font-weight: 700; font-family: 'Inter', sans-serif;">IDA</span>
-            </div>
-            <div class="flex items-center gap-1 px-2.5 h-7" style="border-radius: 20px; background-color: #27272A; border: 1px solid #52525B;">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span style="font-size: 10px; font-weight: 700; color: #818187; padding-right: 4px;">FECHADO</span>
-            </div>
-        </div>
-        <p style="color: #A1A1AA; font-size: 10px; font-weight: 500; letter-spacing: 1.5px; margin-top: 24px;">Formulário fechado. Aguarde.</p>
-    </div>
-    <div style="border-top: 2px dotted #27272A; margin: 12px 0;"></div>
-    <div class="pt-3">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12l-2 13H6L4 7h4zm0 0V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-                <span style="color: #3B82F6; font-size: 16px; font-weight: 700; font-family: 'Inter', sans-serif;">VOLTA</span>
-            </div>
-            <div class="flex items-center gap-1 px-2.5 h-7" style="border-radius: 20px; background-color: #27272A; border: 1px solid #52525B;">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="#818187" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span style="font-size: 10px; font-weight: 700; color: #818187; padding-right: 4px;">FECHADO</span>
+<!-- ═══ JANELA FECHADA ═══ -->
+<div class="mt-2 ">
+
+    <!-- Closed cards -->
+    <div class="space-y-3">
+        <!-- IDA locked -->
+        <div class="rounded-[20px] p-5" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: rgba(16,185,129,0.06);">
+                        <svg class="w-4 h-4" fill="none" stroke="#2D4A3E" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                    <span class="text-sm font-bold" style="color: #27272A;">IDA</span>
+                </div>
+                <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg" style="background: rgba(255,255,255,0.03);">
+                    <svg class="w-3 h-3" fill="none" stroke="#27272A" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    <span class="text-[9px] font-bold" style="color: #27272A;">FECHADO</span>
+                </div>
             </div>
         </div>
-        <p style="color: #A1A1AA; font-size: 10px; font-weight: 500; letter-spacing: 1.5px; margin-top: 24px;">Formulário fechado. Aguarde.</p>
-    </div>
-</div>
-<div style="margin-top: 24px;">
-    <div class="flex items-center justify-center w-full rounded-2xl" style="background-color: #27272A; height: 56px;">
-        <div class="flex items-center gap-3">
-            <svg class="w-5 h-5" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            <span style="font-size: 14px; font-weight: 700; color: #71717A; font-family: 'Inter', sans-serif;">FORMULÁRIO FECHADO.</span>
+        <!-- VOLTA locked -->
+        <div class="rounded-[20px] p-5" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: rgba(59,130,246,0.06);">
+                        <svg class="w-4 h-4" fill="none" stroke="#1E3A5F" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    </div>
+                    <span class="text-sm font-bold" style="color: #27272A;">VOLTA</span>
+                </div>
+                <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg" style="background: rgba(255,255,255,0.03);">
+                    <svg class="w-3 h-3" fill="none" stroke="#27272A" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    <span class="text-[9px] font-bold" style="color: #27272A;">FECHADO</span>
+                </div>
+            </div>
         </div>
     </div>
+
+    {% if seconds_until %}
+    <!-- Countdown placeholder (value filled by JS from dashboard) -->
+    <div class="mt-5 rounded-2xl p-5 text-center" style="background: linear-gradient(160deg, rgba(16,185,129,0.04) 0%, rgba(0,0,0,0.3) 100%); border: 1px solid rgba(16,185,129,0.08);">
+        <p class="text-[10px] font-bold uppercase tracking-[3px] mb-3" style="color: #10B981;">Abre em</p>
+        <p class="text-3xl font-black text-white tracking-wider" style="font-variant-numeric: tabular-nums;" id="countdown-timer">{{ seconds_until_display }}</p>
+        <div class="flex items-center justify-center gap-4 mt-4">
+            <span class="text-[10px]" style="color: #3F3F46;"><span id="current-time" style="color: #52525B;">{{ current_time_display }}</span> agora</span>
+            <span class="text-[10px]" style="color: #3F3F46;">→</span>
+            <span class="text-[10px] font-semibold" style="color: #10B981;">{{ config.dia_abertura|dia_semana }} {{ config.hora_abertura|time:"H:i" }}</span>
+        </div>
+    </div>
+    {% endif %}
 </div>
 {% endif %}

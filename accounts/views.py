@@ -1,18 +1,21 @@
 import json
+import logging
 
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
 from django.contrib import messages
-from django.db import transaction
+from django.db import models, transaction
 from django.http import JsonResponse
 from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
 
 from .forms import RegisterForm, LoginForm, ProfileForm, ProfileEditForm
-from .validators import save_upload
+from .services import save_upload
 from .models import Perfil
 from attendance.services import PunishmentEngine
+
+security_logger = logging.getLogger('nimbus.security')
 
 
 class AuthPageView(View):
@@ -47,16 +50,37 @@ class LoginView(View):
         if login_form.is_valid():
             user = login_form.cleaned_data['user']
             login(request, user)
+            request.session['_auth_time'] = int(__import__('time').time())
             return redirect('/')
+
+        # Log failed login attempt
+        email = request.POST.get('email', '').lower()
+        ip = self._get_client_ip(request)
+        security_logger.warning(
+            'Login falho: email=%s ip=%s', email, ip
+        )
 
         return render(request, 'accounts/login.html', {
             'login_form': login_form,
             'register_form': RegisterForm(),
         })
 
+    def _get_client_ip(self, request):
+        from django.conf import settings
+        if not settings.DEBUG:
+            real_ip = request.META.get('HTTP_X_REAL_IP', '').strip()
+            if real_ip:
+                return real_ip
+            xff = request.META.get('HTTP_X_FORWARDED_FOR', '')
+            if xff:
+                ips = [ip.strip() for ip in xff.split(',') if ip.strip()]
+                if ips:
+                    return ips[-1]
+        return request.META.get('REMOTE_ADDR', '127.0.0.1')
+
 
 class RegisterView(View):
-    """POST de registro."""
+    """POST de registro — cria conta inativa e envia e-mail de verificação."""
 
     def get(self, request):
         if request.user.is_authenticated:
@@ -74,21 +98,67 @@ class RegisterView(View):
             email = register_form.cleaned_data['email']
             password = register_form.cleaned_data['password']
 
-            user = User.objects.create_user(
-                username=email,
-                email=email,
-                password=password,
-            )
+            # Verificar se e-mail já existe (sem revelar ao usuário)
+            existing_user = User.objects.filter(email=email).first()
+            if existing_user:
+                # Enviar e-mail diferenciado dizendo que já tem conta
+                self._send_existing_account_email(existing_user)
+            else:
+                # Criar conta inativa
+                user = User.objects.create_user(
+                    username=email,
+                    email=email,
+                    password=password,
+                    is_active=False,
+                )
+                # Criar token de verificação e enviar e-mail
+                self._send_verification_email(user)
 
-            login(request, user)
-            messages.success(request, 'Conta criada! Complete seu perfil.')
-            return redirect('/')
+            # SEMPRE redireciona para a mesma tela (previne enumeração)
+            return redirect('email_verification_sent')
 
         return render(request, 'accounts/login.html', {
             'login_form': LoginForm(),
             'register_form': register_form,
             'active_tab_auth': 'register',
         })
+
+    def _send_verification_email(self, user):
+        from .models import EmailVerificationToken
+        from django.core.mail import send_mail
+        from django.conf import settings
+
+        token = EmailVerificationToken.objects.create(user=user)
+        verify_url = f'/conta/verificar-email/{token.token}/'
+
+        send_mail(
+            subject='Nimbus — Verifique seu e-mail',
+            message=(
+                f'Olá! Confirme seu cadastro no Nimbus clicando no link abaixo:\n\n'
+                f'{verify_url}\n\n'
+                f'Este link expira em 24 horas.\n\n'
+                f'Se você não criou esta conta, ignore este e-mail.'
+            ),
+            from_email=None,  # Usa DEFAULT_FROM_EMAIL
+            recipient_list=[user.email],
+            fail_silently=True,
+        )
+
+    def _send_existing_account_email(self, user):
+        from django.core.mail import send_mail
+
+        send_mail(
+            subject='Nimbus — Tentativa de registro',
+            message=(
+                f'Alguém tentou criar uma conta com este e-mail no Nimbus, '
+                f'mas você já possui cadastro.\n\n'
+                f'Se foi você, use "Esqueci minha senha" para recuperar o acesso.\n'
+                f'Se não foi você, ignore este e-mail.'
+            ),
+            from_email=None,
+            recipient_list=[user.email],
+            fail_silently=True,
+        )
 
 
 class LogoutView(View):
@@ -106,9 +176,10 @@ class LogoutView(View):
 
 
 class OnboardingView(LoginRequiredMixin, View):
-    """Formulário de completar perfil com upload de documentos."""
+    """Formulário de completar perfil com upload de documentos dinâmicos."""
 
     def get(self, request):
+        from core.models import TipoDocumento
         perfil = request.user.perfil
         # Pré-preenche se tem dados (caso de reenvio)
         initial = {}
@@ -123,44 +194,66 @@ class OnboardingView(LoginRequiredMixin, View):
         if perfil.curso:
             initial['curso'] = perfil.curso
         if perfil.ano_ingresso:
-            initial['ano_ingresso'] = str(perfil.ano_ingresso)
+            initial['ano_ingresso'] = perfil.ano_ingresso
         if perfil.ano_formatura:
-            initial['ano_formatura'] = str(perfil.ano_formatura)
+            initial['ano_formatura'] = perfil.ano_formatura
 
         form = ProfileForm(initial=initial)
 
         # Se reprovado, arquivos não são required (pode ter já)
         is_resubmit = perfil.status_analise == 'reprovado'
 
+        # Documentos dinâmicos exigidos para este perfil
+        tipos_doc = TipoDocumento.objects.filter(ativo=True, obrigatorio=True)
+        tipos_exigidos = [t for t in tipos_doc if perfil._documento_exigido(t)]
+
+        # Documentos já enviados
+        from .models import DocumentoAluno
+        docs_existentes = {
+            da.tipo_documento_id: da
+            for da in DocumentoAluno.objects.filter(perfil=perfil)
+        }
+
         return render(request, 'accounts/onboarding.html', {
             'form': form,
             'perfil': perfil,
             'is_resubmit': is_resubmit,
+            'tipos_exigidos': tipos_exigidos,
+            'docs_existentes': docs_existentes,
             'show_navbar': False,
         })
 
     @transaction.atomic
     def post(self, request):
+        from core.models import TipoDocumento
+        from .models import DocumentoAluno
+        from .validators import validate_upload_dynamic
+
         perfil = request.user.perfil
         is_resubmit = perfil.status_analise == 'reprovado'
 
         form = ProfileForm(request.POST, request.FILES)
 
-        # Se reenvio e já tem docs, não exige novos uploads
-        if is_resubmit:
-            if not request.FILES.get('rg_file') and perfil.rg_url:
-                form.fields['rg_file'].required = False
-            if not request.FILES.get('matricula_file') and perfil.matricula_url:
-                form.fields['matricula_file'].required = False
+        # Dynamic documents — remove rg_file and matricula_file requirement from form
+        # since we now handle docs dynamically
+        if 'rg_file' in form.fields:
+            form.fields['rg_file'].required = False
+        if 'matricula_file' in form.fields:
+            form.fields['matricula_file'].required = False
 
         if form.is_valid():
             # Verifica CPF único (excluindo o próprio)
             cpf_clean = form.cleaned_data['cpf']
             existing = Perfil.objects.filter(cpf=cpf_clean).exclude(pk=perfil.pk).first()
             if existing:
-                form.add_error('cpf', 'Este CPF já está cadastrado por outro usuário.')
+                form.add_error('cpf', 'Não foi possível utilizar este CPF. Se você já possui cadastro, use "Esqueci minha senha" na tela de login. Caso não lembre o email, entre em contato com a comissão.')
+                tipos_doc = TipoDocumento.objects.filter(ativo=True, obrigatorio=True)
+                tipos_exigidos = [t for t in tipos_doc if perfil._documento_exigido(t)]
+                docs_existentes = {da.tipo_documento_id: da for da in DocumentoAluno.objects.filter(perfil=perfil)}
                 return render(request, 'accounts/onboarding.html', {
-                    'form': form, 'perfil': perfil, 'is_resubmit': is_resubmit, 'show_navbar': False,
+                    'form': form, 'perfil': perfil, 'is_resubmit': is_resubmit,
+                    'tipos_exigidos': tipos_exigidos, 'docs_existentes': docs_existentes,
+                    'show_navbar': False,
                 })
 
             # Salva dados
@@ -171,22 +264,69 @@ class OnboardingView(LoginRequiredMixin, View):
             perfil.ano_ingresso = form.cleaned_data['ano_ingresso']
             perfil.ano_formatura = form.cleaned_data['ano_formatura']
 
-            # Upload de documentos
-            if request.FILES.get('rg_file'):
-                perfil.rg_url = save_upload(request.FILES['rg_file'])
-            if request.FILES.get('matricula_file'):
-                perfil.matricula_url = save_upload(request.FILES['matricula_file'])
+            # Upload de documentos dinâmicos
+            tipos_doc = TipoDocumento.objects.filter(ativo=True, obrigatorio=True)
+            tipos_exigidos = [t for t in tipos_doc if perfil._documento_exigido(t)]
+            doc_errors = []
+
+            for tipo in tipos_exigidos:
+                file_key = f'doc_{tipo.pk}'
+                uploaded_file = request.FILES.get(file_key)
+
+                if uploaded_file:
+                    # Validar formato
+                    try:
+                        validate_upload_dynamic(uploaded_file, tipo)
+                    except Exception as e:
+                        doc_errors.append(f'{tipo.nome}: {e}')
+                        continue
+
+                    # Salvar arquivo
+                    filename = save_upload(uploaded_file)
+
+                    # Criar ou atualizar DocumentoAluno
+                    DocumentoAluno.objects.update_or_create(
+                        perfil=perfil,
+                        tipo_documento=tipo,
+                        defaults={'arquivo_url': filename}
+                    )
+
+                    # Compatibilidade legado
+                    if tipo.nome == 'Identidade (RG)':
+                        perfil.rg_url = filename
+                    elif tipo.nome == 'Comprovante de Matrícula':
+                        perfil.matricula_url = filename
+
+                elif not is_resubmit:
+                    # Se não é reenvio e não tem documento anterior, erro
+                    if not DocumentoAluno.objects.filter(perfil=perfil, tipo_documento=tipo).exists():
+                        doc_errors.append(f'{tipo.nome}: arquivo obrigatório.')
+
+            if doc_errors:
+                docs_existentes = {da.tipo_documento_id: da for da in DocumentoAluno.objects.filter(perfil=perfil)}
+                return render(request, 'accounts/onboarding.html', {
+                    'form': form, 'perfil': perfil, 'is_resubmit': is_resubmit,
+                    'tipos_exigidos': tipos_exigidos, 'docs_existentes': docs_existentes,
+                    'doc_errors': doc_errors, 'show_navbar': False,
+                })
 
             # Atualiza status
             perfil.status_analise = 'pendente'
             perfil.motivo_rejeicao = ''
             perfil.save()
 
-            messages.success(request, 'Perfil enviado para análise!')
             return redirect('/conta/aguardando-analise/')
 
+        # Form inválido
+        from core.models import TipoDocumento as TD
+        tipos_doc = TD.objects.filter(ativo=True, obrigatorio=True)
+        tipos_exigidos = [t for t in tipos_doc if perfil._documento_exigido(t)]
+        from .models import DocumentoAluno as DA
+        docs_existentes = {da.tipo_documento_id: da for da in DA.objects.filter(perfil=perfil)}
         return render(request, 'accounts/onboarding.html', {
-            'form': form, 'perfil': perfil, 'is_resubmit': is_resubmit, 'show_navbar': False,
+            'form': form, 'perfil': perfil, 'is_resubmit': is_resubmit,
+            'tipos_exigidos': tipos_exigidos, 'docs_existentes': docs_existentes,
+            'show_navbar': False,
         })
 
 
@@ -210,6 +350,14 @@ class ProfileView(LoginRequiredMixin, View):
 class ServeDocumentView(LoginRequiredMixin, View):
     """Serve documentos protegidos (RG, matrícula) com verificação de ownership."""
 
+    # Mapeamento de extensão para Content-Type seguro
+    MIME_MAP = {
+        '.pdf': 'application/pdf',
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.png': 'image/png',
+    }
+
     def get(self, request, filename):
         import os
         from pathlib import Path
@@ -220,6 +368,10 @@ class ServeDocumentView(LoginRequiredMixin, View):
 
         # SECURITY: Reject any path traversal attempts (../, /, etc.)
         if '..' in filename or '/' in filename or '\\' in filename:
+            security_logger.warning(
+                'Path traversal tentativa: filename=%s user=%s ip=%s',
+                filename, request.user.email, request.META.get('REMOTE_ADDR', '')
+            )
             raise Http404
 
         # SECURITY: Validate filename is a simple basename (no directory components)
@@ -227,11 +379,33 @@ class ServeDocumentView(LoginRequiredMixin, View):
             raise Http404
 
         # Verifica ownership ou admin
-        is_owner = (perfil.rg_url == filename or perfil.matricula_url == filename)
+        from .models import DocumentoAluno
+        is_owner = (
+            perfil.rg_url == filename or
+            perfil.matricula_url == filename or
+            DocumentoAluno.objects.filter(perfil=perfil, arquivo_url=filename).exists()
+        )
         is_admin = perfil.role == 'admin'
 
         if not is_owner and not is_admin:
             return HttpResponseForbidden()
+
+        # Log admin access to other users' documents
+        if is_admin and not is_owner:
+            from admin_panel.models import AuditLog
+            # Encontrar o dono do documento
+            target_perfil = Perfil.objects.filter(
+                models.Q(rg_url=filename) | models.Q(matricula_url=filename)
+            ).first()
+            if not target_perfil:
+                doc = DocumentoAluno.objects.filter(arquivo_url=filename).first()
+                target_perfil = doc.perfil if doc else None
+            AuditLog.objects.create(
+                executor=perfil,
+                acao=AuditLog.Acao.DOCUMENTO_ACESSADO,
+                descricao=f'Admin acessou documento: {filename}',
+                alvo_perfil=target_perfil,
+            )
 
         filepath = Path(settings.UPLOAD_DIR) / filename
 
@@ -245,7 +419,14 @@ class ServeDocumentView(LoginRequiredMixin, View):
         if not str(filepath).startswith(str(upload_dir)):
             raise Http404
 
-        return FileResponse(open(filepath, 'rb'))
+        # Determinar Content-Type seguro baseado na extensão
+        ext = os.path.splitext(filename)[1].lower()
+        content_type = self.MIME_MAP.get(ext, 'application/octet-stream')
+
+        response = FileResponse(open(filepath, 'rb'), content_type=content_type)
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+        response['X-Content-Type-Options'] = 'nosniff'
+        return response
 
 
 class ProfileEditView(LoginRequiredMixin, View):
@@ -289,15 +470,167 @@ class ProfileEditView(LoginRequiredMixin, View):
 class SavePushSubscriptionView(LoginRequiredMixin, View):
     """Salva a push subscription do navegador no perfil do usuário."""
 
+    MAX_BODY_SIZE = 4096  # 4KB — subscription payloads são ~500 bytes
+    MAX_ENDPOINT_LENGTH = 2048
+    MAX_KEY_LENGTH = 512
+
     def post(self, request):
+        if len(request.body) > self.MAX_BODY_SIZE:
+            return JsonResponse({"ok": False, "error": "payload too large"}, status=413)
+
         try:
             data = json.loads(request.body)
-            # Valida campos mínimos
-            if not data.get("endpoint") or not data.get("keys"):
-                return JsonResponse({"ok": False}, status=400)
+
+            # Validar que é um dict e não tem campos extras inesperados
+            allowed_keys = {'endpoint', 'keys', 'expirationTime'}
+            if not isinstance(data, dict) or not (set(data.keys()) <= allowed_keys):
+                return JsonResponse({"ok": False, "error": "invalid schema"}, status=400)
+
+            # Validar endpoint
+            endpoint = data.get("endpoint")
+            if not isinstance(endpoint, str) or not endpoint.startswith("https://"):
+                return JsonResponse({"ok": False, "error": "invalid endpoint"}, status=400)
+            if len(endpoint) > self.MAX_ENDPOINT_LENGTH:
+                return JsonResponse({"ok": False, "error": "endpoint too long"}, status=400)
+
+            # Validar keys
+            keys = data.get("keys")
+            if not isinstance(keys, dict):
+                return JsonResponse({"ok": False, "error": "invalid keys"}, status=400)
+
+            # Keys deve conter exatamente p256dh e auth
+            allowed_key_fields = {'p256dh', 'auth'}
+            if set(keys.keys()) != allowed_key_fields:
+                return JsonResponse({"ok": False, "error": "invalid keys schema"}, status=400)
+
+            p256dh = keys.get("p256dh", "")
+            auth = keys.get("auth", "")
+
+            if not isinstance(p256dh, str) or not p256dh or len(p256dh) > self.MAX_KEY_LENGTH:
+                return JsonResponse({"ok": False, "error": "invalid p256dh"}, status=400)
+            if not isinstance(auth, str) or not auth or len(auth) > self.MAX_KEY_LENGTH:
+                return JsonResponse({"ok": False, "error": "invalid auth"}, status=400)
+
+            # Validar expirationTime se presente
+            if 'expirationTime' in data and data['expirationTime'] is not None:
+                if not isinstance(data['expirationTime'], (int, float)):
+                    return JsonResponse({"ok": False, "error": "invalid expirationTime"}, status=400)
+
+            # Salvar apenas os campos validados (não o payload raw)
+            clean_subscription = {
+                "endpoint": endpoint,
+                "keys": {"p256dh": p256dh, "auth": auth},
+            }
+            if 'expirationTime' in data:
+                clean_subscription["expirationTime"] = data["expirationTime"]
+
             perfil = request.user.perfil
-            perfil.push_subscription = data
+            perfil.push_subscription = clean_subscription
             perfil.save(update_fields=["push_subscription", "updated_at"])
             return JsonResponse({"ok": True})
         except (json.JSONDecodeError, Exception):
             return JsonResponse({"ok": False}, status=400)
+
+
+class ConquistasView(LoginRequiredMixin, View):
+    """Tela de conquistas do aluno."""
+
+    def get(self, request):
+        from .models import Conquista, ConquistaAluno
+        perfil = request.user.perfil
+        todas = Conquista.objects.all()
+        obtidas_ids = set(
+            ConquistaAluno.objects.filter(perfil=perfil).values_list('conquista_id', flat=True)
+        )
+        conquistas = []
+        for c in todas:
+            conquistas.append({
+                'conquista': c,
+                'obtida': c.id in obtidas_ids,
+            })
+        return render(request, 'accounts/conquistas.html', {
+            'conquistas': conquistas,
+            'total_obtidas': len(obtidas_ids),
+            'total': todas.count(),
+            'perfil': perfil,
+            'show_navbar': True,
+            'active_tab': 'perfil',
+        })
+
+
+class AwaitingReviewView(LoginRequiredMixin, View):
+    """Tela de aguardando análise do cadastro."""
+
+    def get(self, request):
+        return render(request, 'accounts/awaiting_review_placeholder.html', {'show_navbar': False})
+
+
+class RejectedView(LoginRequiredMixin, View):
+    """Tela de cadastro reprovado com dados reais do perfil."""
+
+    def get(self, request):
+        return render(request, 'accounts/rejected.html', {
+            'perfil': request.user.perfil,
+            'show_navbar': False,
+        })
+
+
+class ConfirmPasswordView(LoginRequiredMixin, View):
+    """
+    Re-autenticação para ações destrutivas.
+    GET: exibe formulário de confirmação de senha.
+    POST: valida senha e atualiza _auth_time na sessão.
+    """
+
+    def get(self, request):
+        return render(request, 'accounts/confirm_password.html', {'show_navbar': False})
+
+    def post(self, request):
+        import time as _time
+        password = request.POST.get('password', '')
+        if request.user.check_password(password):
+            request.session['_auth_time'] = int(_time.time())
+            next_url = request.session.pop('_reauth_next', '/')
+            return redirect(next_url)
+        return render(request, 'accounts/confirm_password.html', {
+            'error': 'Senha incorreta.',
+            'show_navbar': False,
+        })
+
+
+class EmailVerificationSentView(View):
+    """Tela informando que o e-mail de verificação foi enviado."""
+
+    def get(self, request):
+        return render(request, 'accounts/email_verification_sent.html', {'show_navbar': False})
+
+
+class VerifyEmailView(View):
+    """Verifica token de e-mail e ativa a conta."""
+
+    def get(self, request, token):
+        from .models import EmailVerificationToken
+
+        try:
+            import uuid
+            uuid.UUID(str(token))  # Validate UUID format
+        except (ValueError, AttributeError):
+            return render(request, 'accounts/email_verification_invalid.html', {'show_navbar': False})
+
+        verification = EmailVerificationToken.objects.filter(token=token).first()
+
+        if not verification or not verification.is_valid:
+            return render(request, 'accounts/email_verification_invalid.html', {'show_navbar': False})
+
+        # Ativar conta e marcar token como usado
+        user = verification.user
+        user.is_active = True
+        user.save(update_fields=['is_active'])
+        verification.used = True
+        verification.save(update_fields=['used'])
+
+        # Logar o usuário
+        login(request, user)
+        request.session['_auth_time'] = int(__import__('time').time())
+
+        return redirect('/')

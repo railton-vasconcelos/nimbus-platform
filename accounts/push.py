@@ -13,11 +13,6 @@ def send_push_notification(subscription_info, title, body):
     """
     Envia uma push notification para o subscription_info fornecido.
 
-    Args:
-        subscription_info: dict com endpoint, keys.p256dh e keys.auth
-        title: título da notificação
-        body: corpo da notificação
-
     Returns:
         True se enviou com sucesso, False caso contrário.
     """
@@ -39,3 +34,25 @@ def send_push_notification(subscription_info, title, body):
     except WebPushException as e:
         logger.error(f"Erro ao enviar push: {e}")
         return False
+
+
+def send_push_to_all(title, body, queryset=None):
+    """Envia push para todos os perfis com subscription ativa."""
+    from accounts.models import Perfil
+
+    if queryset is None:
+        queryset = Perfil.objects.filter(
+            push_subscription__isnull=False,
+            status_analise__in=['aprovado', 'aprovado_prov'],
+        )
+
+    sent = 0
+    for perfil in queryset:
+        if send_push_notification(perfil.push_subscription, title, body):
+            sent += 1
+    return sent
+
+
+def send_push_to_perfil(perfil, title, body):
+    """Envia push para um perfil específico."""
+    return send_push_notification(perfil.push_subscription, title, body)

@@ -5,7 +5,9 @@
         X-Frame-Options DENY
         X-XSS-Protection "1; mode=block"
         Referrer-Policy strict-origin-when-cross-origin
-        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        # CSP is handled by Django's CSPNonceMiddleware for nonce support
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
     }
 
     # Static files

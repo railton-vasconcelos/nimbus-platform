@@ -10,8 +10,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
+# Create data directories
+RUN mkdir -p /app/data/cache /app/data/uploads /app/data/logs
+
 # Collect static files
-RUN SECRET_KEY=build-placeholder python manage.py collectstatic --noinput
+RUN SECRET_KEY=build-placeholder DEBUG=True python manage.py collectstatic --noinput
 
 EXPOSE 8000
 

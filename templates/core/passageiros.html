@@ -1,74 +1,133 @@
 {% extends 'base.html' %}
 
-{% block title %}Lista de Passageiros — Nimbus{% endblock %}
+{% block title %}Lista — Nimbus{% endblock %}
+
+{% block main_class %}!pb-0 !flex-none{% endblock %}
 
 {% block content %}
-<div class="px-5 pt-12 pb-24">
-    <h1 class="text-lg font-bold text-white mb-5" style="font-family: 'Inter', sans-serif; letter-spacing: 0.5px;">LISTA DE PASSAGEIROS</h1>
+<div class="fixed inset-0 flex flex-col" style="background: #050506; padding-bottom: 64px;">
 
-    <!-- Abas IDA/VOLTA -->
-    <div class="flex rounded-xl overflow-hidden mb-4" style="background-color: #27272A;">
-        <a href="/passageiros/?trecho=ida"
-           class="flex-1 py-3 text-center text-sm font-bold transition-colors"
-           style="{% if trecho == 'ida' %}background-color: #3F3F46; color: #10B981;{% else %}color: #71717A;{% endif %} font-family: 'Inter', sans-serif;">
-            IDA
-        </a>
-        <a href="/passageiros/?trecho=volta"
-           class="flex-1 py-3 text-center text-sm font-bold transition-colors"
-           style="{% if trecho == 'volta' %}background-color: #3F3F46; color: #10B981;{% else %}color: #71717A;{% endif %} font-family: 'Inter', sans-serif;">
-            VOLTA
-        </a>
+    <!-- Ambient glow -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-32 -right-32 w-72 h-72 rounded-full opacity-[0.05]" style="background: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %}; filter: blur(80px);"></div>
     </div>
 
-    <!-- Stats bar -->
-    <div class="flex rounded-xl overflow-hidden mb-4" style="background-color: #27272A;">
-        <div class="flex-1 text-center py-3 border-r" style="border-color: #3F3F46;">
-            <p class="text-[10px] font-bold tracking-wider" style="color: #71717A;">CONFIRMADOS</p>
-            <p class="text-lg font-bold text-white">{{ total_confirmados }}</p>
+    <!-- Fixed header area -->
+    <div class="relative z-10 px-5 pt-10 shrink-0">
+        <!-- Header -->
+        <div class="mb-5">
+            <div class="flex items-center gap-2 mb-1">
+                <div class="w-2 h-2 rounded-full" style="background: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %};"></div>
+                <span class="text-[10px] font-bold uppercase tracking-[3px]" style="color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %};">Passageiros</span>
+            </div>
+            <h1 class="text-xl font-extrabold text-white">Lista de {{ trecho|upper }}</h1>
         </div>
-        <div class="flex-1 text-center py-3 border-r" style="border-color: #3F3F46;">
-            <p class="text-[10px] font-bold tracking-wider" style="color: #71717A;">POS. GERAL</p>
-            <p class="text-lg font-bold" style="color: #10B981;">{{ pos_geral }}</p>
+
+        <!-- Tab switcher -->
+        <div class="flex rounded-2xl p-1 mb-4" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+            <a href="/passageiros/?trecho=ida" class="flex-1 py-2.5 text-center text-xs font-bold rounded-xl transition-all" style="{% if trecho == 'ida' %}background: rgba(16,185,129,0.12); color: #10B981; border: 1px solid rgba(16,185,129,0.2);{% else %}color: #52525B;{% endif %}">
+                IDA <span class="ml-1 text-[10px] opacity-70">{{ total_ida }}</span>
+            </a>
+            <a href="/passageiros/?trecho=volta" class="flex-1 py-2.5 text-center text-xs font-bold rounded-xl transition-all" style="{% if trecho == 'volta' %}background: rgba(59,130,246,0.12); color: #3B82F6; border: 1px solid rgba(59,130,246,0.2);{% else %}color: #52525B;{% endif %}">
+                VOLTA <span class="ml-1 text-[10px] opacity-70">{{ total_volta }}</span>
+            </a>
         </div>
-        {% if pos_espera > 0 %}
-        <div class="flex-1 text-center py-3 border-r" style="border-color: #3F3F46;">
-            <p class="text-[10px] font-bold tracking-wider" style="color: #71717A;">POS. ESPERA</p>
-            <p class="text-lg font-bold" style="color: #F59E0B;">{{ pos_espera }}</p>
+
+        <!-- Stats -->
+        <div id="stats-section" class="grid grid-cols-4 gap-2 mb-4"
+             hx-get="/passageiros/?trecho={{ trecho }}{% if ponto_filter %}&ponto={{ ponto_filter }}{% endif %}&stats_only=1"
+             hx-trigger="every 5s"
+             hx-target="this"
+             hx-swap="outerHTML transition:false">
+            <div class="rounded-xl p-2.5 text-center" style="background: rgba(16,185,129,0.04); border: 1px solid rgba(16,185,129,0.1);">
+                <p class="text-base font-black text-white">{{ total_confirmados }}</p>
+                <p class="text-[8px] font-bold uppercase tracking-wider" style="color: #10B981;">Confirmados</p>
+            </div>
+            <div class="rounded-xl p-2.5 text-center" style="background: rgba(251,191,36,0.04); border: 1px solid rgba(251,191,36,0.1);">
+                <p class="text-base font-black text-white">{{ total_espera }}</p>
+                <p class="text-[8px] font-bold uppercase tracking-wider" style="color: #FBBF24;">Na espera</p>
+            </div>
+            <div class="rounded-xl p-2.5 text-center" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06);">
+                <p class="text-base font-black" style="color: {% if pos_geral > 0 %}{% if pos_espera > 0 %}#FBBF24{% else %}white{% endif %}{% else %}#27272A{% endif %};">{% if pos_geral > 0 %}#{{ pos_geral }}{% else %}—{% endif %}</p>
+                <p class="text-[8px] font-bold uppercase tracking-wider" style="color: #52525B;">Pos. geral</p>
+            </div>
+            <div class="rounded-xl p-2.5 text-center" style="background: {% if pos_espera > 0 %}rgba(251,191,36,0.04){% else %}rgba(255,255,255,0.02){% endif %}; border: 1px solid {% if pos_espera > 0 %}rgba(251,191,36,0.1){% else %}rgba(255,255,255,0.06){% endif %};">
+                <p class="text-base font-black" style="color: {% if pos_espera > 0 %}#FBBF24{% else %}#27272A{% endif %};">{% if pos_espera > 0 %}#{{ pos_espera }}{% else %}—{% endif %}</p>
+                <p class="text-[8px] font-bold uppercase tracking-wider" style="color: {% if pos_espera > 0 %}#FBBF24{% else %}#52525B{% endif %};">Pos. espera</p>
+            </div>
+        </div>
+
+        <!-- Filter pills (multi-select) -->
+        {% if pontos %}
+        <div class="flex gap-2 mb-2 overflow-x-auto pb-1 -mx-1 px-1" id="ponto-filters">
+            <button onclick="togglePonto(this, '')" data-ponto="" class="ponto-pill shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all active:scale-95" style="{% if not ponto_filter %}background: {% if trecho == 'ida' %}rgba(16,185,129,0.12){% else %}rgba(59,130,246,0.12){% endif %}; color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %}; border: 1px solid {% if trecho == 'ida' %}rgba(16,185,129,0.2){% else %}rgba(59,130,246,0.2){% endif %};{% else %}background: rgba(255,255,255,0.03); color: #52525B; border: 1px solid rgba(255,255,255,0.06);{% endif %}">Todos</button>
+            {% for ponto in pontos %}
+            <button onclick="togglePonto(this, '{{ ponto.id }}')" data-ponto="{{ ponto.id }}" class="ponto-pill shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all active:scale-95" style="{% if ponto.id|stringformat:'d' in ponto_filter %}background: {% if trecho == 'ida' %}rgba(16,185,129,0.12){% else %}rgba(59,130,246,0.12){% endif %}; color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %}; border: 1px solid {% if trecho == 'ida' %}rgba(16,185,129,0.2){% else %}rgba(59,130,246,0.2){% endif %};{% else %}background: rgba(255,255,255,0.03); color: #52525B; border: 1px solid rgba(255,255,255,0.06);{% endif %}">{{ ponto.nome }}</button>
+            {% endfor %}
         </div>
         {% endif %}
-        <div class="flex-1 text-center py-3">
-            <p class="text-[10px] font-bold tracking-wider" style="color: #71717A;">NA ESPERA</p>
-            <p class="text-lg font-bold" style="color: #F59E0B;">{{ total_espera }}</p>
-        </div>
     </div>
 
-    <!-- Filtro por ponto -->
-    <div class="flex gap-2 mb-5 justify-center flex-wrap">
-        {% for ponto in pontos %}
-        <a href="/passageiros/?trecho={{ trecho }}{% if ponto_filter != ponto.id|stringformat:'d' %}&ponto={{ ponto.id }}{% endif %}"
-           class="px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors"
-           style="{% if ponto_filter == ponto.id|stringformat:'d' %}background-color: #3F3F46; color: #FFFFFF;{% else %}background-color: #27272A; color: #A1A1AA;{% endif %}">
-            {{ ponto.nome }}
-        </a>
-        {% endfor %}
-    </div>
-
-    <!-- Busca -->
-    <div class="mb-4" style="display: none;">
-        <input type="text" name="q" value="{{ busca }}" placeholder="Buscar por nome..."
-               hx-get="/passageiros/?trecho={{ trecho }}{% if ponto_filter %}&ponto={{ ponto_filter }}{% endif %}"
-               hx-target="#passageiros-content"
-               hx-trigger="keyup changed delay:300ms"
-               hx-include="[name='q']"
-               class="w-full rounded-xl px-4 py-3 text-sm outline-none"
-               style="background-color: #27272A; color: #FFFFFF; border: 1px solid #3F3F46; font-family: 'Inter', sans-serif;">
-    </div>
-
-    <!-- Lista -->
-    <div id="passageiros-content">
+    <!-- Scrollable list ONLY (auto-updates every 5s) -->
+    <div class="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-2"
+         id="passageiros-content"
+         hx-get="/passageiros/?trecho={{ trecho }}{% if ponto_filter %}&ponto={{ ponto_filter }}{% endif %}"
+         hx-trigger="every 5s"
+         hx-target="this"
+         hx-swap="innerHTML transition:false">
         {% include 'core/partials/passenger_list.html' %}
     </div>
 </div>
 
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script nonce="{{ csp_nonce }}">
+var selectedPontos = [{% for p in ponto_filter %}'{{ p }}',{% endfor %}];
+var currentTrecho = '{{ trecho }}';
+
+function togglePonto(btn, pontoId) {
+    if (pontoId === '') {
+        // "Todos" — limpa seleção
+        selectedPontos = [];
+    } else {
+        // Toggle individual
+        var idx = selectedPontos.indexOf(pontoId);
+        if (idx > -1) {
+            selectedPontos.splice(idx, 1);
+        } else {
+            selectedPontos.push(pontoId);
+        }
+    }
+    updatePillStyles();
+    fetchFiltered();
+}
+
+function updatePillStyles() {
+    var activeColor = currentTrecho === 'ida' ? '#10B981' : '#3B82F6';
+    var activeBg = currentTrecho === 'ida' ? 'rgba(16,185,129,0.12)' : 'rgba(59,130,246,0.12)';
+    var activeBorder = currentTrecho === 'ida' ? 'rgba(16,185,129,0.2)' : 'rgba(59,130,246,0.2)';
+
+    document.querySelectorAll('.ponto-pill').forEach(function(pill) {
+        var id = pill.getAttribute('data-ponto');
+        var isActive = false;
+        if (id === '' && selectedPontos.length === 0) isActive = true;
+        if (id !== '' && selectedPontos.indexOf(id) > -1) isActive = true;
+
+        if (isActive) {
+            pill.style.background = activeBg;
+            pill.style.color = activeColor;
+            pill.style.borderColor = activeBorder;
+        } else {
+            pill.style.background = 'rgba(255,255,255,0.03)';
+            pill.style.color = '#52525B';
+            pill.style.borderColor = 'rgba(255,255,255,0.06)';
+        }
+    });
+}
+
+function fetchFiltered() {
+    var params = 'trecho=' + currentTrecho;
+    selectedPontos.forEach(function(p) { params += '&ponto=' + p; });
+    var url = '/passageiros/?' + params;
+    htmx.ajax('GET', url, {target: '#passageiros-content', swap: 'innerHTML'});
+}
+</script>
 {% endblock %}

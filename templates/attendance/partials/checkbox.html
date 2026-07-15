@@ -1,9 +1,10 @@
 <button hx-post="/chamada/marcar/{{ perfil_id }}/{{ trecho }}/"
         hx-target="this"
         hx-swap="outerHTML"
-        class="shrink-0 w-12 h-7 rounded-full relative transition-all active:scale-95"
-        style="background-color: {% if chamada and chamada.presente %}#10B981{% else %}#27272A{% endif %}; border: 2px solid {% if chamada and chamada.presente %}#10B981{% else %}#3F3F46{% endif %};"
-        title="{% if chamada and chamada.presente %}Presente ✓{% else %}Marcar presente{% endif %}">
-    <div class="absolute top-0.5 w-5 h-5 rounded-full shadow transition-all"
-         style="background-color: white; {% if chamada and chamada.presente %}left: calc(100% - 22px);{% else %}left: 2px;{% endif %}"></div>
+        hx-on::after-swap="document.body.dispatchEvent(new Event('presenca-changed'))"
+        class="shrink-0 w-11 h-6 rounded-full relative transition-all duration-200 active:scale-90"
+        {% if consolidada %}disabled{% endif %}
+        style="background: {% if chamada and chamada.presente %}#10B981{% else %}rgba(255,255,255,0.08){% endif %};">
+    <div class="absolute top-[3px] w-[18px] h-[18px] rounded-full shadow-sm transition-all duration-200"
+         style="background: white; {% if chamada and chamada.presente %}left: calc(100% - 21px);{% else %}left: 3px;{% endif %}"></div>
 </button>

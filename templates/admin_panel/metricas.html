@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Métricas — Admin{% endblock %}
+{% block content %}
+<div class="relative min-h-screen pb-28" style="background: #050506;">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full opacity-[0.04]" style="background: #8B5CF6; filter: blur(80px);"></div>
+    </div>
+    <div class="relative z-10 px-5 pt-12">
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'admin_panel:admin_dashboard' %}" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            <div>
+                <h1 class="text-lg font-extrabold text-white">Métricas</h1>
+                <p class="text-[10px]" style="color: #3F3F46;">Visão geral do sistema</p>
+            </div>
+        </div>
+
+        <!-- Ocupação -->
+        <div class="grid grid-cols-2 gap-3 mb-5">
+            <div class="rounded-2xl p-4 text-center" style="background: linear-gradient(145deg, #0C1F17, #080D0B); border: 1px solid rgba(16,185,129,0.12);">
+                <p class="text-3xl font-black text-white">{{ ocupacao_ida }}%</p>
+                <p class="text-[9px] font-bold mt-1" style="color: #10B981;">Ocupação IDA</p>
+                <p class="text-[9px] mt-0.5" style="color: #3F3F46;">{{ total_ida_confirmados }}/{{ capacidade }}</p>
+            </div>
+            <div class="rounded-2xl p-4 text-center" style="background: linear-gradient(145deg, #0C1526, #080B11); border: 1px solid rgba(59,130,246,0.12);">
+                <p class="text-3xl font-black text-white">{{ ocupacao_volta }}%</p>
+                <p class="text-[9px] font-bold mt-1" style="color: #3B82F6;">Ocupação VOLTA</p>
+                <p class="text-[9px] mt-0.5" style="color: #3F3F46;">{{ total_volta_confirmados }}/{{ capacidade }}</p>
+            </div>
+        </div>
+
+        <!-- Stats grid -->
+        <div class="grid grid-cols-3 gap-2 mb-5">
+            <div class="rounded-xl p-3 text-center" style="background: rgba(251,191,36,0.04); border: 1px solid rgba(251,191,36,0.1);">
+                <p class="text-lg font-black" style="color: #FBBF24;">{{ total_ida_espera|add:total_volta_espera }}</p>
+                <p class="text-[8px] font-bold uppercase" style="color: #FBBF24;">Na espera</p>
+            </div>
+            <div class="rounded-xl p-3 text-center" style="background: rgba(239,68,68,0.04); border: 1px solid rgba(239,68,68,0.1);">
+                <p class="text-lg font-black" style="color: #EF4444;">{{ total_cancelados }}</p>
+                <p class="text-[8px] font-bold uppercase" style="color: #EF4444;">Cancelamentos</p>
+            </div>
+            <div class="rounded-xl p-3 text-center" style="background: rgba(139,92,246,0.04); border: 1px solid rgba(139,92,246,0.1);">
+                <p class="text-lg font-black" style="color: #8B5CF6;">{{ total_aprovados }}</p>
+                <p class="text-[8px] font-bold uppercase" style="color: #8B5CF6;">Alunos ativos</p>
+            </div>
+        </div>
+
+        <!-- Pendentes + Faltas -->
+        <div class="grid grid-cols-2 gap-3 mb-5">
+            <div class="rounded-xl p-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                <p class="text-xs font-bold text-white">{{ total_pendentes }}</p>
+                <p class="text-[9px]" style="color: #52525B;">Cadastros pendentes</p>
+            </div>
+            <div class="rounded-xl p-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                <p class="text-xs font-bold text-white">{{ faltas_ativas }}</p>
+                <p class="text-[9px]" style="color: #52525B;">Faltas ativas</p>
+            </div>
+        </div>
+
+        <!-- Pontos mais populares -->
+        {% if pontos_ida %}
+        <div class="rounded-2xl p-4 mb-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+            <p class="text-[10px] font-bold mb-3" style="color: #10B981;">Pontos mais populares — IDA</p>
+            {% for p in pontos_ida %}
+            <div class="flex items-center justify-between py-1.5">
+                <span class="text-xs text-white">{{ p.ponto_ida__nome }}</span>
+                <span class="text-xs font-bold" style="color: #10B981;">{{ p.total }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if pontos_volta %}
+        <div class="rounded-2xl p-4 mb-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+            <p class="text-[10px] font-bold mb-3" style="color: #3B82F6;">Pontos mais populares — VOLTA</p>
+            {% for p in pontos_volta %}
+            <div class="flex items-center justify-between py-1.5">
+                <span class="text-xs text-white">{{ p.ponto_volta__nome }}</span>
+                <span class="text-xs font-bold" style="color: #3B82F6;">{{ p.total }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Export -->
+        <div class="flex gap-2 mt-5">
+            <a href="{% url 'admin_panel:admin_exportar_lista' %}?trecho=ida" class="flex-1 py-3 rounded-xl text-[11px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.15); color: #10B981;">
+                Exportar IDA (CSV)
+            </a>
+            <a href="{% url 'admin_panel:admin_exportar_lista' %}?trecho=volta" class="flex-1 py-3 rounded-xl text-[11px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.15); color: #3B82F6;">
+                Exportar VOLTA (CSV)
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,165 +1,145 @@
 {% extends "base.html" %}
 
-{% block title %}Gestão de Rotas{% endblock %}
+{% block title %}Rotas — Admin{% endblock %}
 
 {% block content %}
-<div class="min-h-screen px-4 py-6" style="background-color: #0A0A0B;">
-    <div class="max-w-4xl mx-auto">
+<div class="relative min-h-screen pb-28" style="background: #050506;">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-20 -right-20 w-56 h-56 rounded-full opacity-[0.05]" style="background: #EC4899; filter: blur(70px);"></div>
+    </div>
+
+    <div class="relative z-10 px-5 pt-12">
         <!-- Header -->
         <div class="flex items-center gap-3 mb-6">
-            <a href="{% url 'admin_panel:admin_dashboard' %}" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: #18181B; border: 1px solid #27272A;">
-                <svg class="w-4 h-4" fill="none" stroke="#A1A1AA" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            <a href="{% url 'admin_panel:admin_dashboard' %}" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </a>
-            <h1 class="text-xl font-bold text-white">Gestão de Rotas</h1>
+            <div>
+                <h1 class="text-lg font-extrabold text-white">Rotas</h1>
+                <p class="text-[10px]" style="color: #3F3F46;">Pontos de embarque e desembarque</p>
+            </div>
         </div>
 
-        <!-- Adicionar -->
-        <div class="rounded-2xl p-4 mb-6" style="background-color: #18181B; border: 1px solid #27272A;">
-            <p class="text-[10px] font-bold tracking-wider mb-3" style="color: #71717A;">ADICIONAR NOVO PONTO</p>
-            <form method="post" action="{% url 'admin_panel:admin_add_ponto' %}">
+        <!-- Add new point -->
+        <div class="rounded-2xl p-4 mb-6" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06);">
+            <form method="post" action="{% url 'admin_panel:admin_add_ponto' %}" class="space-y-3">
                 {% csrf_token %}
-                <input type="text" name="nome" placeholder="Nome do ponto..." required
-                       class="w-full rounded-xl px-4 py-3 text-sm outline-none mb-3"
-                       style="background-color: #0A0A0B; color: white; border: 1px solid #27272A;"
-                       onfocus="this.style.borderColor='#10B981'" onblur="this.style.borderColor='#27272A'">
                 <div class="flex gap-2">
-                    <select name="trecho" required class="flex-1 rounded-xl px-4 py-3 text-sm outline-none" style="background-color: #0A0A0B; color: white; border: 1px solid #27272A;">
+                    <input type="text" name="nome" placeholder="Nome do ponto..." required
+                           class="flex-1 rounded-xl px-3 py-2.5 text-xs outline-none"
+                           style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
+                    <select name="trecho" required class="rounded-xl px-3 py-2.5 text-xs outline-none"
+                            style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
                         <option value="ida">IDA</option>
                         <option value="volta">VOLTA</option>
                         <option value="ambos">Ambos</option>
                     </select>
-                    <button type="submit" class="px-5 py-3 rounded-xl text-sm font-bold text-white shrink-0" style="background-color: #10B981;">+ Adicionar</button>
                 </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold transition-all active:scale-[0.97]" style="background: rgba(236,72,153,0.1); border: 1px solid rgba(236,72,153,0.2); color: #EC4899;">
+                    Adicionar ponto
+                </button>
             </form>
         </div>
 
-        <!-- Pontos IDA -->
-        <div class="mb-8">
+        <!-- IDA points -->
+        {% if pontos_ida %}
+        <div class="mb-6">
             <div class="flex items-center gap-2 mb-3">
-                <div class="w-1 h-5 rounded-full" style="background-color: #10B981;"></div>
-                <h2 class="text-base font-bold text-white">Pontos IDA</h2>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background-color: #27272A; color: #71717A;">{{ pontos_ida.count }}</span>
+                <div class="w-5 h-5 rounded flex items-center justify-center" style="background: rgba(16,185,129,0.12);">
+                    <svg class="w-3 h-3" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </div>
+                <span class="text-xs font-bold" style="color: #10B981;">IDA</span>
             </div>
-            {% if pontos_ida %}
             <div class="space-y-2">
                 {% for ponto in pontos_ida %}
-                <div class="rounded-xl overflow-hidden" style="background-color: #18181B; border: 1px solid #27272A;">
-                    <div class="px-4 py-3 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="{% if ponto.ativo %}#10B981{% else %}#52525B{% endif %}" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                            <span class="text-sm text-white font-medium truncate">{{ ponto.nome }}</span>
-                            {% if ponto.ativo %}
-                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0" style="background-color: #064E3B; color: #10B981;">ATIVO</span>
-                            {% else %}
-                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0" style="background-color: #450A0A; color: #F87171;">INATIVO</span>
-                            {% endif %}
-                        </div>
-                        <button onclick="document.getElementById('menu-{{ ponto.pk }}').classList.toggle('hidden')" class="shrink-0 p-1" style="color: #52525B;">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+                <div class="flex items-center gap-3 rounded-xl p-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); {% if not ponto.ativo %}opacity: 0.4;{% endif %}">
+                    <div class="w-6 h-6 rounded-md flex items-center justify-center text-[9px] font-bold" style="background: rgba(16,185,129,0.08); color: #10B981;">{{ ponto.ordem|add:1 }}</div>
+                    <span class="flex-1 text-xs font-medium text-white">{{ ponto.nome }}</span>
+                    <!-- Edit -->
+                    <form method="post" action="{% url 'admin_panel:admin_edit_ponto' ponto.pk %}" class="shrink-0 flex items-center gap-1" onsubmit="var n=prompt('Novo nome para {{ ponto.nome }}:'); if(!n) return false; this.querySelector('[name=nome]').value=n;">
+                        {% csrf_token %}
+                        <input type="hidden" name="nome" value="">
+                        <button type="submit" class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(59,130,246,0.06);" title="Renomear">
+                            <svg class="w-3 h-3" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                         </button>
-                    </div>
-                    <!-- Menu de ações -->
-                    <div id="menu-{{ ponto.pk }}" class="hidden border-t" style="border-color: #27272A; background-color: #111113;">
-                        <div class="flex">
-                            <button onclick="document.getElementById('menu-{{ ponto.pk }}').classList.add('hidden');document.getElementById('edit-{{ ponto.pk }}').classList.toggle('hidden')"
-                                    class="flex-1 py-3 text-xs font-semibold text-center transition-colors" style="color: #10B981;">Editar</button>
-                            {% if ponto.ativo %}
-                            <form method="post" action="{% url 'admin_panel:admin_desativar_ponto' ponto.pk %}" class="flex-1">
-                                {% csrf_token %}
-                                <button type="submit" class="w-full py-3 text-xs font-semibold text-center" style="color: #F59E0B;">Desativar</button>
-                            </form>
-                            {% else %}
-                            <form method="post" action="{% url 'admin_panel:admin_reativar_ponto' ponto.pk %}" class="flex-1">
-                                {% csrf_token %}
-                                <button type="submit" class="w-full py-3 text-xs font-semibold text-center" style="color: #10B981;">Reativar</button>
-                            </form>
-                            {% endif %}
-                            <form method="post" action="{% url 'admin_panel:admin_deletar_ponto' ponto.pk %}" class="flex-1" onsubmit="return confirm('Apagar permanentemente?')">
-                                {% csrf_token %}
-                                <button type="submit" class="w-full py-3 text-xs font-semibold text-center" style="color: #EF4444;">Apagar</button>
-                            </form>
-                        </div>
-                    </div>
-                    <!-- Edit inline -->
-                    <div id="edit-{{ ponto.pk }}" class="hidden border-t px-4 py-3" style="border-color: #10B981; background-color: #111113;">
-                        <form method="post" action="{% url 'admin_panel:admin_edit_ponto' ponto.pk %}" class="flex gap-2">
-                            {% csrf_token %}
-                            <input type="text" name="nome" value="{{ ponto.nome }}" required class="flex-1 rounded-lg px-3 py-2 text-sm outline-none" style="background-color: #0A0A0B; color: white; border: 1px solid #27272A;">
-                            <button type="submit" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background-color: #10B981;">OK</button>
-                        </form>
-                    </div>
+                    </form>
+                    {% if ponto.ativo %}
+                    <form method="post" action="{% url 'admin_panel:admin_desativar_ponto' ponto.pk %}" class="shrink-0">
+                        {% csrf_token %}
+                        <button type="submit" class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(239,68,68,0.06);" title="Desativar">
+                            <svg class="w-3 h-3" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                        </button>
+                    </form>
+                    {% else %}
+                    <form method="post" action="{% url 'admin_panel:admin_reativar_ponto' ponto.pk %}" class="shrink-0">
+                        {% csrf_token %}
+                        <button type="submit" class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(16,185,129,0.06);" title="Reativar">
+                            <svg class="w-3 h-3" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </button>
+                    </form>
+                    {% endif %}
+                    <!-- Delete -->
+                    <form method="post" action="{% url 'admin_panel:admin_deletar_ponto' ponto.pk %}" class="shrink-0" onsubmit="return confirm('Apagar ponto {{ ponto.nome }} permanentemente?')">
+                        {% csrf_token %}
+                        <button type="submit" class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(239,68,68,0.06);" title="Apagar">
+                            <svg class="w-3 h-3" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                    </form>
                 </div>
                 {% endfor %}
             </div>
-            {% else %}
-            <div class="rounded-xl px-4 py-8 text-center" style="background-color: #18181B; border: 1px dashed #27272A;">
-                <p class="text-xs" style="color: #52525B;">Nenhum ponto cadastrado.</p>
-            </div>
-            {% endif %}
         </div>
+        {% endif %}
 
-        <!-- Pontos VOLTA -->
-        <div class="mb-8">
+        <!-- VOLTA points -->
+        {% if pontos_volta %}
+        <div class="mb-6">
             <div class="flex items-center gap-2 mb-3">
-                <div class="w-1 h-5 rounded-full" style="background-color: #3B82F6;"></div>
-                <h2 class="text-base font-bold text-white">Pontos VOLTA</h2>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background-color: #27272A; color: #71717A;">{{ pontos_volta.count }}</span>
+                <div class="w-5 h-5 rounded flex items-center justify-center" style="background: rgba(59,130,246,0.12);">
+                    <svg class="w-3 h-3" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </div>
+                <span class="text-xs font-bold" style="color: #3B82F6;">VOLTA</span>
             </div>
-            {% if pontos_volta %}
             <div class="space-y-2">
                 {% for ponto in pontos_volta %}
-                <div class="rounded-xl overflow-hidden" style="background-color: #18181B; border: 1px solid #27272A;">
-                    <div class="px-4 py-3 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="{% if ponto.ativo %}#3B82F6{% else %}#52525B{% endif %}" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                            <span class="text-sm text-white font-medium truncate">{{ ponto.nome }}</span>
-                            {% if ponto.ativo %}
-                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0" style="background-color: #064E3B; color: #10B981;">ATIVO</span>
-                            {% else %}
-                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0" style="background-color: #450A0A; color: #F87171;">INATIVO</span>
-                            {% endif %}
-                        </div>
-                        <button onclick="document.getElementById('menu-{{ ponto.pk }}').classList.toggle('hidden')" class="shrink-0 p-1" style="color: #52525B;">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+                <div class="flex items-center gap-3 rounded-xl p-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); {% if not ponto.ativo %}opacity: 0.4;{% endif %}">
+                    <div class="w-6 h-6 rounded-md flex items-center justify-center text-[9px] font-bold" style="background: rgba(59,130,246,0.08); color: #3B82F6;">{{ ponto.ordem|add:1 }}</div>
+                    <span class="flex-1 text-xs font-medium text-white">{{ ponto.nome }}</span>
+                    <!-- Edit -->
+                    <form method="post" action="{% url 'admin_panel:admin_edit_ponto' ponto.pk %}" class="shrink-0 flex items-center gap-1" onsubmit="var n=prompt('Novo nome para {{ ponto.nome }}:'); if(!n) return false; this.querySelector('[name=nome]').value=n;">
+                        {% csrf_token %}
+                        <input type="hidden" name="nome" value="">
+                        <button type="submit" class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(59,130,246,0.06);" title="Renomear">
+                            <svg class="w-3 h-3" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                         </button>
-                    </div>
-                    <div id="menu-{{ ponto.pk }}" class="hidden border-t" style="border-color: #27272A; background-color: #111113;">
-                        <div class="flex">
-                            <button onclick="document.getElementById('menu-{{ ponto.pk }}').classList.add('hidden');document.getElementById('edit-{{ ponto.pk }}').classList.toggle('hidden')"
-                                    class="flex-1 py-3 text-xs font-semibold text-center" style="color: #3B82F6;">Editar</button>
-                            {% if ponto.ativo %}
-                            <form method="post" action="{% url 'admin_panel:admin_desativar_ponto' ponto.pk %}" class="flex-1">
-                                {% csrf_token %}
-                                <button type="submit" class="w-full py-3 text-xs font-semibold text-center" style="color: #F59E0B;">Desativar</button>
-                            </form>
-                            {% else %}
-                            <form method="post" action="{% url 'admin_panel:admin_reativar_ponto' ponto.pk %}" class="flex-1">
-                                {% csrf_token %}
-                                <button type="submit" class="w-full py-3 text-xs font-semibold text-center" style="color: #10B981;">Reativar</button>
-                            </form>
-                            {% endif %}
-                            <form method="post" action="{% url 'admin_panel:admin_deletar_ponto' ponto.pk %}" class="flex-1" onsubmit="return confirm('Apagar permanentemente?')">
-                                {% csrf_token %}
-                                <button type="submit" class="w-full py-3 text-xs font-semibold text-center" style="color: #EF4444;">Apagar</button>
-                            </form>
-                        </div>
-                    </div>
-                    <div id="edit-{{ ponto.pk }}" class="hidden border-t px-4 py-3" style="border-color: #3B82F6; background-color: #111113;">
-                        <form method="post" action="{% url 'admin_panel:admin_edit_ponto' ponto.pk %}" class="flex gap-2">
-                            {% csrf_token %}
-                            <input type="text" name="nome" value="{{ ponto.nome }}" required class="flex-1 rounded-lg px-3 py-2 text-sm outline-none" style="background-color: #0A0A0B; color: white; border: 1px solid #27272A;">
-                            <button type="submit" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background-color: #3B82F6;">OK</button>
-                        </form>
-                    </div>
+                    </form>
+                    {% if ponto.ativo %}
+                    <form method="post" action="{% url 'admin_panel:admin_desativar_ponto' ponto.pk %}" class="shrink-0">
+                        {% csrf_token %}
+                        <button type="submit" class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(239,68,68,0.06);" title="Desativar">
+                            <svg class="w-3 h-3" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                        </button>
+                    </form>
+                    {% else %}
+                    <form method="post" action="{% url 'admin_panel:admin_reativar_ponto' ponto.pk %}" class="shrink-0">
+                        {% csrf_token %}
+                        <button type="submit" class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(16,185,129,0.06);" title="Reativar">
+                            <svg class="w-3 h-3" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </button>
+                    </form>
+                    {% endif %}
+                    <!-- Delete -->
+                    <form method="post" action="{% url 'admin_panel:admin_deletar_ponto' ponto.pk %}" class="shrink-0" onsubmit="return confirm('Apagar ponto {{ ponto.nome }} permanentemente?')">
+                        {% csrf_token %}
+                        <button type="submit" class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(239,68,68,0.06);" title="Apagar">
+                            <svg class="w-3 h-3" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                    </form>
                 </div>
                 {% endfor %}
             </div>
-            {% else %}
-            <div class="rounded-xl px-4 py-8 text-center" style="background-color: #18181B; border: 1px dashed #27272A;">
-                <p class="text-xs" style="color: #52525B;">Nenhum ponto cadastrado.</p>
-            </div>
-            {% endif %}
         </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

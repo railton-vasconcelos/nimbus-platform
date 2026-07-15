@@ -1,6 +1,36 @@
 from django.db import models
 
 
+class Instituicao(models.Model):
+    """Instituição de ensino disponível para seleção no onboarding."""
+
+    nome = models.CharField(max_length=200, unique=True)
+    ativo = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = 'Instituição'
+        verbose_name_plural = 'Instituições'
+        ordering = ['nome']
+
+    def __str__(self):
+        return self.nome
+
+
+class Curso(models.Model):
+    """Curso disponível para seleção (independente de instituição)."""
+
+    nome = models.CharField(max_length=200, unique=True)
+    ativo = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = 'Curso'
+        verbose_name_plural = 'Cursos'
+        ordering = ['nome']
+
+    def __str__(self):
+        return self.nome
+
+
 class ConfiguracaoOnibus(models.Model):
     """Singleton — configurações globais do ônibus e janela de inscrição."""
 
@@ -65,6 +95,17 @@ class ConfiguracaoOnibus(models.Model):
         help_text="Horário do reset. Usado no modo horario_fixo"
     )
 
+    # Override manual do formulário (None = segue horário automático)
+    OVERRIDE_CHOICES = [
+        ('', 'Automático (segue horário)'),
+        ('aberto', 'Forçar ABERTO'),
+        ('fechado', 'Forçar FECHADO'),
+    ]
+    override_janela = models.CharField(
+        max_length=7, choices=OVERRIDE_CHOICES, default='', blank=True,
+        help_text="Força abertura/fechamento manual do formulário, ignorando horários"
+    )
+
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -117,6 +158,7 @@ class Inscricao(models.Model):
     class Status(models.TextChoices):
         CONFIRMADO = 'confirmado', 'Confirmado'
         LISTA_ESPERA = 'lista_espera', 'Lista de Espera'
+        CANCELADO = 'cancelado', 'Cancelado'
 
     perfil = models.ForeignKey(
         'accounts.Perfil', on_delete=models.CASCADE, related_name='inscricoes'
@@ -144,3 +186,53 @@ class Inscricao(models.Model):
 
     def __str__(self):
         return f'{self.perfil} - IDA:{self.status_ida} VOLTA:{self.status_volta}'
+
+
+class TipoDocumento(models.Model):
+    """Tipo de documento configurável pelo admin (ex: RG, Comprovante de Endereço)."""
+
+    class FormatoAceito(models.TextChoices):
+        IMAGEM = 'imagem', 'Imagem (JPG, PNG)'
+        PDF = 'pdf', 'PDF'
+        AMBOS = 'ambos', 'Imagem ou PDF'
+
+    class Politica(models.TextChoices):
+        TODOS = 'todos', 'Todos (trava aprovados até enviar)'
+        NOVOS = 'novos', 'Apenas novos cadastros'
+        PROXIMO_RESET = 'proximo_reset', 'Exigido no próximo reset semestral'
+
+    nome = models.CharField(max_length=100)
+    descricao = models.CharField(max_length=300, blank=True, help_text="Texto de ajuda para o aluno")
+    formato_aceito = models.CharField(max_length=6, choices=FormatoAceito.choices, default=FormatoAceito.AMBOS)
+    politica = models.CharField(max_length=14, choices=Politica.choices, default=Politica.NOVOS)
+    obrigatorio = models.BooleanField(default=True)
+    ativo = models.BooleanField(default=True)
+    ordem = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Tipo de Documento'
+        verbose_name_plural = 'Tipos de Documento'
+        ordering = ['ordem', 'nome']
+
+    def __str__(self):
+        return self.nome
+
+    @property
+    def extensoes_aceitas(self):
+        """Retorna string de extensões para o atributo accept do input file."""
+        if self.formato_aceito == 'imagem':
+            return '.jpg,.jpeg,.png'
+        elif self.formato_aceito == 'pdf':
+            return '.pdf'
+        return '.jpg,.jpeg,.png,.pdf'
+
+    @property
+    def mimes_aceitos(self):
+        """Retorna set de MIME types aceitos."""
+        if self.formato_aceito == 'imagem':
+            return {'image/jpeg', 'image/png'}
+        elif self.formato_aceito == 'pdf':
+            return {'application/pdf'}
+        return {'image/jpeg', 'image/png', 'application/pdf'}

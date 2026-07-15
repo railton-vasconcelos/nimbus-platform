@@ -1,45 +1,39 @@
 {% if perfis %}
-<div class="space-y-3">
+<div class="space-y-2">
     {% for perfil in perfis %}
     <a href="{% url 'admin_panel:admin_cadastro_detail' perfil.pk %}"
-       class="block bg-zinc-800 border border-zinc-700 rounded-2xl p-4 hover:border-emerald-500/50 transition-colors">
-        <div class="flex items-center justify-between">
-            <div class="flex-1 min-w-0">
-                <p class="text-white font-semibold truncate">{{ perfil.nome_completo|default:"Sem nome" }}</p>
-                <p class="text-sm text-zinc-400 truncate">{{ perfil.user.email }}</p>
-                <p class="text-xs text-zinc-500 mt-1">{{ perfil.instituicao|default:"—" }} · {{ perfil.curso|default:"—" }}</p>
-            </div>
-            <div class="flex-shrink-0 ml-3">
-                {% if perfil.status_analise == 'pendente' %}
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-yellow-500/20 text-yellow-400">
-                    Pendente
-                </span>
-                {% elif perfil.status_analise == 'aprovado' %}
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-400">
-                    Aprovado
-                </span>
-                {% elif perfil.status_analise == 'reprovado' %}
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-500/20 text-red-400">
-                    Reprovado
-                </span>
-                {% endif %}
-            </div>
+       class="group flex items-center gap-3 rounded-2xl p-4 transition-all active:scale-[0.98]"
+       style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+
+        <!-- Avatar (initials) -->
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold"
+             style="background: {% if perfil.status_analise == 'pendente' %}rgba(251,191,36,0.1); color: #FBBF24;{% elif perfil.status_analise == 'aprovado' %}rgba(16,185,129,0.1); color: #10B981;{% elif perfil.status_analise == 'aprovado_prov' %}rgba(245,158,11,0.1); color: #F59E0B;{% else %}rgba(239,68,68,0.1); color: #EF4444;{% endif %}">
+            {% if perfil.nome_completo %}{{ perfil.nome_completo.0 }}{% else %}?{% endif %}
         </div>
-        <div class="flex items-center justify-between mt-2">
-            <span class="text-xs text-zinc-500">{{ perfil.created_at|date:"d/m/Y H:i" }}</span>
-            <svg class="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-            </svg>
+
+        <!-- Info -->
+        <div class="flex-1 min-w-0">
+            <p class="text-[13px] font-semibold text-white truncate">{{ perfil.nome_completo|default:"Sem nome" }}</p>
+            <p class="text-[10px] truncate" style="color: #3F3F46;">{{ perfil.instituicao|default:"—" }} · {{ perfil.curso|default:"—" }}</p>
+        </div>
+
+        <!-- Meta -->
+        <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[9px] font-medium" style="color: #27272A;">{{ perfil.created_at|date:"d/m" }}</span>
+            <!-- Status dot -->
+            <div class="w-2 h-2 rounded-full" style="background: {% if perfil.status_analise == 'pendente' %}#FBBF24{% elif perfil.status_analise == 'aprovado' %}#10B981{% elif perfil.status_analise == 'aprovado_prov' %}#F59E0B{% else %}#EF4444{% endif %};"></div>
+            <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="#27272A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </div>
     </a>
     {% endfor %}
 </div>
 {% else %}
-<div class="text-center py-12">
-    <svg class="w-12 h-12 text-zinc-600 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
-    </svg>
-    <p class="text-zinc-500">Nenhum cadastro encontrado.</p>
+<div class="text-center py-16">
+    <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+        <svg class="w-6 h-6" fill="none" stroke="#27272A" viewBox="0 0 24 24" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+        </svg>
+    </div>
+    <p class="text-xs" style="color: #27272A;">Nenhum cadastro encontrado</p>
 </div>
 {% endif %}

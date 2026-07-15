@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Editar Documento — Admin{% endblock %}
+{% block content %}
+<div class="relative min-h-screen pb-28" style="background: #050506;">
+    <div class="relative z-10 px-5 pt-12 max-w-2xl mx-auto">
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'admin_panel:admin_tipos_documento' %}" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                <svg class="w-4 h-4" fill="none" stroke="#A1A1AA" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            <h1 class="text-lg font-extrabold text-white">Editar Tipo</h1>
+        </div>
+
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div class="rounded-2xl p-5 space-y-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                <div>
+                    <label class="block text-[10px] font-medium mb-1" style="color: #71717A;">Nome *</label>
+                    <input type="text" name="nome" value="{{ tipo.nome }}" required class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-medium mb-1" style="color: #71717A;">Descrição</label>
+                    <input type="text" name="descricao" value="{{ tipo.descricao }}" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-medium mb-1" style="color: #71717A;">Formato aceito</label>
+                        <select name="formato_aceito" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                            <option value="ambos" {% if tipo.formato_aceito == 'ambos' %}selected{% endif %}>Imagem ou PDF</option>
+                            <option value="imagem" {% if tipo.formato_aceito == 'imagem' %}selected{% endif %}>Apenas imagem</option>
+                            <option value="pdf" {% if tipo.formato_aceito == 'pdf' %}selected{% endif %}>Apenas PDF</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-medium mb-1" style="color: #71717A;">Política</label>
+                        <select name="politica" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                            <option value="novos" {% if tipo.politica == 'novos' %}selected{% endif %}>Só novos cadastros</option>
+                            <option value="todos" {% if tipo.politica == 'todos' %}selected{% endif %}>Todos (trava aprovados)</option>
+                            <option value="proximo_reset" {% if tipo.politica == 'proximo_reset' %}selected{% endif %}>No próximo reset</option>
+                        </select>
+                    </div>
+                </div>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="obrigatorio" {% if tipo.obrigatorio %}checked{% endif %} class="rounded">
+                    <span class="text-xs" style="color: #A1A1AA;">Obrigatório</span>
+                </label>
+            </div>
+            <button type="submit" class="w-full py-4 rounded-xl text-sm font-bold text-white" style="background: #10B981;">Salvar</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

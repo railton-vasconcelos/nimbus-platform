@@ -1,10 +1,11 @@
+import csv
+import io
 import json
 import os
 
 from django.conf import settings
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction, IntegrityError
 from django.db.models import Q, Count
 from django.http import HttpResponseForbidden, JsonResponse
@@ -12,25 +13,14 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views import View
 
+from accounts.mixins import AdminRequiredMixin
+from accounts.mixins import RecentAuthRequiredMixin
 from accounts.models import Perfil
 from attendance.models import Falta, Punicao
-from core.models import ConfiguracaoOnibus, PontoEmbarque, Inscricao
+from core.models import ConfiguracaoOnibus, PontoEmbarque, Inscricao, Instituicao, Curso, TipoDocumento
 from core.services import QueueService, TimeWindowEngine
 from .forms import ConfigForm
 from .models import AuditLog
-
-
-class AdminRequiredMixin(LoginRequiredMixin):
-    """Mixin que restringe acesso a usuários com role admin."""
-
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            perfil = getattr(request.user, 'perfil', None)
-            if not perfil or perfil.role != 'admin':
-                return HttpResponseForbidden(
-                    render_to_string('403.html', request=request)
-                )
-        return super().dispatch(request, *args, **kwargs)
 
 
 class AdminDashboardView(AdminRequiredMixin, View):
@@ -95,7 +85,7 @@ class CadastrosListView(AdminRequiredMixin, View):
 
     def get(self, request):
         status = request.GET.get('status', 'pendente')
-        valid_statuses = ['pendente', 'aprovado', 'reprovado']
+        valid_statuses = ['pendente', 'aprovado_prov', 'aprovado', 'reprovado']
         if status not in valid_statuses:
             status = 'pendente'
 
@@ -117,7 +107,7 @@ class CadastrosSearchFragment(AdminRequiredMixin, View):
         status = request.GET.get('status', 'pendente')
         query = request.GET.get('q', '').strip()
 
-        valid_statuses = ['pendente', 'aprovado', 'reprovado']
+        valid_statuses = ['pendente', 'aprovado_prov', 'aprovado', 'reprovado']
         if status not in valid_statuses:
             status = 'pendente'
 
@@ -140,6 +130,7 @@ class CadastroDetailView(AdminRequiredMixin, View):
     """Detalhes do cadastro + links para documentos + botões aprovar/rejeitar."""
 
     def get(self, request, perfil_id):
+        from accounts.models import DocumentoAluno
         perfil = get_object_or_404(Perfil, pk=perfil_id)
 
         motivos_chips = [
@@ -149,9 +140,13 @@ class CadastroDetailView(AdminRequiredMixin, View):
             'Dados inconsistentes',
         ]
 
+        # Documentos dinâmicos
+        documentos = DocumentoAluno.objects.filter(perfil=perfil).select_related('tipo_documento')
+
         return render(request, 'admin_panel/cadastro_detail.html', {
             'perfil': perfil,
             'motivos_chips': motivos_chips,
+            'documentos': documentos,
             'show_navbar': True,
             'active_tab': 'admin',
         })
@@ -172,6 +167,27 @@ class AprovarCadastroView(AdminRequiredMixin, View):
                 executor=request.user.perfil,
                 acao=AuditLog.Acao.CADASTRO_APROVADO,
                 descricao=f'Cadastro de {perfil.nome_completo} aprovado.',
+                alvo_perfil=perfil,
+            )
+
+        return redirect('admin_panel:admin_cadastros')
+
+
+class AprovarProvisorioCadastroView(AdminRequiredMixin, View):
+    """POST: atualiza status para aprovado_prov + AuditLog."""
+
+    def post(self, request, perfil_id):
+        perfil = get_object_or_404(Perfil, pk=perfil_id)
+
+        with transaction.atomic():
+            perfil.status_analise = 'aprovado_prov'
+            perfil.motivo_rejeicao = ''
+            perfil.save(update_fields=['status_analise', 'motivo_rejeicao', 'updated_at'])
+
+            AuditLog.objects.create(
+                executor=request.user.perfil,
+                acao=AuditLog.Acao.CADASTRO_APROVADO,
+                descricao=f'Cadastro de {perfil.nome_completo} aprovado provisoriamente.',
                 alvo_perfil=perfil,
             )
 
@@ -465,7 +481,7 @@ class ConfigView(AdminRequiredMixin, View):
         return redirect('admin_panel:admin_config')
 
 
-class ResetSemestreView(AdminRequiredMixin, View):
+class ResetSemestreView(AdminRequiredMixin, RecentAuthRequiredMixin, View):
     """GET: lista instituições com checkboxes + contagem de afetados.
     POST: executa reset semestral (deleta matrícula, limpa campo, seta status=incompleto).
     """
@@ -522,7 +538,8 @@ class ResetSemestreView(AdminRequiredMixin, View):
                 # Limpar campo e setar status
                 perfil.matricula_url = ''
                 perfil.status_analise = 'incompleto'
-                perfil.save(update_fields=['matricula_url', 'status_analise', 'updated_at'])
+                perfil.ultimo_reset_at = timezone.now()
+                perfil.save(update_fields=['matricula_url', 'status_analise', 'ultimo_reset_at', 'updated_at'])
                 total_resetados += 1
 
             # Registrar AuditLog
@@ -698,6 +715,19 @@ class AdminEditarInscricaoView(AdminRequiredMixin, View):
                 alvo_perfil=perfil,
             )
 
+            # Alerta de overbooking
+            config = ConfiguracaoOnibus.load()
+            if config:
+                for t in ('ida', 'volta'):
+                    count = Inscricao.objects.filter(**{f'status_{t}': 'confirmado'}).count()
+                    if count > config.capacidade:
+                        AuditLog.objects.create(
+                            executor=request.user.perfil,
+                            acao=AuditLog.Acao.CONFIG_ALTERADA,
+                            descricao=f'ALERTA: Overbooking {t.upper()} — {count}/{config.capacidade} confirmados.',
+                            alvo_perfil=perfil,
+                        )
+
         messages.success(request, f'Inscrição de {perfil.nome_completo} atualizada com sucesso!')
         return redirect('admin_panel:admin_inscricoes')
 
@@ -731,7 +761,7 @@ class AdminDeletarInscricaoView(AdminRequiredMixin, View):
         return redirect(f'/passageiros/?trecho={trecho}' if trecho else '/passageiros/')
 
 
-class AdminZerarInscricoesView(AdminRequiredMixin, View):
+class AdminZerarInscricoesView(AdminRequiredMixin, RecentAuthRequiredMixin, View):
     """POST: zera TODAS as inscrições (reset da lista semanal)."""
 
     def post(self, request):
@@ -753,14 +783,19 @@ class AdminEditarCadastroView(AdminRequiredMixin, View):
 
     def get(self, request, perfil_id):
         perfil = get_object_or_404(Perfil, pk=perfil_id)
+        instituicoes = Instituicao.objects.filter(ativo=True).order_by('nome')
+        cursos = Curso.objects.filter(ativo=True).order_by('nome')
 
         return render(request, 'admin_panel/editar_cadastro.html', {
             'perfil': perfil,
+            'instituicoes': instituicoes,
+            'cursos': cursos,
             'show_navbar': True,
             'active_tab': 'admin',
         })
 
     def post(self, request, perfil_id):
+        import re
         perfil = get_object_or_404(Perfil, pk=perfil_id)
 
         nome_completo = request.POST.get('nome_completo', '').strip()
@@ -770,32 +805,28 @@ class AdminEditarCadastroView(AdminRequiredMixin, View):
         ano_ingresso = request.POST.get('ano_ingresso', '').strip()
         ano_formatura = request.POST.get('ano_formatura', '').strip()
 
-        # Basic validation
+        # Validation
         errors = []
         if not nome_completo:
             errors.append('Nome completo é obrigatório.')
         if cpf and len(cpf) != 11:
             errors.append('CPF deve ter 11 dígitos.')
+
+        # Validar formato AAAA.S
         if ano_ingresso:
-            try:
-                ano_ingresso = int(ano_ingresso)
-            except ValueError:
-                errors.append('Ano de ingresso inválido.')
-                ano_ingresso = None
-        else:
-            ano_ingresso = None
+            if not re.match(r'^\d{4}\.[12]$', ano_ingresso):
+                errors.append('Ano de ingresso deve estar no formato AAAA.S (ex: 2022.1)')
         if ano_formatura:
-            try:
-                ano_formatura = int(ano_formatura)
-            except ValueError:
-                errors.append('Ano de formatura inválido.')
-                ano_formatura = None
-        else:
-            ano_formatura = None
+            if not re.match(r'^\d{4}\.[12]$', ano_formatura):
+                errors.append('Ano de formatura deve estar no formato AAAA.S (ex: 2026.2)')
 
         if errors:
+            instituicoes = Instituicao.objects.filter(ativo=True).order_by('nome')
+            cursos = Curso.objects.filter(ativo=True).order_by('nome')
             return render(request, 'admin_panel/editar_cadastro.html', {
                 'perfil': perfil,
+                'instituicoes': instituicoes,
+                'cursos': cursos,
                 'errors': errors,
                 'show_navbar': True,
                 'active_tab': 'admin',
@@ -822,3 +853,438 @@ class AdminEditarCadastroView(AdminRequiredMixin, View):
 
         messages.success(request, f'Cadastro de {perfil.nome_completo} atualizado com sucesso!')
         return redirect('admin_panel:admin_cadastro_detail', perfil_id=perfil.pk)
+
+
+class AdminDeletarCadastroView(AdminRequiredMixin, RecentAuthRequiredMixin, View):
+    """POST: deleta cadastro (User + Perfil) permanentemente com AuditLog."""
+
+    def post(self, request, perfil_id):
+        perfil = get_object_or_404(Perfil, pk=perfil_id)
+
+        # Impedir auto-exclusão
+        if perfil.pk == request.user.perfil.pk:
+            messages.error(request, 'Você não pode deletar seu próprio cadastro.')
+            return redirect('admin_panel:admin_cadastro_detail', perfil_id=perfil.pk)
+
+        nome = perfil.nome_completo or perfil.user.email
+        email = perfil.user.email
+
+        with transaction.atomic():
+            # Deletar arquivos de documentos do filesystem
+            if perfil.rg_url:
+                filepath = settings.UPLOAD_DIR / perfil.rg_url
+                if os.path.isfile(filepath):
+                    os.remove(filepath)
+            if perfil.matricula_url:
+                filepath = settings.UPLOAD_DIR / perfil.matricula_url
+                if os.path.isfile(filepath):
+                    os.remove(filepath)
+
+            # Deletar inscrições associadas
+            Inscricao.objects.filter(perfil=perfil).delete()
+
+            # Registrar antes de deletar
+            AuditLog.objects.create(
+                executor=request.user.perfil,
+                acao=AuditLog.Acao.CADASTRO_DELETADO,
+                descricao=f'Cadastro de {nome} ({email}) deletado permanentemente.',
+                alvo_perfil=None,  # será nulo porque o perfil será deletado
+            )
+
+            # Deletar User (cascade deleta Perfil, Chamada, Falta, Punicao, etc.)
+            perfil.user.delete()
+
+        messages.success(request, f'Cadastro de {nome} deletado permanentemente.')
+        return redirect('admin_panel:admin_cadastros')
+
+
+class InstituicoesView(AdminRequiredMixin, View):
+    """GET: lista instituições e cursos (independentes). POST: adiciona instituição."""
+
+    def get(self, request):
+        instituicoes = Instituicao.objects.all()
+        cursos = Curso.objects.all()
+        return render(request, 'admin_panel/instituicoes.html', {
+            'instituicoes': instituicoes,
+            'cursos': cursos,
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })
+
+    def post(self, request):
+        nome = request.POST.get('nome', '').strip()
+        tipo = request.POST.get('tipo', 'instituicao')
+        if nome:
+            if tipo == 'curso':
+                Curso.objects.get_or_create(nome=nome)
+            else:
+                Instituicao.objects.get_or_create(nome=nome)
+        return redirect('admin_panel:admin_instituicoes')
+
+
+class DeletarInstituicaoView(AdminRequiredMixin, View):
+    """POST: deleta instituição."""
+
+    def post(self, request, instituicao_id):
+        instituicao = get_object_or_404(Instituicao, pk=instituicao_id)
+        instituicao.delete()
+        return redirect('admin_panel:admin_instituicoes')
+
+
+class DeletarCursoView(AdminRequiredMixin, View):
+    """POST: deleta um curso."""
+
+    def post(self, request, curso_id):
+        curso = get_object_or_404(Curso, pk=curso_id)
+        curso.delete()
+        return redirect('admin_panel:admin_instituicoes')
+
+
+class ImportarCSVView(AdminRequiredMixin, View):
+    """POST: importa CSV de instituições OU cursos (um por vez).
+    
+    Formato: uma coluna com um nome por linha.
+    O campo 'tipo' define se é 'instituicao' ou 'curso'.
+    """
+
+    MAX_FILE_SIZE = 1 * 1024 * 1024  # 1MB
+    MAX_ROWS = 500
+
+    def post(self, request):
+        csv_file = request.FILES.get('csv_file')
+        tipo = request.POST.get('tipo', 'instituicao')
+
+        if not csv_file:
+            messages.error(request, 'Nenhum arquivo selecionado.')
+            return redirect('admin_panel:admin_instituicoes')
+
+        if not csv_file.name.endswith('.csv'):
+            messages.error(request, 'O arquivo deve ser .csv')
+            return redirect('admin_panel:admin_instituicoes')
+
+        if csv_file.size > self.MAX_FILE_SIZE:
+            messages.error(request, 'Arquivo muito grande. Máximo permitido: 1MB.')
+            return redirect('admin_panel:admin_instituicoes')
+
+        try:
+            decoded = csv_file.read().decode('utf-8-sig')
+            reader = csv.reader(io.StringIO(decoded))
+            total = 0
+            rows_processed = 0
+
+            for row in reader:
+                if rows_processed >= self.MAX_ROWS:
+                    messages.warning(request, f'Limite de {self.MAX_ROWS} linhas atingido. Restante ignorado.')
+                    break
+
+                if not row or not row[0].strip():
+                    continue
+                nome = row[0].strip()
+                # Pula cabeçalho
+                if nome.lower() in ('instituicao', 'instituição', 'curso', 'nome'):
+                    continue
+
+                rows_processed += 1
+
+                if tipo == 'curso':
+                    _, created = Curso.objects.get_or_create(nome=nome)
+                else:
+                    _, created = Instituicao.objects.get_or_create(nome=nome)
+
+                if created:
+                    total += 1
+
+            label = 'curso(s)' if tipo == 'curso' else 'instituição(ões)'
+            messages.success(request, f'{total} {label} adicionado(s) via CSV.')
+        except Exception as e:
+            messages.error(request, f'Erro ao processar CSV: {str(e)}')
+
+        return redirect('admin_panel:admin_instituicoes')
+
+
+class ToggleFormularioView(AdminRequiredMixin, View):
+    """POST: alterna override do formulário entre aberto/fechado/automático."""
+
+    def post(self, request):
+        config = ConfiguracaoOnibus.load()
+        if not config:
+            messages.error(request, 'Configure o sistema primeiro.')
+            return redirect('admin_panel:admin_config')
+
+        acao = request.POST.get('acao', '').strip()
+
+        if acao == 'abrir':
+            config.override_janela = 'aberto'
+        elif acao == 'fechar':
+            config.override_janela = 'fechado'
+        else:
+            config.override_janela = ''
+
+        config.save(update_fields=['override_janela', 'updated_at'])
+
+        # Push notification quando abre
+        if acao == 'abrir':
+            from accounts.push import send_push_to_all
+            send_push_to_all('Inscrições abertas!', 'O formulário foi aberto manualmente. Garanta sua vaga.')
+
+        # Push alerta de lotação quando fecha
+        if acao == 'fechar':
+            espera_ida = Inscricao.objects.filter(status_ida='lista_espera').count()
+            espera_volta = Inscricao.objects.filter(status_volta='lista_espera').count()
+            if espera_ida > 0 or espera_volta > 0:
+                from accounts.push import send_push_to_perfil
+                # Notifica admins
+                from accounts.models import Perfil
+                admins = Perfil.objects.filter(role='admin', push_subscription__isnull=False)
+                for adm in admins:
+                    send_push_to_perfil(adm, 'Alerta de lotação', f'{espera_ida + espera_volta} pessoa(s) ficaram na lista de espera.')
+
+        labels = {'aberto': 'ABERTO manualmente', 'fechado': 'FECHADO manualmente', '': 'modo automático'}
+        messages.success(request, f'Formulário agora está em {labels[config.override_janela]}.')
+
+        AuditLog.objects.create(
+            executor=request.user.perfil,
+            acao=AuditLog.Acao.CONFIG_ALTERADA,
+            descricao=f'Override do formulário alterado para: {labels[config.override_janela]}.',
+        )
+
+        return redirect('admin_panel:admin_config')
+
+
+class EnviarNotificacaoView(AdminRequiredMixin, View):
+    """GET: form para enviar push manual. POST: envia para todos."""
+
+    def get(self, request):
+        return render(request, 'admin_panel/enviar_notificacao.html', {
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })
+
+    def post(self, request):
+        titulo = request.POST.get('titulo', '').strip()
+        corpo = request.POST.get('corpo', '').strip()
+
+        if not titulo or not corpo:
+            messages.error(request, 'Preencha título e corpo.')
+            return redirect('admin_panel:admin_enviar_notificacao')
+
+        from accounts.push import send_push_to_all
+        sent = send_push_to_all(titulo, corpo)
+
+        AuditLog.objects.create(
+            executor=request.user.perfil,
+            acao=AuditLog.Acao.CONFIG_ALTERADA,
+            descricao=f'Notificação push enviada: "{titulo}" — {sent} entregue(s).',
+        )
+
+        messages.success(request, f'Notificação enviada para {sent} usuário(s).')
+        return redirect('admin_panel:admin_enviar_notificacao')
+
+
+class ExportarListaPDFView(AdminRequiredMixin, View):
+    """GET: exporta lista de passageiros confirmados como PDF simples."""
+
+    def get(self, request):
+        from django.http import HttpResponse
+        from django.utils import timezone
+
+        trecho = request.GET.get('trecho', 'ida')
+
+        if trecho == 'volta':
+            inscricoes = Inscricao.objects.filter(
+                status_volta='confirmado'
+            ).select_related('perfil', 'ponto_volta').order_by('ponto_volta__ordem', 'perfil__nome_completo')
+        else:
+            inscricoes = Inscricao.objects.filter(
+                status_ida='confirmado'
+            ).select_related('perfil', 'ponto_ida').order_by('ponto_ida__ordem', 'perfil__nome_completo')
+
+        # Gera texto formatado (CSV pra simplicidade — imprimível)
+        lines = []
+        lines.append(f'LISTA DE PASSAGEIROS — {trecho.upper()}')
+        lines.append(f'Gerado em: {timezone.localtime().strftime("%d/%m/%Y %H:%M")}')
+        lines.append(f'Total: {inscricoes.count()} confirmados')
+        lines.append('')
+        lines.append('Nº,Nome,Ponto de Embarque')
+
+        for i, insc in enumerate(inscricoes, 1):
+            ponto = insc.ponto_ida.nome if trecho == 'ida' else insc.ponto_volta.nome
+            lines.append(f'{i},{insc.perfil.nome_completo},{ponto}')
+
+        content = '\n'.join(lines)
+        response = HttpResponse(content, content_type='text/csv; charset=utf-8')
+        response['Content-Disposition'] = f'attachment; filename="lista_{trecho}_{timezone.localdate()}.csv"'
+        return response
+
+
+class MetricasView(AdminRequiredMixin, View):
+    """GET: dashboard com métricas de uso."""
+
+    def get(self, request):
+        from django.db.models import Count
+        from django.utils import timezone
+        from attendance.models import Falta, Punicao
+
+        config = ConfiguracaoOnibus.load()
+
+        # Inscrições atuais
+        total_ida_confirmados = Inscricao.objects.filter(status_ida='confirmado').count()
+        total_volta_confirmados = Inscricao.objects.filter(status_volta='confirmado').count()
+        total_ida_espera = Inscricao.objects.filter(status_ida='lista_espera').count()
+        total_volta_espera = Inscricao.objects.filter(status_volta='lista_espera').count()
+        total_cancelados = Inscricao.objects.filter(status_ida='cancelado').count() + Inscricao.objects.filter(status_volta='cancelado').count()
+
+        # Pontos mais populares
+        pontos_ida = (
+            Inscricao.objects.filter(status_ida='confirmado', ponto_ida__isnull=False)
+            .values('ponto_ida__nome')
+            .annotate(total=Count('id'))
+            .order_by('-total')[:5]
+        )
+        pontos_volta = (
+            Inscricao.objects.filter(status_volta='confirmado', ponto_volta__isnull=False)
+            .values('ponto_volta__nome')
+            .annotate(total=Count('id'))
+            .order_by('-total')[:5]
+        )
+
+        # Faltas e punições
+        today = timezone.localdate()
+        faltas_ativas = Falta.objects.filter(data_expiracao__gte=today, removida=False, consumida_por_punicao=False).count()
+        punicoes_ativas = Punicao.objects.filter(data_fim__gte=today).count()
+
+        # Alunos cadastrados
+        from accounts.models import Perfil
+        total_aprovados = Perfil.objects.filter(status_analise__in=['aprovado', 'aprovado_prov']).count()
+        total_pendentes = Perfil.objects.filter(status_analise='pendente').count()
+
+        # Capacidade
+        capacidade = config.capacidade if config else 0
+        ocupacao_ida = (total_ida_confirmados / capacidade * 100) if capacidade else 0
+        ocupacao_volta = (total_volta_confirmados / capacidade * 100) if capacidade else 0
+
+        context = {
+            'total_ida_confirmados': total_ida_confirmados,
+            'total_volta_confirmados': total_volta_confirmados,
+            'total_ida_espera': total_ida_espera,
+            'total_volta_espera': total_volta_espera,
+            'total_cancelados': total_cancelados,
+            'pontos_ida': pontos_ida,
+            'pontos_volta': pontos_volta,
+            'faltas_ativas': faltas_ativas,
+            'punicoes_ativas': punicoes_ativas,
+            'total_aprovados': total_aprovados,
+            'total_pendentes': total_pendentes,
+            'capacidade': capacidade,
+            'ocupacao_ida': int(ocupacao_ida),
+            'ocupacao_volta': int(ocupacao_volta),
+            'show_navbar': True,
+            'active_tab': 'admin',
+        }
+        return render(request, 'admin_panel/metricas.html', context)
+
+
+class TiposDocumentoView(AdminRequiredMixin, View):
+    """GET: lista tipos de documento. POST: cria novo tipo."""
+
+    def get(self, request):
+        tipos = TipoDocumento.objects.all()
+        return render(request, 'admin_panel/tipos_documento.html', {
+            'tipos': tipos,
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })
+
+    def post(self, request):
+        nome = request.POST.get('nome', '').strip()
+        descricao = request.POST.get('descricao', '').strip()
+        formato = request.POST.get('formato_aceito', 'ambos')
+        politica = request.POST.get('politica', 'novos')
+        obrigatorio = request.POST.get('obrigatorio') == 'on'
+
+        if not nome:
+            messages.error(request, 'Nome é obrigatório.')
+            return redirect('admin_panel:admin_tipos_documento')
+
+        if formato not in ('imagem', 'pdf', 'ambos'):
+            formato = 'ambos'
+        if politica not in ('todos', 'novos', 'proximo_reset'):
+            politica = 'novos'
+
+        TipoDocumento.objects.create(
+            nome=nome,
+            descricao=descricao,
+            formato_aceito=formato,
+            politica=politica,
+            obrigatorio=obrigatorio,
+            ordem=TipoDocumento.objects.count(),
+        )
+
+        AuditLog.objects.create(
+            executor=request.user.perfil,
+            acao=AuditLog.Acao.CONFIG_ALTERADA,
+            descricao=f'Tipo de documento "{nome}" criado (política: {politica}).',
+        )
+
+        messages.success(request, f'Tipo de documento "{nome}" criado.')
+        return redirect('admin_panel:admin_tipos_documento')
+
+
+class EditarTipoDocumentoView(AdminRequiredMixin, View):
+    """GET: form edição. POST: salva."""
+
+    def get(self, request, tipo_id):
+        tipo = get_object_or_404(TipoDocumento, pk=tipo_id)
+        return render(request, 'admin_panel/editar_tipo_documento.html', {
+            'tipo': tipo,
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })
+
+    def post(self, request, tipo_id):
+        tipo = get_object_or_404(TipoDocumento, pk=tipo_id)
+
+        nome = request.POST.get('nome', '').strip()
+        descricao = request.POST.get('descricao', '').strip()
+        formato = request.POST.get('formato_aceito', 'ambos')
+        politica = request.POST.get('politica', 'novos')
+        obrigatorio = request.POST.get('obrigatorio') == 'on'
+
+        if not nome:
+            messages.error(request, 'Nome é obrigatório.')
+            return redirect('admin_panel:admin_editar_tipo_doc', tipo_id=tipo.pk)
+
+        tipo.nome = nome
+        tipo.descricao = descricao
+        tipo.formato_aceito = formato
+        tipo.politica = politica
+        tipo.obrigatorio = obrigatorio
+        tipo.save()
+
+        AuditLog.objects.create(
+            executor=request.user.perfil,
+            acao=AuditLog.Acao.CONFIG_ALTERADA,
+            descricao=f'Tipo de documento "{nome}" editado.',
+        )
+
+        messages.success(request, f'Tipo de documento "{nome}" atualizado.')
+        return redirect('admin_panel:admin_tipos_documento')
+
+
+class ToggleTipoDocumentoView(AdminRequiredMixin, View):
+    """POST: ativa/desativa tipo de documento."""
+
+    def post(self, request, tipo_id):
+        tipo = get_object_or_404(TipoDocumento, pk=tipo_id)
+        tipo.ativo = not tipo.ativo
+        tipo.save(update_fields=['ativo', 'updated_at'])
+
+        status = 'ativado' if tipo.ativo else 'desativado'
+        AuditLog.objects.create(
+            executor=request.user.perfil,
+            acao=AuditLog.Acao.CONFIG_ALTERADA,
+            descricao=f'Tipo de documento "{tipo.nome}" {status}.',
+        )
+
+        messages.success(request, f'"{tipo.nome}" {status}.')
+        return redirect('admin_panel:admin_tipos_documento')

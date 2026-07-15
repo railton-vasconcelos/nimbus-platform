@@ -1,26 +1,33 @@
 {% extends "base.html" %}
 
-{% block title %}Gestão de Roles{% endblock %}
+{% block title %}Permissões — Admin{% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-zinc-900 px-4 py-6 sm:px-6 lg:px-8">
-    <div class="max-w-4xl mx-auto">
+<div class="relative min-h-screen pb-28" style="background: #050506;">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-20 -left-20 w-56 h-56 rounded-full opacity-[0.05]" style="background: #F59E0B; filter: blur(70px);"></div>
+    </div>
+
+    <div class="relative z-10 px-5 pt-12">
         <!-- Header -->
         <div class="flex items-center gap-3 mb-6">
-            <a href="{% url 'admin_panel:admin_dashboard' %}" class="text-zinc-400 hover:text-white transition-colors">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-                </svg>
+            <a href="{% url 'admin_panel:admin_dashboard' %}" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </a>
-            <h1 class="text-2xl font-bold text-white">Gestão de Roles</h1>
+            <div>
+                <h1 class="text-lg font-extrabold text-white">Permissões</h1>
+                <p class="text-[10px]" style="color: #3F3F46;">Gerenciar papéis dos usuários</p>
+            </div>
         </div>
 
-        <!-- Campo de busca HTMX -->
-        <div class="mb-4">
-            <input type="text"
-                   name="q"
-                   placeholder="Buscar por nome ou email..."
-                   class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+        <!-- Search -->
+        <div class="mb-5 relative">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" fill="none" stroke="#3F3F46" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" name="q" placeholder="Buscar por nome ou email..."
+                   class="w-full rounded-xl pl-10 pr-4 py-3 text-xs outline-none"
+                   style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;"
+                   onfocus="this.style.borderColor='rgba(245,158,11,0.3)'"
+                   onblur="this.style.borderColor='rgba(255,255,255,0.06)'"
                    hx-get="{% url 'admin_panel:htmx_roles_search' %}"
                    hx-trigger="keyup changed delay:300ms"
                    hx-target="#roles-list"
@@ -28,7 +35,7 @@
                    autocomplete="off">
         </div>
 
-        <!-- Lista de roles -->
+        <!-- List -->
         <div id="roles-list">
             {% include 'admin_panel/partials/roles_list.html' %}
         </div>

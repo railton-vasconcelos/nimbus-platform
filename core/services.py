@@ -13,6 +13,12 @@ class TimeWindowEngine:
         if not config:
             return False
 
+        # Override manual tem prioridade absoluta
+        if config.override_janela == 'aberto':
+            return True
+        if config.override_janela == 'fechado':
+            return False
+
         now = timezone.localtime()
         current_weekday = now.isoweekday()
         current_time = now.time()
@@ -160,8 +166,11 @@ class QueueService:
         config = ConfiguracaoOnibus.load()
         if not config:
             return
-        confirmed = cls.get_confirmed_count(trecho)
         field_status = f'status_{trecho}'
+        # Lock confirmados para contagem precisa (previne overbooking)
+        confirmed = Inscricao.objects.select_for_update().filter(
+            **{field_status: 'confirmado'}
+        ).count()
         if confirmed < config.capacidade:
             setattr(inscricao, field_status, 'confirmado')
         else:
@@ -188,6 +197,13 @@ class QueueService:
         if next_in_line:
             setattr(next_in_line, field_status, 'confirmado')
             next_in_line.save(update_fields=[field_status])
+            # Push notification
+            from accounts.push import send_push_to_perfil
+            send_push_to_perfil(
+                next_in_line.perfil,
+                'Vaga confirmada!',
+                f'Você saiu da lista de espera e agora está confirmado para {trecho.upper()}.'
+            )
 
     @classmethod
     @transaction.atomic

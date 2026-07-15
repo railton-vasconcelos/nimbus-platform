@@ -5,6 +5,7 @@ from .views import (
     CadastrosListView,
     CadastroDetailView,
     AprovarCadastroView,
+    AprovarProvisorioCadastroView,
     RejeitarCadastroView,
     CadastrosSearchFragment,
     ConfigView,
@@ -26,6 +27,18 @@ from .views import (
     AdminDeletarInscricaoView,
     AdminZerarInscricoesView,
     AdminEditarCadastroView,
+    AdminDeletarCadastroView,
+    InstituicoesView,
+    DeletarInstituicaoView,
+    DeletarCursoView,
+    ImportarCSVView,
+    ToggleFormularioView,
+    EnviarNotificacaoView,
+    ExportarListaPDFView,
+    MetricasView,
+    TiposDocumentoView,
+    EditarTipoDocumentoView,
+    ToggleTipoDocumentoView,
 )
 
 app_name = 'admin_panel'
@@ -35,8 +48,10 @@ urlpatterns = [
     path('cadastros/', CadastrosListView.as_view(), name='admin_cadastros'),
     path('cadastros/<int:perfil_id>/', CadastroDetailView.as_view(), name='admin_cadastro_detail'),
     path('cadastros/<int:perfil_id>/aprovar/', AprovarCadastroView.as_view(), name='admin_aprovar'),
+    path('cadastros/<int:perfil_id>/aprovar-provisorio/', AprovarProvisorioCadastroView.as_view(), name='admin_aprovar_prov'),
     path('cadastros/<int:perfil_id>/rejeitar/', RejeitarCadastroView.as_view(), name='admin_rejeitar'),
     path('cadastros/<int:perfil_id>/editar/', AdminEditarCadastroView.as_view(), name='admin_editar_cadastro'),
+    path('cadastros/<int:perfil_id>/deletar/', AdminDeletarCadastroView.as_view(), name='admin_deletar_cadastro'),
     path('htmx/cadastros/', CadastrosSearchFragment.as_view(), name='htmx_cadastros_search'),
     path('config/', ConfigView.as_view(), name='admin_config'),
     path('roles/', RolesView.as_view(), name='admin_roles'),
@@ -56,4 +71,19 @@ urlpatterns = [
     path('reset-semestre/', ResetSemestreView.as_view(), name='admin_reset_semestre'),
     path('faltas/<int:perfil_id>/', FaltasHistoricoView.as_view(), name='admin_faltas'),
     path('faltas/<int:falta_id>/remover/', RemoverFaltaView.as_view(), name='admin_remover_falta'),
+
+    # Instituições e Cursos
+    path('instituicoes/', InstituicoesView.as_view(), name='admin_instituicoes'),
+    path('instituicoes/<int:instituicao_id>/deletar/', DeletarInstituicaoView.as_view(), name='admin_del_instituicao'),
+    path('cursos/<int:curso_id>/deletar/', DeletarCursoView.as_view(), name='admin_del_curso'),
+    path('instituicoes/importar-csv/', ImportarCSVView.as_view(), name='admin_importar_csv'),
+    path('formulario/toggle/', ToggleFormularioView.as_view(), name='admin_toggle_formulario'),
+    path('notificacao/', EnviarNotificacaoView.as_view(), name='admin_enviar_notificacao'),
+    path('exportar-lista/', ExportarListaPDFView.as_view(), name='admin_exportar_lista'),
+    path('metricas/', MetricasView.as_view(), name='admin_metricas'),
+
+    # Tipos de Documento
+    path('documentos/', TiposDocumentoView.as_view(), name='admin_tipos_documento'),
+    path('documentos/<int:tipo_id>/editar/', EditarTipoDocumentoView.as_view(), name='admin_editar_tipo_doc'),
+    path('documentos/<int:tipo_id>/toggle/', ToggleTipoDocumentoView.as_view(), name='admin_toggle_tipo_doc'),
 ]

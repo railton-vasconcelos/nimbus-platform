@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Verifique seu e-mail — Nimbus{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex flex-col items-center justify-center px-6" style="background: #050506;">
+    <div class="w-full max-w-sm text-center">
+
+        <!-- Icon -->
+        <div class="w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-6" style="background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3);">
+            <svg class="w-8 h-8" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/>
+            </svg>
+        </div>
+
+        <h2 class="text-xl font-bold text-white mb-2">Verifique seu e-mail</h2>
+        <p class="text-sm text-zinc-400 mb-6">
+            Enviamos um link de confirmação para o e-mail informado.<br>
+            Verifique sua caixa de entrada e spam.
+        </p>
+        <p class="text-xs text-zinc-500">
+            O link expira em 24 horas.
+        </p>
+
+        <a href="{% url 'login' %}" class="inline-block mt-8 text-sm text-emerald-400 hover:text-emerald-300">
+            ← Voltar para o login
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -7,4 +7,8 @@ urlpatterns = [
     path('inscricao/cancelar/<str:trecho>/', views.CancelTrechoView.as_view(), name='cancel_trecho'),
     path('passageiros/', views.PassageirosView.as_view(), name='passageiros'),
     path('htmx/status-panel/', views.StatusPanelFragment.as_view(), name='htmx_status_panel'),
+
+    # API JSON para selects dinâmicos
+    path('api/instituicoes/', views.InstituicoesJSON.as_view(), name='api_instituicoes'),
+    path('api/cursos/', views.CursosJSON.as_view(), name='api_cursos'),
 ]

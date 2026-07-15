@@ -1,16 +1,14 @@
-<div class="flex items-center justify-between gap-4 px-4 py-3">
-    <div class="flex items-center gap-2">
-        <span class="text-xs font-medium" style="color: #A1A1AA;">Total</span>
-        <span class="text-sm font-bold text-white">{{ total }}</span>
+<div class="grid grid-cols-3 gap-2">
+    <div class="rounded-2xl py-3.5 text-center" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06);">
+        <p class="text-2xl font-black text-white">{{ total }}</p>
+        <p class="text-[9px] font-bold tracking-wider mt-0.5" style="color: #52525B;">TOTAL</p>
     </div>
-    <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full" style="background-color: #22C55E;"></span>
-        <span class="text-xs font-medium" style="color: #A1A1AA;">Presentes</span>
-        <span class="text-sm font-bold text-white">{{ presentes }}</span>
+    <div class="rounded-2xl py-3.5 text-center" style="background: rgba(16,185,129,0.04); border: 1px solid rgba(16,185,129,0.15);">
+        <p class="text-2xl font-black" style="color: #10B981;">{{ presentes }}</p>
+        <p class="text-[9px] font-bold tracking-wider mt-0.5" style="color: rgba(16,185,129,0.7);">PRESENTES</p>
     </div>
-    <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full" style="background-color: #EF4444;"></span>
-        <span class="text-xs font-medium" style="color: #A1A1AA;">Ausentes</span>
-        <span class="text-sm font-bold text-white">{{ ausentes }}</span>
+    <div class="rounded-2xl py-3.5 text-center" style="background: rgba(239,68,68,0.04); border: 1px solid rgba(239,68,68,0.15);">
+        <p class="text-2xl font-black" style="color: #EF4444;">{{ ausentes }}</p>
+        <p class="text-[9px] font-bold tracking-wider mt-0.5" style="color: rgba(239,68,68,0.7);">AUSENTES</p>
     </div>
 </div>

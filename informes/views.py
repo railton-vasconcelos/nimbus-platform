@@ -1,23 +1,11 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.views import View
 
+from accounts.mixins import AdminRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
 from .models import Informe, InformeRead
-
-
-class AdminRequiredMixin(LoginRequiredMixin):
-    """Mixin que restringe acesso a usuários com role admin."""
-
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            perfil = getattr(request.user, 'perfil', None)
-            if not perfil or perfil.role != 'admin':
-                return HttpResponseForbidden(
-                    render_to_string('403.html', request=request)
-                )
-        return super().dispatch(request, *args, **kwargs)
 
 
 class InformesListView(LoginRequiredMixin, View):
@@ -46,9 +34,12 @@ class InformesListView(LoginRequiredMixin, View):
 class InformeCriarView(AdminRequiredMixin, View):
     """POST: cria informe com titulo e conteudo do formulário."""
 
+    MAX_TITULO_LENGTH = 200
+    MAX_CONTEUDO_LENGTH = 5000
+
     def post(self, request):
-        titulo = request.POST.get('titulo', '').strip()
-        conteudo = request.POST.get('conteudo', '').strip()
+        titulo = request.POST.get('titulo', '').strip()[:self.MAX_TITULO_LENGTH]
+        conteudo = request.POST.get('conteudo', '').strip()[:self.MAX_CONTEUDO_LENGTH]
 
         if titulo and conteudo:
             Informe.objects.create(

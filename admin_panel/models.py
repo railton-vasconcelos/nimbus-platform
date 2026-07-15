@@ -14,6 +14,8 @@ class AuditLog(models.Model):
         PONTO_CRIADO = 'ponto_criado', 'Ponto Criado'
         PONTO_EDITADO = 'ponto_editado', 'Ponto Editado'
         PONTO_DESATIVADO = 'ponto_desativado', 'Ponto Desativado'
+        DOCUMENTO_ACESSADO = 'doc_acessado', 'Documento Acessado'
+        CADASTRO_DELETADO = 'cadastro_del', 'Cadastro Deletado'
 
     executor = models.ForeignKey(
         'accounts.Perfil', on_delete=models.SET_NULL,
