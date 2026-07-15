@@ -129,7 +129,7 @@ class RegisterView(View):
         from django.conf import settings
 
         token = EmailVerificationToken.objects.create(user=user)
-        verify_url = f'/conta/verificar-email/{token.token}/'
+        verify_url = f'{settings.SITE_URL}/conta/verificar-email/{token.token}/'
 
         send_mail(
             subject='Nimbus — Verifique seu e-mail',

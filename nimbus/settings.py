@@ -5,8 +5,12 @@ Django settings for Nimbus - Transporte Universitário.
 import os
 from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Carrega .env da raiz do projeto (se existir)
+load_dotenv(BASE_DIR / '.env')
 
 # Security
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
@@ -154,15 +158,16 @@ else:
     EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
     EMAIL_USE_TLS = True
 
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Nimbus <nimbuspentecoste@gmail.com>')
+SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000')
+
 # Login URLs
 LOGIN_URL = '/conta/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/conta/login/'
 
-# VAPID (Web Push)
-VAPID_PRIVATE_KEY = os.environ.get('VAPID_PRIVATE_KEY', '')
-VAPID_PUBLIC_KEY = os.environ.get('VAPID_PUBLIC_KEY', '')
-VAPID_EMAIL = os.environ.get('VAPID_EMAIL', 'admin@nimbus.example.com')
+# VAPID (Web Push — desativado)
+VAPID_PUBLIC_KEY = ''
 
 # Security (produção — ativado quando DEBUG=False)
 if not DEBUG:
