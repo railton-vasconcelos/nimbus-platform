@@ -47,6 +47,10 @@ class ProfileCompletionMiddleware:
                 return redirect('onboarding')
             return self.get_response(request)
 
+        # Admins nunca são bloqueados pelo fluxo de perfil
+        if perfil.role == 'admin':
+            return self.get_response(request)
+
         if perfil.status_analise == 'incompleto' or not perfil.is_complete:
             if request.path != '/conta/completar-perfil/':
                 return redirect('/conta/completar-perfil/')
