@@ -92,6 +92,14 @@
                 Exportar VOLTA (CSV)
             </a>
         </div>
+        <div class="flex gap-2 mt-2">
+            <a href="{% url 'admin_panel:admin_exportar_lista' %}?trecho=ida&formato=print" target="_blank" class="flex-1 py-3 rounded-xl text-[11px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">
+                Imprimir IDA
+            </a>
+            <a href="{% url 'admin_panel:admin_exportar_lista' %}?trecho=volta&formato=print" target="_blank" class="flex-1 py-3 rounded-xl text-[11px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">
+                Imprimir VOLTA
+            </a>
+        </div>
     </div>
 </div>
 {% endblock %}

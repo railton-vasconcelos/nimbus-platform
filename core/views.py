@@ -61,6 +61,52 @@ class DashboardView(LoginRequiredMixin, View):
         if perfil.role == 'admin':
             pendentes_count = Perfil.objects.filter(status_analise='pendente').count()
 
+        # Informes não lidos pelo usuário
+        from informes.models import Informe, InformeRead
+        informes_ativos = Informe.objects.filter(ativo=True).order_by('-publicado_em')[:5]
+        lidos_ids = set(
+            InformeRead.objects.filter(perfil=perfil, informe__ativo=True).values_list('informe_id', flat=True)
+        )
+        informes_recentes = [i for i in informes_ativos if i.pk not in lidos_ids]
+
+        # Promoção recente (últimas 24h)
+        foi_promovido = False
+        if inscricao and inscricao.promovido_em:
+            from datetime import timedelta as td
+            if timezone.now() - inscricao.promovido_em < td(hours=24):
+                foi_promovido = True
+
+        # Viagem hoje
+        viagem_hoje_ida = False
+        viagem_hoje_volta = False
+        horario_viagem_ida = None
+        horario_viagem_volta = None
+        if config and inscricao:
+            now = timezone.localtime()
+            if inscricao.status_ida == 'confirmado' and now.isoweekday() == config.dia_viagem_ida:
+                from datetime import datetime as dt, timedelta as td2
+                partida = dt.combine(now.date(), config.horario_ida)
+                partida = timezone.make_aware(partida, timezone.get_current_timezone())
+                if td2(0) < (partida - now) < td2(hours=12):
+                    viagem_hoje_ida = True
+                    horario_viagem_ida = config.horario_ida
+            if inscricao.status_volta == 'confirmado' and now.isoweekday() == config.dia_viagem_volta:
+                from datetime import datetime as dt, timedelta as td2
+                partida = dt.combine(now.date(), config.horario_volta)
+                partida = timezone.make_aware(partida, timezone.get_current_timezone())
+                if td2(0) < (partida - now) < td2(hours=12):
+                    viagem_hoje_volta = True
+                    horario_viagem_volta = config.horario_volta
+
+        # Alerta lotação (admin)
+        alerta_lotacao_ida = False
+        alerta_lotacao_volta = False
+        if perfil.role == 'admin' and config and config.capacidade:
+            if confirmados_ida >= config.capacidade * 0.9:
+                alerta_lotacao_ida = True
+            if confirmados_volta >= config.capacidade * 0.9:
+                alerta_lotacao_volta = True
+
         context = {
             'perfil': perfil,
             'config': config,
@@ -82,6 +128,14 @@ class DashboardView(LoginRequiredMixin, View):
             'current_time_display': current_time_display,
             'pontos_ida': PontoEmbarque.ativos_ida(),
             'pontos_volta': PontoEmbarque.ativos_volta(),
+            'foi_promovido': foi_promovido,
+            'viagem_hoje_ida': viagem_hoje_ida,
+            'viagem_hoje_volta': viagem_hoje_volta,
+            'horario_viagem_ida': horario_viagem_ida,
+            'horario_viagem_volta': horario_viagem_volta,
+            'alerta_lotacao_ida': alerta_lotacao_ida,
+            'alerta_lotacao_volta': alerta_lotacao_volta,
+            'informes_nao_lidos': informes_recentes,
             'show_navbar': True,
             'active_tab': 'ticket',
         }
@@ -216,6 +270,11 @@ class CancelTrechoView(LoginRequiredMixin, View):
         else:
             return redirect('dashboard')
 
+        # Salvar motivo opcional
+        motivo = request.POST.get('motivo_cancelamento', '').strip()[:200]
+        if motivo:
+            inscricao.motivo_cancelamento = motivo
+
         inscricao.save()
 
         # Promove próximo
@@ -264,7 +323,7 @@ class StatusPanelFragment(LoginRequiredMixin, View):
             'pontos_volta': PontoEmbarque.ativos_volta(),
             'can_manage': ManagementWindowEngine.can_manage() if inscricao else False,
         }
-        return render(request, 'core/partials/status_panel.html', context)
+        return render(request, 'core/partials/status_panel_with_modals.html', context)
 
 
 class PassageirosView(LoginRequiredMixin, View):

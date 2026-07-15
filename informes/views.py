@@ -16,13 +16,6 @@ class InformesListView(LoginRequiredMixin, View):
         perfil = request.user.perfil
         is_admin = perfil.role == 'admin'
 
-        # Marca todos os informes exibidos como lidos (bulk create, ignore conflicts)
-        leituras = [
-            InformeRead(perfil=perfil, informe=informe)
-            for informe in informes
-        ]
-        InformeRead.objects.bulk_create(leituras, ignore_conflicts=True)
-
         return render(request, 'informes/list.html', {
             'informes': informes,
             'is_admin': is_admin,
@@ -40,11 +33,15 @@ class InformeCriarView(AdminRequiredMixin, View):
     def post(self, request):
         titulo = request.POST.get('titulo', '').strip()[:self.MAX_TITULO_LENGTH]
         conteudo = request.POST.get('conteudo', '').strip()[:self.MAX_CONTEUDO_LENGTH]
+        prioridade = request.POST.get('prioridade', 'normal')
+        if prioridade not in ('normal', 'importante', 'urgente'):
+            prioridade = 'normal'
 
         if titulo and conteudo:
             Informe.objects.create(
                 titulo=titulo,
                 conteudo=conteudo,
+                prioridade=prioridade,
                 autor=request.user.perfil,
             )
 
@@ -76,3 +73,13 @@ class InformeBadgeFragment(LoginRequiredMixin, View):
         return render(request, 'informes/partials/badge.html', {
             'nao_lidos': nao_lidos,
         })
+
+
+class InformeMarcarLidoView(LoginRequiredMixin, View):
+    """POST: marca um informe como lido para o usuário logado."""
+
+    def post(self, request, pk):
+        from .models import InformeRead
+        informe = get_object_or_404(Informe, pk=pk, ativo=True)
+        InformeRead.objects.get_or_create(perfil=request.user.perfil, informe=informe)
+        return redirect('/')

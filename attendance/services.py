@@ -47,3 +47,36 @@ class PunishmentEngine:
             data_fim=today + timedelta(days=cls.DIAS_PUNICAO),
         )
         faltas_ativas.update(consumida_por_punicao=True)
+
+    @classmethod
+    @transaction.atomic
+    def recontar_punicao(cls, perfil):
+        """
+        Recalcula se a punição ativa ainda é válida após remoção de faltas.
+        Se as faltas consumidas pela punição ficaram abaixo do threshold
+        (porque foram removidas), revoga a punição.
+        """
+        punicao = cls.get_punicao_ativa(perfil)
+        if not punicao:
+            return
+
+        # Contar quantas faltas consumidas por esta punição ainda estão ativas (não removidas)
+        today = timezone.localdate()
+        faltas_da_punicao = Falta.objects.filter(
+            perfil=perfil,
+            consumida_por_punicao=True,
+            removida=False,
+            data_expiracao__gte=today,
+        ).count()
+
+        # Se caiu abaixo do threshold, revogar punição
+        if faltas_da_punicao < cls.FALTAS_PARA_PUNICAO:
+            # Encerrar punição (setar data_fim para ontem)
+            punicao.data_fim = today - timedelta(days=1)
+            punicao.save(update_fields=['data_fim'])
+            # Liberar faltas restantes para recontagem futura
+            Falta.objects.filter(
+                perfil=perfil,
+                consumida_por_punicao=True,
+                removida=False,
+            ).update(consumida_por_punicao=False)

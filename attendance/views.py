@@ -111,9 +111,11 @@ class MarcarPresencaView(LoginRequiredMixin, View):
             chamada.save()
 
         # Retorna checkbox atualizado
-        return render(request, 'attendance/partials/checkbox.html', {
+        response = render(request, 'attendance/partials/checkbox.html', {
             'chamada': chamada, 'perfil_id': perfil_id, 'trecho': trecho,
         })
+        response['HX-Trigger'] = 'presenca-changed'
+        return response
 
 
 class ConsolidarChamadaView(LoginRequiredMixin, View):
@@ -220,3 +222,35 @@ class ChamadaCountersFragment(LoginRequiredMixin, View):
             'ausentes': ausentes,
             'trecho': trecho,
         })
+
+
+class DesconsolidarChamadaView(LoginRequiredMixin, View):
+    """POST: reverte consolidação de um trecho (remove faltas geradas e desmarca consolidada)."""
+
+    TRECHOS_VALIDOS = ('ida', 'volta')
+
+    @transaction.atomic
+    def post(self, request, trecho):
+        user_perfil = request.user.perfil
+        if user_perfil.role != 'admin':
+            return HttpResponseForbidden()
+
+        if trecho not in self.TRECHOS_VALIDOS:
+            return HttpResponseForbidden()
+
+        # Remover faltas que foram geradas nesta consolidação (hoje, neste trecho)
+        from django.utils import timezone
+        today = timezone.localdate()
+        Falta.objects.filter(
+            trecho=trecho,
+            data_falta=today,
+            removida=False,
+            consumida_por_punicao=False,
+        ).update(removida=True, motivo_remocao='Desconsolidação pelo admin')
+
+        # Desmarcar consolidação
+        Chamada.objects.filter(trecho=trecho, consolidada=True).update(
+            consolidada=False, consolidada_em=None, consolidada_por=None
+        )
+
+        return redirect(f'/chamada/?trecho={trecho}')

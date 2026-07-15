@@ -17,26 +17,34 @@
         </button>
         {% endif %}
         {% else %}
-        <span class="px-4 py-2.5 rounded-xl text-xs font-bold" style="background: rgba(16,185,129,0.08); color: #10B981; border: 1px solid rgba(16,185,129,0.2);">
-            ✓ Consolidada
-        </span>
+        <div class="flex items-center gap-2">
+            <span class="px-3 py-2 rounded-xl text-xs font-bold" style="background: rgba(16,185,129,0.08); color: #10B981; border: 1px solid rgba(16,185,129,0.2);">
+                ✓ Consolidada
+            </span>
+            {% if request.user.perfil.role == 'admin' %}
+            <form method="post" action="{% url 'desconsolidar' trecho %}">
+                {% csrf_token %}
+                <button type="submit" class="px-3 py-2 rounded-xl text-xs font-bold transition-transform active:scale-95" style="background: rgba(251,191,36,0.08); color: #FBBF24; border: 1px solid rgba(251,191,36,0.2);">
+                    Desfazer
+                </button>
+            </form>
+            {% endif %}
+        </div>
         {% endif %}
     </div>
 
     <!-- Abas IDA/VOLTA -->
     <div class="flex rounded-2xl p-1 mb-5" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
-        <button hx-get="{% url 'htmx_chamada_list' 'ida' %}" hx-target="#chamada-list" hx-swap="innerHTML"
-                onclick="switchTab(this, 'ida')"
-                class="chamada-tab flex-1 py-3 rounded-xl text-sm font-bold text-center transition-all"
-                style="{% if trecho == 'ida' %}background: #10B981; color: white;{% else %}color: #52525B;{% endif %}">
+        <a href="/chamada/?trecho=ida"
+           class="flex-1 py-3 rounded-xl text-sm font-bold text-center transition-all"
+           style="{% if trecho == 'ida' %}background: #10B981; color: white;{% else %}color: #52525B;{% endif %}">
             IDA
-        </button>
-        <button hx-get="{% url 'htmx_chamada_list' 'volta' %}" hx-target="#chamada-list" hx-swap="innerHTML"
-                onclick="switchTab(this, 'volta')"
-                class="chamada-tab flex-1 py-3 rounded-xl text-sm font-bold text-center transition-all"
-                style="{% if trecho == 'volta' %}background: #3B82F6; color: white;{% else %}color: #52525B;{% endif %}">
+        </a>
+        <a href="/chamada/?trecho=volta"
+           class="flex-1 py-3 rounded-xl text-sm font-bold text-center transition-all"
+           style="{% if trecho == 'volta' %}background: #3B82F6; color: white;{% else %}color: #52525B;{% endif %}">
             VOLTA
-        </button>
+        </a>
     </div>
 
     <!-- Contadores -->
@@ -117,23 +125,6 @@
 <script nonce="{{ csp_nonce }}">
 var selectedPontos = [{% for p in ponto_filter %}'{{ p }}',{% endfor %}];
 var currentTrecho = '{{ trecho }}';
-
-function switchTab(btn, trecho) {
-    currentTrecho = trecho;
-    selectedPontos = [];
-    // Update tab styles
-    document.querySelectorAll('.chamada-tab').forEach(function(tab) {
-        tab.style.background = 'transparent';
-        tab.style.color = '#52525B';
-    });
-    if (trecho === 'ida') {
-        btn.style.background = '#10B981';
-    } else {
-        btn.style.background = '#3B82F6';
-    }
-    btn.style.color = 'white';
-    updatePillStyles();
-}
 
 function togglePonto(btn, pontoId) {
     if (pontoId === '') {

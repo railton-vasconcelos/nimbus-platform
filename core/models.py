@@ -173,6 +173,8 @@ class Inscricao(models.Model):
     status_volta = models.CharField(max_length=12, choices=Status.choices, blank=True)
     ordem_chegada_ida = models.DateTimeField(null=True, blank=True)
     ordem_chegada_volta = models.DateTimeField(null=True, blank=True)
+    promovido_em = models.DateTimeField(null=True, blank=True, help_text="Quando foi promovido da lista de espera")
+    motivo_cancelamento = models.CharField(max_length=200, blank=True, help_text="Motivo opcional do cancelamento")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

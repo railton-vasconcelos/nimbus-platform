@@ -27,6 +27,23 @@
                               required
                               rows="4"
                               class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors resize-none"></textarea>
+                    <div>
+                        <label class="block text-[10px] font-medium mb-1.5" style="color: #71717A;">Prioridade</label>
+                        <div class="flex gap-2">
+                            <label class="flex-1 cursor-pointer">
+                                <input type="radio" name="prioridade" value="normal" checked class="peer hidden">
+                                <div class="py-2 rounded-lg text-center text-[11px] font-bold transition-all peer-checked:bg-green-500/20 peer-checked:text-green-400 peer-checked:border-green-500/30" style="border: 1px solid rgba(255,255,255,0.08); color: #71717A;">Normal</div>
+                            </label>
+                            <label class="flex-1 cursor-pointer">
+                                <input type="radio" name="prioridade" value="importante" class="peer hidden">
+                                <div class="py-2 rounded-lg text-center text-[11px] font-bold transition-all peer-checked:bg-yellow-500/20 peer-checked:text-yellow-400 peer-checked:border-yellow-500/30" style="border: 1px solid rgba(255,255,255,0.08); color: #71717A;">Importante</div>
+                            </label>
+                            <label class="flex-1 cursor-pointer">
+                                <input type="radio" name="prioridade" value="urgente" class="peer hidden">
+                                <div class="py-2 rounded-lg text-center text-[11px] font-bold transition-all peer-checked:bg-red-500/20 peer-checked:text-red-400 peer-checked:border-red-500/30" style="border: 1px solid rgba(255,255,255,0.08); color: #71717A;">Urgente</div>
+                            </label>
+                        </div>
+                    </div>
                     <button type="submit"
                             class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 px-4 rounded-xl transition-colors">
                         Publicar Informe

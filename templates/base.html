@@ -49,6 +49,7 @@
         {% if show_navbar %}
         <nav class="fixed bottom-0 inset-x-0 z-50 safe-area-bottom" style="background: rgba(10,10,11,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.06);">
             <div class="max-w-lg mx-auto flex justify-around items-center h-16">
+                {% if request.user.perfil.role != 'chamada' %}
                 <a href="/" class="flex flex-col items-center gap-1 px-4 py-2 rounded-2xl transition-all active:scale-90 {% if active_tab == 'ticket' %}{% endif %}"
                    style="{% if active_tab == 'ticket' %}background: rgba(16,185,129,0.1);{% endif %}">
                     <svg class="w-5 h-5" fill="{% if active_tab == 'ticket' %}#10B981{% else %}none{% endif %}" stroke="{% if active_tab == 'ticket' %}#10B981{% else %}#52525B{% endif %}" viewBox="0 0 24 24" stroke-width="{% if active_tab == 'ticket' %}0{% else %}1.8{% endif %}">
@@ -60,6 +61,7 @@
                     </svg>
                     <span class="text-[9px] font-bold" style="color: {% if active_tab == 'ticket' %}#10B981{% else %}#3F3F46{% endif %};">Ticket</span>
                 </a>
+                {% endif %}
 
                 <a href="/passageiros/" class="flex flex-col items-center gap-1 px-4 py-2 rounded-2xl transition-all active:scale-90"
                    style="{% if active_tab == 'lista' %}background: rgba(16,185,129,0.1);{% endif %}">

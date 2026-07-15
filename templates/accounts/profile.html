@@ -36,7 +36,7 @@
                 <p class="text-lg font-black text-white">{{ perfil.ano_formatura|default:"—" }}</p>
                 <p class="text-[8px] font-bold uppercase tracking-wider" style="color: #52525B;">Formatura</p>
             </div>
-            <div class="rounded-2xl p-3 text-center" style="background: {% if punicao_ativa %}rgba(239,68,68,0.04); border: 1px solid rgba(239,68,68,0.12);{% elif faltas_ativas > 0 %}rgba(251,191,36,0.04); border: 1px solid rgba(251,191,36,0.12);{% else %}rgba(16,185,129,0.04); border: 1px solid rgba(16,185,129,0.12);{% endif %}">
+            <div onclick="document.getElementById('faltas-modal').classList.remove('hidden')" class="rounded-2xl p-3 text-center cursor-pointer transition-all active:scale-95" style="background: {% if punicao_ativa %}rgba(239,68,68,0.04); border: 1px solid rgba(239,68,68,0.12);{% elif faltas_ativas > 0 %}rgba(251,191,36,0.04); border: 1px solid rgba(251,191,36,0.12);{% else %}rgba(16,185,129,0.04); border: 1px solid rgba(16,185,129,0.12);{% endif %}">
                 <p class="text-lg font-black" style="color: {% if punicao_ativa %}#EF4444{% elif faltas_ativas > 0 %}#FBBF24{% else %}#10B981{% endif %};">{{ faltas_ativas }}</p>
                 <p class="text-[8px] font-bold uppercase tracking-wider" style="color: {% if punicao_ativa %}#EF4444{% elif faltas_ativas > 0 %}#FBBF24{% else %}#10B981{% endif %};">Faltas</p>
             </div>
@@ -66,6 +66,18 @@
                 <p class="text-[10px]" style="color: #52525B;">Ver conquistas</p>
             </div>
             <svg class="w-4 h-4" fill="none" stroke="#F59E0B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </a>
+
+        <!-- Historico de viagens -->
+        <a href="{% url 'historico_viagens' %}" class="flex items-center gap-3 rounded-2xl p-4 mb-3 transition-all active:scale-[0.98]" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: rgba(59,130,246,0.1);">
+                <svg class="w-5 h-5" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="flex-1">
+                <p class="text-xs font-bold text-white">Historico de viagens</p>
+                <p class="text-[10px]" style="color: #52525B;">Ver presenças anteriores</p>
+            </div>
+            <svg class="w-4 h-4" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </a>
 
         <!-- Dados acadêmicos -->
@@ -141,6 +153,47 @@
             </button>
         </form>
 
+    </div>
+</div>
+
+<!-- Modal de Faltas -->
+<div id="faltas-modal" class="hidden fixed inset-0 z-[200]">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="document.getElementById('faltas-modal').classList.add('hidden')"></div>
+    <div class="absolute inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto rounded-t-[28px]" style="background: #111113; padding-bottom: 80px;">
+        <div class="sticky top-0 z-10 pt-3 pb-4 px-6" style="background: #111113;">
+            <div class="w-10 h-1 rounded-full mx-auto mb-4" style="background: #3F3F46;"></div>
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Histórico de faltas</h3>
+                <button onclick="document.getElementById('faltas-modal').classList.add('hidden')" class="w-8 h-8 rounded-full flex items-center justify-center" style="background: rgba(255,255,255,0.05);">
+                    <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="px-6 pb-6 space-y-2">
+            {% for falta in faltas_historico %}
+            <div class="rounded-xl p-3.5 flex items-center gap-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background: {% if falta.trecho == 'ida' %}rgba(16,185,129,0.1){% else %}rgba(59,130,246,0.1){% endif %};">
+                    {% if falta.trecho == 'ida' %}
+                    <svg class="w-4 h-4" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    {% else %}
+                    <svg class="w-4 h-4" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    {% endif %}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-semibold text-white">{{ falta.get_trecho_display|upper }}</p>
+                    <p class="text-[10px] mt-0.5" style="color: #52525B;">{{ falta.data_falta|date:"d/m/Y" }} — {{ falta.created_at|time:"H:i" }}</p>
+                </div>
+                {% if falta.consumida_por_punicao %}
+                <span class="text-[9px] px-2 py-0.5 rounded-full" style="background: rgba(239,68,68,0.1); color: #EF4444;">Punida</span>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="text-center py-10">
+                <svg class="w-10 h-10 mx-auto mb-2" fill="none" stroke="#27272A" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <p class="text-xs" style="color: #52525B;">Nenhuma falta registrada</p>
+            </div>
+            {% endfor %}
+        </div>
     </div>
 </div>
 {% endblock %}

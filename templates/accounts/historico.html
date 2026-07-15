@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Historico — Nimbus{% endblock %}
+{% block content %}
+<div class="relative min-h-screen pb-28" style="background: #050506;">
+    <div class="relative z-10 px-5 pt-12">
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'profile' %}" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                <svg class="w-4 h-4" fill="none" stroke="#A1A1AA" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            <div>
+                <h1 class="text-lg font-extrabold text-white">Historico</h1>
+                <p class="text-xs" style="color: #71717A;">{{ total_viagens }} viagem{{ total_viagens|pluralize:"ns" }} realizada{{ total_viagens|pluralize:"s" }}</p>
+            </div>
+        </div>
+
+        {% for semana in semanas %}
+        <div class="mb-5">
+            <p class="text-[10px] font-bold uppercase tracking-[2px] mb-2 px-1" style="color: #52525B;">Semana {{ forloop.counter }}</p>
+            <div class="space-y-2">
+                {% for viagem in semana %}
+                <div class="rounded-xl p-3.5 flex items-center gap-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background: {% if viagem.trecho == 'ida' %}rgba(16,185,129,0.1){% else %}rgba(59,130,246,0.1){% endif %};">
+                        {% if viagem.trecho == 'ida' %}
+                        <svg class="w-4 h-4" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        {% else %}
+                        <svg class="w-4 h-4" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                        {% endif %}
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-xs font-semibold text-white">{{ viagem.get_trecho_display }}</p>
+                        <p class="text-[10px]" style="color: #52525B;">{{ viagem.timestamp|date:"d/m/Y" }} as {{ viagem.timestamp|time:"H:i" }}</p>
+                    </div>
+                    <svg class="w-4 h-4" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-16">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style="background: rgba(255,255,255,0.03);">
+                <svg class="w-7 h-7" fill="none" stroke="#27272A" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <p class="text-xs" style="color: #52525B;">Nenhuma viagem registrada ainda.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

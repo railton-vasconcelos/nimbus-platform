@@ -334,13 +334,16 @@ class ProfileView(LoginRequiredMixin, View):
     """Visualização do perfil do aluno."""
 
     def get(self, request):
+        from attendance.models import Falta
         perfil = request.user.perfil
         faltas_ativas = PunishmentEngine.get_faltas_ativas(perfil).count()
         punicao_ativa = PunishmentEngine.get_punicao_ativa(perfil)
+        faltas_historico = Falta.objects.filter(perfil=perfil, removida=False).order_by('-created_at')[:20]
 
         return render(request, 'accounts/profile.html', {
             'perfil': perfil,
             'faltas_ativas': faltas_ativas,
+            'faltas_historico': faltas_historico,
             'punicao_ativa': punicao_ativa,
             'show_navbar': True,
             'active_tab': 'perfil',
@@ -376,6 +379,11 @@ class ServeDocumentView(LoginRequiredMixin, View):
 
         # SECURITY: Validate filename is a simple basename (no directory components)
         if filename != os.path.basename(filename):
+            raise Http404
+
+        # SECURITY: Validate filename matches UUID pattern (32 hex chars + extension)
+        import re
+        if not re.match(r'^[a-f0-9]{32}\.(jpg|jpeg|png|pdf)$', filename):
             raise Http404
 
         # Verifica ownership ou admin
@@ -531,6 +539,35 @@ class SavePushSubscriptionView(LoginRequiredMixin, View):
             return JsonResponse({"ok": True})
         except (json.JSONDecodeError, Exception):
             return JsonResponse({"ok": False}, status=400)
+
+
+class HistoricoViagensView(LoginRequiredMixin, View):
+    """Histórico de viagens realizadas pelo aluno."""
+
+    def get(self, request):
+        from attendance.models import Chamada
+        from itertools import groupby
+        from django.db.models.functions import TruncWeek
+
+        perfil = request.user.perfil
+        viagens = (
+            Chamada.objects.filter(perfil=perfil, presente=True, consolidada=True)
+            .select_related('perfil')
+            .order_by('-timestamp')[:50]
+        )
+
+        # Agrupar por semana
+        semanas = []
+        for week, items in groupby(viagens, key=lambda c: c.timestamp.isocalendar()[1]):
+            semanas.append(list(items))
+
+        return render(request, 'accounts/historico.html', {
+            'semanas': semanas,
+            'total_viagens': viagens.count(),
+            'perfil': perfil,
+            'show_navbar': True,
+            'active_tab': 'perfil',
+        })
 
 
 class ConquistasView(LoginRequiredMixin, View):

@@ -196,7 +196,8 @@ class QueueService:
         )
         if next_in_line:
             setattr(next_in_line, field_status, 'confirmado')
-            next_in_line.save(update_fields=[field_status])
+            next_in_line.promovido_em = timezone.now()
+            next_in_line.save(update_fields=[field_status, 'promovido_em'])
             # Push notification
             from accounts.push import send_push_to_perfil
             send_push_to_perfil(

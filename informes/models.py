@@ -4,8 +4,14 @@ from django.db import models
 class Informe(models.Model):
     """Comunicado/informe publicado pela administração."""
 
+    class Prioridade(models.TextChoices):
+        NORMAL = 'normal', 'Normal (verde)'
+        IMPORTANTE = 'importante', 'Importante (amarelo)'
+        URGENTE = 'urgente', 'Urgente (vermelho)'
+
     titulo = models.CharField(max_length=200)
     conteudo = models.TextField()
+    prioridade = models.CharField(max_length=10, choices=Prioridade.choices, default=Prioridade.NORMAL)
     publicado_em = models.DateTimeField(auto_now_add=True)
     ativo = models.BooleanField(default=True)  # soft-delete
     autor = models.ForeignKey(

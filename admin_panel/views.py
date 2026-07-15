@@ -590,6 +590,10 @@ class RemoverFaltaView(AdminRequiredMixin, View):
             falta.motivo_remocao = motivo
             falta.save(update_fields=['removida', 'removida_por', 'motivo_remocao'])
 
+            # Recontar punição — se faltas caem abaixo do threshold, revoga
+            from attendance.services import PunishmentEngine
+            PunishmentEngine.recontar_punicao(falta.perfil)
+
             AuditLog.objects.create(
                 executor=request.user.perfil,
                 acao=AuditLog.Acao.FALTA_REMOVIDA,
@@ -597,6 +601,9 @@ class RemoverFaltaView(AdminRequiredMixin, View):
                 alvo_perfil=falta.perfil,
             )
 
+        next_url = request.POST.get('next', '')
+        if next_url == 'geral':
+            return redirect('admin_panel:admin_faltas_geral')
         return redirect('admin_panel:admin_faltas', perfil_id=falta.perfil.pk)
 
 
@@ -834,7 +841,9 @@ class AdminEditarCadastroView(AdminRequiredMixin, View):
 
         with transaction.atomic():
             perfil.nome_completo = nome_completo
-            perfil.cpf = cpf if cpf else perfil.cpf
+            # Só atualiza CPF se fornecido como 11 dígitos puros (ignora mascarado)
+            if cpf and len(cpf) == 11 and cpf.isdigit():
+                perfil.cpf = cpf
             perfil.instituicao = instituicao
             perfil.curso = curso
             perfil.ano_ingresso = ano_ingresso
@@ -1082,13 +1091,14 @@ class EnviarNotificacaoView(AdminRequiredMixin, View):
 
 
 class ExportarListaPDFView(AdminRequiredMixin, View):
-    """GET: exporta lista de passageiros confirmados como PDF simples."""
+    """GET: exporta lista de passageiros — CSV ou HTML imprimível."""
 
     def get(self, request):
         from django.http import HttpResponse
         from django.utils import timezone
 
         trecho = request.GET.get('trecho', 'ida')
+        formato = request.GET.get('formato', 'csv')
 
         if trecho == 'volta':
             inscricoes = Inscricao.objects.filter(
@@ -1099,7 +1109,15 @@ class ExportarListaPDFView(AdminRequiredMixin, View):
                 status_ida='confirmado'
             ).select_related('perfil', 'ponto_ida').order_by('ponto_ida__ordem', 'perfil__nome_completo')
 
-        # Gera texto formatado (CSV pra simplicidade — imprimível)
+        if formato == 'print':
+            return render(request, 'admin_panel/lista_print.html', {
+                'inscricoes': inscricoes,
+                'trecho': trecho,
+                'total': inscricoes.count(),
+                'data': timezone.localtime().strftime("%d/%m/%Y %H:%M"),
+            })
+
+        # CSV
         lines = []
         lines.append(f'LISTA DE PASSAGEIROS — {trecho.upper()}')
         lines.append(f'Gerado em: {timezone.localtime().strftime("%d/%m/%Y %H:%M")}')
@@ -1288,3 +1306,75 @@ class ToggleTipoDocumentoView(AdminRequiredMixin, View):
 
         messages.success(request, f'"{tipo.nome}" {status}.')
         return redirect('admin_panel:admin_tipos_documento')
+
+
+class AdminFaltasGeralView(AdminRequiredMixin, View):
+    """GET: lista todas as faltas ativas do sistema com busca."""
+
+    def get(self, request):
+        query = request.GET.get('q', '').strip()
+        mostrar = request.GET.get('mostrar', 'ativas')
+
+        qs = Falta.objects.select_related('perfil').order_by('-created_at')
+
+        if mostrar == 'ativas':
+            qs = qs.filter(removida=False)
+        elif mostrar == 'removidas':
+            qs = qs.filter(removida=True)
+
+        if query:
+            qs = qs.filter(
+                Q(perfil__nome_completo__icontains=query) |
+                Q(perfil__user__email__icontains=query)
+            )
+
+        return render(request, 'admin_panel/faltas_geral.html', {
+            'faltas': qs[:100],
+            'query': query,
+            'mostrar': mostrar,
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })
+
+
+class AdminEditarFaltaView(AdminRequiredMixin, View):
+    """GET: form de edição. POST: salva alterações na falta."""
+
+    def get(self, request, falta_id):
+        falta = get_object_or_404(Falta, pk=falta_id)
+        return render(request, 'admin_panel/editar_falta.html', {
+            'falta': falta,
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })
+
+    def post(self, request, falta_id):
+        from datetime import date as dt_date
+        falta = get_object_or_404(Falta, pk=falta_id)
+
+        trecho = request.POST.get('trecho', '').strip()
+        data_falta_str = request.POST.get('data_falta', '').strip()
+
+        if trecho in ('ida', 'volta'):
+            falta.trecho = trecho
+
+        if data_falta_str:
+            try:
+                parts = data_falta_str.split('-')
+                falta.data_falta = dt_date(int(parts[0]), int(parts[1]), int(parts[2]))
+                from datetime import timedelta
+                falta.data_expiracao = falta.data_falta + timedelta(days=30)
+            except (ValueError, IndexError):
+                pass
+
+        falta.save()
+
+        AuditLog.objects.create(
+            executor=request.user.perfil,
+            acao=AuditLog.Acao.FALTA_REMOVIDA,
+            descricao=f'Falta de {falta.perfil.nome_completo} editada (trecho={falta.trecho}, data={falta.data_falta}).',
+            alvo_perfil=falta.perfil,
+        )
+
+        messages.success(request, 'Falta atualizada.')
+        return redirect('admin_panel:admin_faltas_geral')

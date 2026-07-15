@@ -17,6 +17,7 @@ urlpatterns = [
     path('perfil/', views.ProfileView.as_view(), name='profile'),
     path('perfil/editar/', views.ProfileEditView.as_view(), name='profile_edit'),
     path('perfil/conquistas/', views.ConquistasView.as_view(), name='conquistas'),
+    path('perfil/historico/', views.HistoricoViagensView.as_view(), name='historico_viagens'),
     path('documento/<str:filename>/', views.ServeDocumentView.as_view(), name='serve_document'),
 
     # Push notifications

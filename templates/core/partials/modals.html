@@ -19,11 +19,10 @@
 
             <form method="post" action="{% url 'inscricao' %}" id="manage-form">
                 {% csrf_token %}
-                <input type="hidden" name="ponto_ida" id="manage-ponto-ida" value="{% if inscricao.ponto_ida_id %}{{ inscricao.ponto_ida_id }}{% endif %}">
-                <input type="hidden" name="ponto_volta" id="manage-ponto-volta" value="{% if inscricao.ponto_volta_id %}{{ inscricao.ponto_volta_id }}{% endif %}">
+                <input type="hidden" name="ponto_ida" id="manage-ponto-ida" value="{% if inscricao.ponto_ida_id and inscricao.status_ida != 'cancelado' %}{{ inscricao.ponto_ida_id }}{% endif %}">
+                <input type="hidden" name="ponto_volta" id="manage-ponto-volta" value="{% if inscricao.ponto_volta_id and inscricao.status_volta != 'cancelado' %}{{ inscricao.ponto_volta_id }}{% endif %}">
 
                 <!-- IDA -->
-                {% if inscricao.ponto_ida %}
                 <div class="mb-6">
                     <div class="flex items-center gap-2 mb-3">
                         <div class="w-5 h-5 rounded flex items-center justify-center" style="background: rgba(16,185,129,0.15);">
@@ -31,6 +30,16 @@
                         </div>
                         <span class="text-xs font-bold" style="color: #10B981;">IDA</span>
                     </div>
+
+                    {% if inscricao.status_ida == 'cancelado' or not inscricao.ponto_ida %}
+                    <!-- Cancelado — bloqueado -->
+                    <div class="rounded-xl p-4 text-center" style="background: rgba(113,113,122,0.04); border: 1px solid rgba(113,113,122,0.12);">
+                        <svg class="w-5 h-5 mx-auto mb-1.5" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                        <p class="text-[11px] font-medium" style="color: #71717A;">Cancelado ou nao selecionado.</p>
+                        <p class="text-[10px] mt-1" style="color: #52525B;">Para reinscrever, fale com a comissao.</p>
+                    </div>
+                    {% else %}
+                    <!-- Ativo — pode alterar ponto ou cancelar -->
                     <div class="grid grid-cols-2 gap-2 mb-2">
                         {% for p in pontos_ida %}
                         <button type="button" class="ponto-card rounded-xl p-3 text-center transition-all active:scale-95" data-value="{{ p.id }}" data-group="ida" onclick="pickPonto(this)"
@@ -41,13 +50,12 @@
                     </div>
                     <button type="button" class="ponto-card w-full rounded-xl p-3 text-center transition-all active:scale-95" data-value="" data-group="ida" onclick="pickPonto(this)"
                             style="border: 1.5px solid rgba(239,68,68,0.2); background: rgba(239,68,68,0.04);">
-                        <span class="text-xs font-semibold" style="color: #F87171;">✕ Cancelar ida</span>
+                        <span class="text-xs font-semibold" style="color: #F87171;">Cancelar ida</span>
                     </button>
+                    {% endif %}
                 </div>
-                {% endif %}
 
                 <!-- VOLTA -->
-                {% if inscricao.ponto_volta %}
                 <div class="mb-6">
                     <div class="flex items-center gap-2 mb-3">
                         <div class="w-5 h-5 rounded flex items-center justify-center" style="background: rgba(59,130,246,0.15);">
@@ -55,6 +63,16 @@
                         </div>
                         <span class="text-xs font-bold" style="color: #3B82F6;">VOLTA</span>
                     </div>
+
+                    {% if inscricao.status_volta == 'cancelado' or not inscricao.ponto_volta %}
+                    <!-- Cancelado — bloqueado -->
+                    <div class="rounded-xl p-4 text-center" style="background: rgba(113,113,122,0.04); border: 1px solid rgba(113,113,122,0.12);">
+                        <svg class="w-5 h-5 mx-auto mb-1.5" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                        <p class="text-[11px] font-medium" style="color: #71717A;">Cancelado ou nao selecionado.</p>
+                        <p class="text-[10px] mt-1" style="color: #52525B;">Para reinscrever, fale com a comissao.</p>
+                    </div>
+                    {% else %}
+                    <!-- Ativo — pode alterar ponto ou cancelar -->
                     <div class="grid grid-cols-2 gap-2 mb-2">
                         {% for p in pontos_volta %}
                         <button type="button" class="ponto-card rounded-xl p-3 text-center transition-all active:scale-95" data-value="{{ p.id }}" data-group="volta" onclick="pickPonto(this)"
@@ -65,14 +83,14 @@
                     </div>
                     <button type="button" class="ponto-card w-full rounded-xl p-3 text-center transition-all active:scale-95" data-value="" data-group="volta" onclick="pickPonto(this)"
                             style="border: 1.5px solid rgba(239,68,68,0.2); background: rgba(239,68,68,0.04);">
-                        <span class="text-xs font-semibold" style="color: #F87171;">✕ Cancelar volta</span>
+                        <span class="text-xs font-semibold" style="color: #F87171;">Cancelar volta</span>
                     </button>
+                    {% endif %}
                 </div>
-                {% endif %}
 
                 <button type="submit" id="btn-confirmar-manage" disabled
-                        data-orig-ida="{% if inscricao.ponto_ida_id %}{{ inscricao.ponto_ida_id }}{% endif %}"
-                        data-orig-volta="{% if inscricao.ponto_volta_id %}{{ inscricao.ponto_volta_id }}{% endif %}"
+                        data-orig-ida="{% if inscricao.ponto_ida_id and inscricao.status_ida != 'cancelado' %}{{ inscricao.ponto_ida_id }}{% endif %}"
+                        data-orig-volta="{% if inscricao.ponto_volta_id and inscricao.status_volta != 'cancelado' %}{{ inscricao.ponto_volta_id }}{% endif %}"
                         class="w-full py-4 rounded-2xl text-sm font-bold text-white transition-all active:scale-[0.97]" style="background: linear-gradient(135deg, #10B981, #059669); opacity: 0.3; pointer-events: none;">
                     Salvar alterações
                 </button>
@@ -163,6 +181,11 @@
 
 <style>
 .safe-pb { padding-bottom: env(safe-area-inset-bottom, 20px); }
+@keyframes bounceIn { 0% { transform: scale(0); opacity: 0; } 50% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes selectPulse { 0% { transform: scale(1); } 50% { transform: scale(0.95); } 100% { transform: scale(1); } }
+.animate-select { animation: selectPulse 0.2s ease-out; }
 </style>
 
 <script>
@@ -178,6 +201,8 @@ function pickPonto(el) {
     });
     // Highlight selected
     el.setAttribute('data-selected', 'true');
+    el.classList.add('animate-select');
+    setTimeout(function() { el.classList.remove('animate-select'); }, 200);
     if (val === '') {
         el.style.borderColor = 'rgba(239,68,68,0.4)';
         el.style.background = 'rgba(239,68,68,0.06)';
@@ -227,7 +252,7 @@ function updateConfirmButtons() {
     }
 }
 
-// Validate on submit
+// Validate on submit + show success animation
 (function() {
     var form = document.getElementById('inscricao-form');
     if (form) {
@@ -237,7 +262,12 @@ function updateConfirmButtons() {
             if (!idaDone || !voltaDone) {
                 e.preventDefault();
                 alert('Selecione uma opção para IDA e uma para VOLTA.');
+                return;
             }
+            e.preventDefault();
+            showSuccessOverlay('Inscrição confirmada!', 'confirm', function() {
+                form.submit();
+            });
         });
     }
     var mform = document.getElementById('manage-form');
@@ -250,10 +280,42 @@ function updateConfirmButtons() {
             var curVolta = document.getElementById('manage-ponto-volta').value;
             if (curIda === origIda && curVolta === origVolta) {
                 e.preventDefault();
+                return;
+            }
+            // Check if cancelling everything
+            var isCancelling = !curIda && !curVolta;
+            e.preventDefault();
+            if (isCancelling) {
+                showSuccessOverlay('Inscrição cancelada', 'wave', function() { mform.submit(); });
+            } else {
+                showSuccessOverlay('Alteração salva!', 'check', function() { mform.submit(); });
             }
         });
     }
 })();
+
+function showSuccessOverlay(text, icon, callback) {
+    var icons = {
+        'check': '<svg class="w-10 h-10" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
+        'wave': '<svg class="w-10 h-10" fill="none" stroke="#F59E0B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/></svg>',
+        'confirm': '<svg class="w-10 h-10" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+    };
+    var overlay = document.createElement('div');
+    overlay.className = 'fixed inset-0 z-[999] flex flex-col items-center justify-center';
+    overlay.style.cssText = 'background: rgba(5,5,6,0.95); backdrop-filter: blur(8px); animation: fadeIn 0.2s ease-out;';
+    overlay.innerHTML =
+        '<div style="animation: bounceIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275) both;">' +
+        '<div class="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-5" style="background: rgba(16,185,129,0.1); border: 2px solid rgba(16,185,129,0.3);">' +
+        (icons[icon] || icons['check']) +
+        '</div>' +
+        '<p class="text-lg font-bold text-white text-center">' + text + '</p>' +
+        '</div>';
+    document.body.appendChild(overlay);
+    setTimeout(function() {
+        overlay.style.animation = 'fadeOut 0.3s ease-in forwards';
+        setTimeout(callback, 300);
+    }, 1200);
+}
 
 // Hide navbar when modal is open + trigger initial button state
 (function() {

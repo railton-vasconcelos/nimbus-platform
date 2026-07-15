@@ -39,6 +39,8 @@ from .views import (
     TiposDocumentoView,
     EditarTipoDocumentoView,
     ToggleTipoDocumentoView,
+    AdminFaltasGeralView,
+    AdminEditarFaltaView,
 )
 
 app_name = 'admin_panel'
@@ -71,6 +73,8 @@ urlpatterns = [
     path('reset-semestre/', ResetSemestreView.as_view(), name='admin_reset_semestre'),
     path('faltas/<int:perfil_id>/', FaltasHistoricoView.as_view(), name='admin_faltas'),
     path('faltas/<int:falta_id>/remover/', RemoverFaltaView.as_view(), name='admin_remover_falta'),
+    path('faltas/', AdminFaltasGeralView.as_view(), name='admin_faltas_geral'),
+    path('faltas/<int:falta_id>/editar/', AdminEditarFaltaView.as_view(), name='admin_editar_falta'),
 
     # Instituições e Cursos
     path('instituicoes/', InstituicoesView.as_view(), name='admin_instituicoes'),
