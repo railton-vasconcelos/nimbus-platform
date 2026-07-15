@@ -9,6 +9,7 @@ from django.db import models, transaction
 from django.http import JsonResponse
 from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import PasswordResetView as DjangoPasswordResetView
 
 from .forms import RegisterForm, LoginForm, ProfileForm, ProfileEditForm
 from .services import save_upload
@@ -16,6 +17,21 @@ from .models import Perfil
 from attendance.services import PunishmentEngine
 
 security_logger = logging.getLogger('nimbus.security')
+logger = logging.getLogger(__name__)
+
+
+class CustomPasswordResetView(DjangoPasswordResetView):
+    """Password reset com logging para debug de envio de e-mail."""
+
+    def form_valid(self, form):
+        logger.warning("PasswordReset form_valid chamado para email: %s", form.cleaned_data.get('email'))
+        try:
+            response = super().form_valid(form)
+            logger.warning("PasswordReset e-mail enviado com sucesso")
+            return response
+        except Exception as e:
+            logger.error("PasswordReset ERRO ao enviar e-mail: %s", e, exc_info=True)
+            raise
 
 
 class AuthPageView(View):

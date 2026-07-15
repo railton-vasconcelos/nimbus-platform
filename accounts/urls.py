@@ -30,8 +30,8 @@ urlpatterns = [
     path('verificar-email/<uuid:token>/', views.VerifyEmailView.as_view(), name='verify_email'),
     path('verificar-email/enviado/', views.EmailVerificationSentView.as_view(), name='email_verification_sent'),
 
-    # Recuperação de senha (Django built-in com templates customizados)
-    path('senha/reset/', auth_views.PasswordResetView.as_view(
+    # Recuperação de senha
+    path('senha/reset/', views.CustomPasswordResetView.as_view(
         template_name='registration/password_reset_form.html',
         email_template_name='registration/password_reset_email.html',
         subject_template_name='registration/password_reset_subject.txt',
