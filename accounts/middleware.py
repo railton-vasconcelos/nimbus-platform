@@ -241,7 +241,7 @@ class CSPNonceMiddleware:
                 f"default-src 'self'; "
                 f"script-src 'self' 'nonce-{nonce}' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net; "
                 f"style-src 'self' 'unsafe-inline'; "
-                f"img-src 'self' data:; "
+                f"img-src 'self' data: blob:; "
                 f"connect-src 'self'; "
                 f"font-src 'self'; "
                 f"frame-ancestors 'none'; "

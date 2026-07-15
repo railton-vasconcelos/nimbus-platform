@@ -424,7 +424,8 @@ class ServeDocumentView(LoginRequiredMixin, View):
         content_type = self.MIME_MAP.get(ext, 'application/octet-stream')
 
         response = FileResponse(open(filepath, 'rb'), content_type=content_type)
-        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+        # Servir inline para visualização no browser (imagens e PDFs)
+        response['Content-Disposition'] = f'inline; filename="{filename}"'
         response['X-Content-Type-Options'] = 'nosniff'
         return response
 

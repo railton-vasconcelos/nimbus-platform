@@ -76,13 +76,14 @@
             </div>
             <div class="space-y-2">
                 {% for doc in documentos %}
-                <a href="{% url 'serve_document' doc.arquivo_url %}" target="_blank" class="w-full flex items-center justify-between p-3 rounded-xl transition-all active:scale-[0.98]" style="background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.12);">
+                <button onclick="openDocModal('{% url 'serve_document' doc.arquivo_url %}', '{{ doc.tipo_documento.nome }}')"
+                        class="w-full flex items-center justify-between p-3 rounded-xl transition-all active:scale-[0.98]" style="background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.12);">
                     <div class="flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="#8B5CF6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                         <span class="text-xs font-medium text-white">{{ doc.tipo_documento.nome }}</span>
                     </div>
-                    <span class="text-[10px]" style="color: #8B5CF6;">Abrir</span>
-                </a>
+                    <span class="text-[10px]" style="color: #8B5CF6;">Visualizar</span>
+                </button>
                 {% empty %}
                 <div class="p-3 rounded-xl" style="background: rgba(255,255,255,0.02);">
                     <span class="text-[11px]" style="color: #52525B;">Nenhum documento enviado</span>
@@ -208,4 +209,68 @@
 </div>
 
 <style>.safe-pb { padding-bottom: env(safe-area-inset-bottom, 16px); }</style>
+
+<!-- Document viewer modal -->
+<div id="doc-modal" class="hidden fixed inset-0 z-[300]">
+    <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="closeDocModal()"></div>
+    <div class="absolute inset-0 flex flex-col">
+        <!-- Header -->
+        <div class="flex items-center justify-between px-5 py-4 shrink-0">
+            <span id="doc-modal-title" class="text-sm font-bold text-white"></span>
+            <button onclick="closeDocModal()" class="w-9 h-9 rounded-full flex items-center justify-center" style="background: rgba(255,255,255,0.1);">
+                <svg class="w-5 h-5" fill="none" stroke="white" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <!-- Content -->
+        <div class="flex-1 flex items-center justify-center p-4 overflow-auto">
+            <div id="doc-modal-content" class="max-w-full max-h-full"></div>
+        </div>
+    </div>
+</div>
+
+<script nonce="{{ csp_nonce }}">
+function openDocModal(url, title) {
+    var modal = document.getElementById('doc-modal');
+    var content = document.getElementById('doc-modal-content');
+    var titleEl = document.getElementById('doc-modal-title');
+    titleEl.textContent = title;
+    content.innerHTML = '<p class="text-sm text-zinc-400">Carregando...</p>';
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+
+    // Fetch como blob para evitar problemas de CSP/headers
+    fetch(url, {credentials: 'same-origin'})
+        .then(function(r) {
+            var ct = r.headers.get('content-type') || '';
+            return r.blob().then(function(blob) { return {blob: blob, ct: ct}; });
+        })
+        .then(function(data) {
+            var objUrl = URL.createObjectURL(data.blob);
+            if (data.ct.startsWith('image/')) {
+                content.innerHTML = '<img src="' + objUrl + '" class="max-w-full max-h-[80vh] rounded-xl object-contain shadow-2xl" alt="' + title + '">';
+            } else if (data.ct === 'application/pdf') {
+                content.innerHTML = '<iframe src="' + objUrl + '" class="rounded-xl" style="width:90vw; height:80vh; border:none; background:white;"></iframe>';
+            } else {
+                content.innerHTML = '<p class="text-sm text-zinc-400">Formato não suportado para visualização. <a href="' + url + '" download class="text-purple-400 underline">Baixar arquivo</a></p>';
+            }
+        })
+        .catch(function() {
+            content.innerHTML = '<p class="text-sm text-red-400">Erro ao carregar documento.</p>';
+        });
+}
+
+function closeDocModal() {
+    var modal = document.getElementById('doc-modal');
+    modal.classList.add('hidden');
+    // Revogar object URLs para liberar memória
+    var imgs = document.querySelectorAll('#doc-modal-content img, #doc-modal-content iframe');
+    imgs.forEach(function(el) { if (el.src && el.src.startsWith('blob:')) URL.revokeObjectURL(el.src); });
+    document.getElementById('doc-modal-content').innerHTML = '';
+    document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeDocModal();
+});
+</script>
 {% endblock %}

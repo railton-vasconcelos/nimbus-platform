@@ -1,22 +1,43 @@
-.PHONY: build deploy migrate seed logs restart backup
+.PHONY: up down restart logs update migrate seed backup shell
 
-build:
-	docker compose build
+# Subir tudo
+up:
+	docker compose up -d --build
+	docker compose exec -T web python manage.py migrate
 
-deploy:
-	docker compose up -d
+# Parar
+down:
+	docker compose down
 
-migrate:
-	docker compose exec web python manage.py migrate
-
-seed:
-	docker compose exec web python manage.py seed
-
-logs:
-	docker compose logs -f
-
+# Restart rápido
 restart:
-	docker compose restart
+	docker compose restart web
 
+# Logs ao vivo
+logs:
+	docker compose logs -f web
+
+# Atualizar código (pull + rebuild + migrate)
+update:
+	git pull
+	docker compose up -d --build
+	docker compose exec -T web python manage.py migrate
+	docker compose exec -T web python manage.py collectstatic --noinput
+
+# Rodar migrations
+migrate:
+	docker compose exec -T web python manage.py migrate
+
+# Seed inicial
+seed:
+	docker compose exec -T web python manage.py seed
+
+# Backup do banco + uploads
 backup:
-	cp data/db.sqlite3 data/db.sqlite3.bak.$(shell date +%Y%m%d_%H%M%S)
+	@mkdir -p backups
+	tar czf backups/nimbus-$$(date +%Y%m%d-%H%M).tar.gz data/
+	@echo "✓ Backup salvo em backups/"
+
+# Shell Django
+shell:
+	docker compose exec web python manage.py shell
