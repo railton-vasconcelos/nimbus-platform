@@ -187,18 +187,8 @@ function requestPushPermission() {
     Notification.requestPermission().then(function(permission) {
         document.getElementById('push-banner').classList.add('hidden');
         if (permission === 'granted') {
-            // Register push subscription
             navigator.serviceWorker.ready.then(function(reg) {
-                var vapidKey = '{{ VAPID_PUBLIC_KEY }}';
-                if (!vapidKey) return;
-                var key = urlBase64ToUint8Array(vapidKey);
-                reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: key}).then(function(sub) {
-                    fetch('/conta/push/subscribe/', {
-                        method: 'POST',
-                        headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
-                        body: JSON.stringify(sub.toJSON())
-                    });
-                });
+                doSubscribe(reg, '{{ VAPID_PUBLIC_KEY }}');
             });
         }
     });
