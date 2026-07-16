@@ -11,6 +11,46 @@ from django.template.loader import render_to_string
 logger = logging.getLogger(__name__)
 
 
+# =============================================================================
+# Sanitização e padronização de nomes
+# =============================================================================
+
+CONECTIVOS = {'da', 'de', 'do', 'das', 'dos', 'e'}
+
+
+def format_person_name(name: str) -> str:
+    """
+    Sanitiza e padroniza nomes próprios em português.
+
+    Regras:
+    1. Remove espaços no início/fim
+    2. Colapsa múltiplos espaços internos em um só
+    3. Converte para Title Case
+    4. Força conectivos (da, de, do, das, dos, e) pra minúscula
+
+    Lida corretamente com acentos (João, André, etc.).
+    """
+    if not name:
+        return ''
+
+    # Trim + colapsar espaços
+    cleaned = ' '.join(name.split())
+
+    # Title case (funciona com acentos nativamente em Python 3)
+    titled = cleaned.lower().title()
+
+    # Forçar conectivos pra minúscula
+    words = titled.split()
+    result = []
+    for i, word in enumerate(words):
+        if i > 0 and word.lower() in CONECTIVOS:
+            result.append(word.lower())
+        else:
+            result.append(word)
+
+    return ' '.join(result)
+
+
 def save_upload(file):
     """Salva arquivo com nome UUID em UPLOAD_DIR. Retorna o filename."""
     ext = os.path.splitext(file.name)[1].lower()

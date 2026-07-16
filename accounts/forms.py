@@ -121,6 +121,14 @@ class ProfileForm(forms.Form):
             'onblur': "this.style.borderColor='#3F3F46'",
         })
     )
+
+    def clean_nome_completo(self):
+        from .services import format_person_name
+        nome = self.cleaned_data['nome_completo']
+        formatted = format_person_name(nome)
+        if not formatted or len(formatted) < 3:
+            raise forms.ValidationError('Nome deve ter pelo menos 3 caracteres.')
+        return formatted
     cpf = forms.CharField(
         max_length=14,  # com máscara: 000.000.000-00
         widget=forms.TextInput(attrs={
