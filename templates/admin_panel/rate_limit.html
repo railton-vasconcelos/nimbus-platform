@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Rate Limit — Admin{% endblock %}
+{% block content %}
+<div class="relative min-h-screen pb-28" style="background: #050506;">
+    <div class="relative z-10 px-5 pt-12">
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'admin_panel:admin_dashboard' %}" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            <div>
+                <h1 class="text-lg font-extrabold text-white">Rate Limit</h1>
+                <p class="text-[10px]" style="color: #3F3F46;">Gerenciar bloqueios por tentativas excessivas</p>
+            </div>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="rounded-xl p-3 mb-4 text-xs font-medium" style="background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.15); color: #10B981;">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Limpar tudo -->
+        <form method="post" class="mb-5" onsubmit="return confirm('Isso vai limpar TODO o cache de rate limit. Continuar?')">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="clear_all">
+            <button type="submit" class="w-full py-3 rounded-xl text-xs font-bold transition-all active:scale-[0.97]" style="background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.15); color: #EF4444;">
+                Limpar todo o cache de rate limit
+            </button>
+        </form>
+
+        <!-- Bloqueados ativos -->
+        {% if blocked_entries %}
+        <h2 class="text-sm font-bold text-white mb-3">IPs bloqueados ativamente</h2>
+        <div class="space-y-2 mb-6">
+            {% for entry in blocked_entries %}
+            <div class="flex items-center gap-3 rounded-2xl p-3.5" style="background: rgba(239,68,68,0.03); border: 1px solid rgba(239,68,68,0.1);">
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-semibold text-white font-mono">{{ entry.ip }}</p>
+                    <p class="text-[10px] mt-0.5" style="color: #52525B;">{{ entry.path }} — {{ entry.remaining_minutes }}min restante(s) — {{ entry.strikes }} strike(s)</p>
+                </div>
+                <form method="post" class="shrink-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="clear_ip">
+                    <input type="hidden" name="ip" value="{{ entry.ip }}">
+                    <button type="submit" class="px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all active:scale-90" style="background: rgba(16,185,129,0.08); color: #10B981;">
+                        Desbloquear
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- IPs conhecidos (do log) -->
+        {% if known_ips %}
+        <h2 class="text-sm font-bold text-white mb-3">IPs com histórico de rate limit</h2>
+        <div class="space-y-2">
+            {% for ip in known_ips %}
+            <div class="flex items-center gap-3 rounded-xl p-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                <p class="text-xs text-white font-mono flex-1">{{ ip }}</p>
+                <form method="post" class="shrink-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="clear_ip">
+                    <input type="hidden" name="ip" value="{{ ip }}">
+                    <button type="submit" class="px-2.5 py-1 rounded-lg text-[9px] font-bold" style="background: rgba(255,255,255,0.04); color: #A1A1AA;">
+                        Limpar
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% elif not blocked_entries %}
+        <div class="text-center py-16">
+            <svg class="w-12 h-12 mx-auto mb-3" fill="none" stroke="#1C1C1E" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+            <p class="text-xs" style="color: #3F3F46;">Nenhum bloqueio ativo no momento</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

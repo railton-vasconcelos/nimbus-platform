@@ -222,6 +222,28 @@ class RejeitarCadastroView(AdminRequiredMixin, View):
                 alvo_perfil=perfil,
             )
 
+        # Enviar email de reprovação
+        try:
+            from accounts.services import send_html_email
+            send_html_email(
+                subject='Nimbus — Cadastro reprovado',
+                template_name='emails/cadastro_reprovado.html',
+                context={
+                    'nome': perfil.nome_completo or '',
+                    'motivo': motivo_final,
+                    'login_url': settings.SITE_URL + '/conta/login/',
+                },
+                recipient_list=[perfil.user.email],
+                plain_text=(
+                    f'Olá, {perfil.nome_completo}.\n\n'
+                    f'Seu cadastro no Nimbus foi reprovado.\n'
+                    f'Motivo: {motivo_final}\n\n'
+                    f'Acesse {settings.SITE_URL}/conta/login/ para corrigir seus dados.'
+                ),
+            )
+        except Exception:
+            pass
+
         return redirect('admin_panel:admin_cadastros')
 
 
@@ -608,10 +630,11 @@ class RemoverFaltaView(AdminRequiredMixin, View):
 
 
 class AdminInscricoesView(AdminRequiredMixin, View):
-    """Lista alunos aprovados com status de inscrição + busca."""
+    """Lista alunos aprovados com status de inscrição + busca. Mostra cancelados."""
 
     def get(self, request):
         query = request.GET.get('q', '').strip()
+        filtro = request.GET.get('filtro', 'todos')  # todos, inscritos, cancelados, sem_inscricao
 
         perfis = Perfil.objects.filter(
             status_analise='aprovado'
@@ -627,14 +650,32 @@ class AdminInscricoesView(AdminRequiredMixin, View):
         perfis_with_inscricao = []
         for perfil in perfis:
             inscricao = Inscricao.objects.filter(perfil=perfil).first()
+
+            # Filtro
+            if filtro == 'inscritos':
+                if not inscricao or (inscricao.status_ida not in ('confirmado', 'lista_espera') and inscricao.status_volta not in ('confirmado', 'lista_espera')):
+                    continue
+            elif filtro == 'cancelados':
+                if not inscricao or (inscricao.status_ida != 'cancelado' and inscricao.status_volta != 'cancelado'):
+                    continue
+            elif filtro == 'sem_inscricao':
+                if inscricao:
+                    continue
+
             perfis_with_inscricao.append({
                 'perfil': perfil,
                 'inscricao': inscricao,
             })
 
+        pontos_ida = PontoEmbarque.ativos_ida()
+        pontos_volta = PontoEmbarque.ativos_volta()
+
         return render(request, 'admin_panel/inscricoes.html', {
             'perfis_with_inscricao': perfis_with_inscricao,
             'query': query,
+            'filtro': filtro,
+            'pontos_ida': pontos_ida,
+            'pontos_volta': pontos_volta,
             'show_navbar': True,
             'active_tab': 'admin',
         })
@@ -826,6 +867,16 @@ class AdminEditarCadastroView(AdminRequiredMixin, View):
         if ano_formatura:
             if not re.match(r'^\d{4}\.[12]$', ano_formatura):
                 errors.append('Ano de formatura deve estar no formato AAAA.S (ex: 2026.2)')
+
+        # Validação cruzada: ingresso não pode ser >= formatura
+        if ano_ingresso and ano_formatura and not errors:
+            try:
+                ing_parts = ano_ingresso.split('.')
+                form_parts = ano_formatura.split('.')
+                if (int(ing_parts[0]), int(ing_parts[1])) >= (int(form_parts[0]), int(form_parts[1])):
+                    errors.append('A data de formatura deve ser posterior à data de ingresso.')
+            except (ValueError, IndexError):
+                pass
 
         if errors:
             instituicoes = Instituicao.objects.filter(ativo=True).order_by('nome')
@@ -1378,3 +1429,342 @@ class AdminEditarFaltaView(AdminRequiredMixin, View):
 
         messages.success(request, 'Falta atualizada.')
         return redirect('admin_panel:admin_faltas_geral')
+
+
+class AdminRateLimitView(AdminRequiredMixin, View):
+    """GET: lista IPs bloqueados por rate limit. POST: limpar cache individual ou geral."""
+
+    def get(self, request):
+        from django.core.cache import cache
+        import os
+        from pathlib import Path
+
+        blocked_entries = []
+
+        # Scan cache directory for ratelimit entries
+        cache_dir = settings.CACHES['default'].get('LOCATION', '')
+        if cache_dir and os.path.isdir(cache_dir):
+            import glob
+            # File-based cache stores files with cache key encoded in the filename
+            # We need to inspect cache keys directly
+            pass
+
+        # Try to list known blocks by scanning common patterns
+        paths_to_check = [
+            '/conta/login/',
+            '/conta/registro/',
+            '/conta/senha/reset/',
+            '/django-admin/login/',
+        ]
+
+        # Since file-based cache doesn't support key listing easily,
+        # we check known IPs from security logs or scan cache entries
+        # For now, scan the cache files and decode them
+        try:
+            from django.core.cache.backends.filebased import FileBasedCache
+            cache_backend = cache._cache if hasattr(cache, '_cache') else cache
+            cache_location = Path(settings.CACHES['default']['LOCATION'])
+
+            if cache_location.exists():
+                import hashlib
+                import pickle
+
+                for cache_file in cache_location.rglob('*'):
+                    if cache_file.is_file():
+                        try:
+                            with open(cache_file, 'rb') as f:
+                                content = pickle.load(f)
+                                # content is (expiry, value)
+                                if isinstance(content, tuple) and len(content) == 2:
+                                    # Try to extract key from file path
+                                    pass
+                        except Exception:
+                            continue
+        except Exception:
+            pass
+
+        # Fallback: check common IPs via cache.get with known patterns
+        # List all block keys we can find
+        import time as _time
+        known_ips = set()
+
+        # Try reading security log for recently blocked IPs
+        log_path = settings.BASE_DIR / 'data' / 'logs' / 'security.log'
+        if os.path.isfile(log_path):
+            try:
+                with open(log_path, 'r') as f:
+                    lines = f.readlines()[-200:]  # últimas 200 linhas
+                for line in lines:
+                    if 'Rate limit' in line and 'ip=' in line:
+                        # Extract IP
+                        import re
+                        match = re.search(r'ip=([^\s]+)', line)
+                        if match:
+                            known_ips.add(match.group(1))
+            except Exception:
+                pass
+
+        # Check each known IP for active blocks
+        for ip in known_ips:
+            for path in paths_to_check:
+                block_key = f'ratelimit_block:{path}:{ip}'
+                block_until = cache.get(block_key)
+                if block_until:
+                    remaining = int(block_until - _time.time())
+                    if remaining > 0:
+                        attempts_key = f'ratelimit:{path}:{ip}'
+                        strikes_key = f'ratelimit_strikes:{path}:{ip}'
+                        blocked_entries.append({
+                            'ip': ip,
+                            'path': path,
+                            'remaining_seconds': remaining,
+                            'remaining_minutes': max(1, remaining // 60),
+                            'strikes': cache.get(strikes_key, 0),
+                            'attempts': cache.get(attempts_key, 0),
+                        })
+
+        return render(request, 'admin_panel/rate_limit.html', {
+            'blocked_entries': blocked_entries,
+            'known_ips': sorted(known_ips),
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })
+
+    def post(self, request):
+        from django.core.cache import cache
+
+        action = request.POST.get('action', '')
+        ip = request.POST.get('ip', '').strip()
+
+        paths_to_check = [
+            '/conta/login/',
+            '/conta/registro/',
+            '/conta/senha/reset/',
+            '/django-admin/login/',
+            '/conta/push/subscribe/',
+        ]
+
+        if action == 'clear_all':
+            # Limpar todo o cache de rate limit
+            for path in paths_to_check:
+                # We can't enumerate all IPs, but we can clear the entire cache
+                pass
+            # Clear entire cache (rate limit is the primary user)
+            cache.clear()
+            AuditLog.objects.create(
+                executor=request.user.perfil,
+                acao=AuditLog.Acao.CONFIG_ALTERADA,
+                descricao='Cache de rate limit limpo completamente.',
+            )
+            messages.success(request, 'Cache de rate limit limpo com sucesso!')
+
+        elif action == 'clear_ip' and ip:
+            # Limpar cache para um IP específico
+            for path in paths_to_check:
+                cache.delete(f'ratelimit:{path}:{ip}')
+                cache.delete(f'ratelimit_block:{path}:{ip}')
+                cache.delete(f'ratelimit_strikes:{path}:{ip}')
+            AuditLog.objects.create(
+                executor=request.user.perfil,
+                acao=AuditLog.Acao.CONFIG_ALTERADA,
+                descricao=f'Cache de rate limit limpo para IP: {ip}',
+            )
+            messages.success(request, f'Rate limit resetado para o IP {ip}.')
+
+        return redirect('admin_panel:admin_rate_limit')
+
+
+class AdminZerarInscricaoIndividualView(AdminRequiredMixin, View):
+    """POST: zera inscrição de um perfil específico + promote next."""
+
+    def post(self, request, perfil_id):
+        perfil = get_object_or_404(Perfil, pk=perfil_id, status_analise='aprovado')
+        inscricao = Inscricao.objects.filter(perfil=perfil).first()
+
+        if not inscricao:
+            messages.warning(request, f'{perfil.nome_completo} não tem inscrição ativa.')
+            return redirect('admin_panel:admin_inscricoes')
+
+        with transaction.atomic():
+            had_ida = inscricao.status_ida == 'confirmado'
+            had_volta = inscricao.status_volta == 'confirmado'
+            inscricao.delete()
+
+            if had_ida:
+                QueueService.promote_next('ida')
+            if had_volta:
+                QueueService.promote_next('volta')
+
+            AuditLog.objects.create(
+                executor=request.user.perfil,
+                acao=AuditLog.Acao.CONFIG_ALTERADA,
+                descricao=f'Inscrição de {perfil.nome_completo} zerada individualmente.',
+                alvo_perfil=perfil,
+            )
+
+        messages.success(request, f'Inscrição de {perfil.nome_completo} removida.')
+        return redirect('admin_panel:admin_inscricoes')
+
+
+class AdminReinserirInscricaoView(AdminRequiredMixin, View):
+    """POST: reinsere aluno na fila de um trecho (vai pro final da lista)."""
+
+    def post(self, request, perfil_id):
+        perfil = get_object_or_404(Perfil, pk=perfil_id, status_analise='aprovado')
+        trecho = request.POST.get('trecho', '').strip()
+
+        if trecho not in ('ida', 'volta'):
+            messages.error(request, 'Trecho inválido.')
+            return redirect('admin_panel:admin_inscricoes')
+
+        ponto_id = request.POST.get('ponto_id', '').strip()
+        ponto = PontoEmbarque.objects.filter(pk=ponto_id).first() if ponto_id else None
+
+        if not ponto:
+            # Usar primeiro ponto ativo do trecho
+            if trecho == 'ida':
+                ponto = PontoEmbarque.ativos_ida().first()
+            else:
+                ponto = PontoEmbarque.ativos_volta().first()
+
+        if not ponto:
+            messages.error(request, 'Nenhum ponto de embarque ativo para este trecho.')
+            return redirect('admin_panel:admin_inscricoes')
+
+        now = timezone.now()
+
+        with transaction.atomic():
+            inscricao, created = Inscricao.objects.get_or_create(
+                perfil=perfil,
+                defaults={
+                    f'ponto_{trecho}': ponto,
+                    f'ordem_chegada_{trecho}': now,
+                }
+            )
+
+            if not created:
+                # Atualizar inscrição existente para o trecho
+                setattr(inscricao, f'ponto_{trecho}', ponto)
+                setattr(inscricao, f'ordem_chegada_{trecho}', now)
+                setattr(inscricao, f'status_{trecho}', '')
+                inscricao.save()
+
+            # Assign status via QueueService
+            QueueService.assign_status(inscricao, trecho)
+
+            AuditLog.objects.create(
+                executor=request.user.perfil,
+                acao=AuditLog.Acao.CONFIG_ALTERADA,
+                descricao=f'{perfil.nome_completo} reinserido na fila de {trecho.upper()} pelo admin.',
+                alvo_perfil=perfil,
+            )
+
+        messages.success(request, f'{perfil.nome_completo} reinserido na fila de {trecho.upper()}.')
+        return redirect('admin_panel:admin_inscricoes')
+
+
+class ExportarListaXLSXView(AdminRequiredMixin, View):
+    """GET: exporta lista de passageiros em XLSX com opção de trecho."""
+
+    def get(self, request):
+        from django.http import HttpResponse
+        from django.utils import timezone
+        import openpyxl
+        from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+
+        trecho = request.GET.get('trecho', 'ambos')  # ida, volta, ambos
+        formato = request.GET.get('formato', 'xlsx')
+
+        # Imprimir ambos
+        if formato == 'print':
+            inscricoes_ida = Inscricao.objects.filter(
+                status_ida='confirmado'
+            ).select_related('perfil', 'ponto_ida').order_by('ponto_ida__ordem', 'perfil__nome_civil')
+            inscricoes_volta = Inscricao.objects.filter(
+                status_volta='confirmado'
+            ).select_related('perfil', 'ponto_volta').order_by('ponto_volta__ordem', 'perfil__nome_civil')
+
+            context = {
+                'trecho': trecho,
+                'data': timezone.localtime().strftime("%d/%m/%Y %H:%M"),
+            }
+            if trecho == 'ida':
+                context['inscricoes'] = inscricoes_ida
+                context['total'] = inscricoes_ida.count()
+            elif trecho == 'volta':
+                context['inscricoes'] = inscricoes_volta
+                context['total'] = inscricoes_volta.count()
+            else:
+                context['inscricoes_ida'] = inscricoes_ida
+                context['inscricoes_volta'] = inscricoes_volta
+                context['total_ida'] = inscricoes_ida.count()
+                context['total_volta'] = inscricoes_volta.count()
+
+            return render(request, 'admin_panel/lista_print_multi.html', context)
+
+        # XLSX export
+        wb = openpyxl.Workbook()
+
+        header_font = Font(bold=True, size=11)
+        header_fill = PatternFill(start_color='10B981', end_color='10B981', fill_type='solid')
+        header_font_white = Font(bold=True, size=11, color='FFFFFF')
+        thin_border = Border(
+            left=Side(style='thin'),
+            right=Side(style='thin'),
+            top=Side(style='thin'),
+            bottom=Side(style='thin'),
+        )
+
+        def write_sheet(ws, sheet_trecho):
+            ws.title = f'{sheet_trecho.upper()}'
+            if sheet_trecho == 'ida':
+                inscricoes = Inscricao.objects.filter(
+                    status_ida='confirmado'
+                ).select_related('perfil', 'ponto_ida').order_by('ponto_ida__ordem', 'perfil__nome_civil')
+            else:
+                inscricoes = Inscricao.objects.filter(
+                    status_volta='confirmado'
+                ).select_related('perfil', 'ponto_volta').order_by('ponto_volta__ordem', 'perfil__nome_civil')
+
+            # Header
+            headers = ['Nº', 'Nome', 'Ponto de Embarque', 'Instituição']
+            for col, header in enumerate(headers, 1):
+                cell = ws.cell(row=1, column=col, value=header)
+                cell.font = header_font_white
+                cell.fill = header_fill
+                cell.alignment = Alignment(horizontal='center')
+                cell.border = thin_border
+
+            # Data
+            for i, insc in enumerate(inscricoes, 1):
+                ponto = insc.ponto_ida.nome if sheet_trecho == 'ida' else insc.ponto_volta.nome
+                ws.cell(row=i+1, column=1, value=i).border = thin_border
+                ws.cell(row=i+1, column=2, value=insc.perfil.nome_completo).border = thin_border
+                ws.cell(row=i+1, column=3, value=ponto).border = thin_border
+                ws.cell(row=i+1, column=4, value=insc.perfil.instituicao).border = thin_border
+
+            # Auto-width
+            for col in ws.columns:
+                max_length = 0
+                for cell in col:
+                    if cell.value:
+                        max_length = max(max_length, len(str(cell.value)))
+                ws.column_dimensions[col[0].column_letter].width = max_length + 2
+
+        if trecho == 'ida':
+            write_sheet(wb.active, 'ida')
+        elif trecho == 'volta':
+            write_sheet(wb.active, 'volta')
+        else:
+            write_sheet(wb.active, 'ida')
+            ws2 = wb.create_sheet()
+            write_sheet(ws2, 'volta')
+
+        # Response
+        response = HttpResponse(
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )
+        filename = f'lista_{trecho}_{timezone.localdate()}.xlsx'
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+        wb.save(response)
+        return response

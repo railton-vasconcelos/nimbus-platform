@@ -41,6 +41,10 @@ from .views import (
     ToggleTipoDocumentoView,
     AdminFaltasGeralView,
     AdminEditarFaltaView,
+    AdminRateLimitView,
+    AdminZerarInscricaoIndividualView,
+    AdminReinserirInscricaoView,
+    ExportarListaXLSXView,
 )
 
 app_name = 'admin_panel'
@@ -90,4 +94,14 @@ urlpatterns = [
     path('documentos/', TiposDocumentoView.as_view(), name='admin_tipos_documento'),
     path('documentos/<int:tipo_id>/editar/', EditarTipoDocumentoView.as_view(), name='admin_editar_tipo_doc'),
     path('documentos/<int:tipo_id>/toggle/', ToggleTipoDocumentoView.as_view(), name='admin_toggle_tipo_doc'),
+
+    # Rate Limit
+    path('rate-limit/', AdminRateLimitView.as_view(), name='admin_rate_limit'),
+
+    # Inscrição individual
+    path('inscricoes/<int:perfil_id>/zerar/', AdminZerarInscricaoIndividualView.as_view(), name='admin_zerar_inscricao_individual'),
+    path('inscricoes/<int:perfil_id>/reinserir/', AdminReinserirInscricaoView.as_view(), name='admin_reinserir_inscricao'),
+
+    # Exportar XLSX
+    path('exportar-xlsx/', ExportarListaXLSXView.as_view(), name='admin_exportar_xlsx'),
 ]

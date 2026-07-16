@@ -260,9 +260,26 @@ class ProfileForm(forms.Form):
             validate_upload(f)
         return f
 
+    def clean(self):
+        cleaned_data = super().clean()
+        ingresso = cleaned_data.get('ano_ingresso', '')
+        formatura = cleaned_data.get('ano_formatura', '')
+        if ingresso and formatura:
+            # Compara como tupla (ano, semestre) — ex: "2025.1" > "2024.2"
+            try:
+                ing_parts = ingresso.split('.')
+                form_parts = formatura.split('.')
+                ing_tuple = (int(ing_parts[0]), int(ing_parts[1]))
+                form_tuple = (int(form_parts[0]), int(form_parts[1]))
+                if ing_tuple >= form_tuple:
+                    self.add_error('ano_formatura', 'A data de formatura deve ser posterior à data de ingresso.')
+            except (ValueError, IndexError):
+                pass
+        return cleaned_data
+
 
 class ProfileEditForm(forms.Form):
-    """Formulário para edição de instituição e curso (aluno aprovado)."""
+    """Formulário para edição de dados acadêmicos (aluno aprovado)."""
 
     instituicao = forms.CharField(
         max_length=200,
@@ -284,3 +301,61 @@ class ProfileEditForm(forms.Form):
             'onblur': "this.style.borderColor='#3F3F46'",
         })
     )
+    ano_ingresso = forms.CharField(
+        max_length=6,
+        widget=forms.TextInput(attrs={
+            'placeholder': '2022.1',
+            'class': INPUT_CLASS,
+            'style': INPUT_STYLE,
+            'onfocus': "this.style.borderColor='#10B981'",
+            'onblur': "this.style.borderColor='#3F3F46'",
+            'inputmode': 'numeric',
+        })
+    )
+    ano_formatura = forms.CharField(
+        max_length=6,
+        widget=forms.TextInput(attrs={
+            'placeholder': '2026.2',
+            'class': INPUT_CLASS,
+            'style': INPUT_STYLE,
+            'onfocus': "this.style.borderColor='#10B981'",
+            'onblur': "this.style.borderColor='#3F3F46'",
+            'inputmode': 'numeric',
+        })
+    )
+
+    def clean_ano_ingresso(self):
+        value = self.cleaned_data['ano_ingresso'].strip()
+        match = re.match(r'^(\d{4})\.[12]$', value)
+        if not match:
+            raise forms.ValidationError('Formato inválido. Use AAAA.S (ex: 2022.1)')
+        year = int(match.group(1))
+        if year < 1990 or year > date.today().year:
+            raise forms.ValidationError(f'Ano deve estar entre 1990 e {date.today().year}.')
+        return value
+
+    def clean_ano_formatura(self):
+        value = self.cleaned_data['ano_formatura'].strip()
+        match = re.match(r'^(\d{4})\.[12]$', value)
+        if not match:
+            raise forms.ValidationError('Formato inválido. Use AAAA.S (ex: 2026.2)')
+        year = int(match.group(1))
+        if year < 1990 or year > date.today().year + 10:
+            raise forms.ValidationError(f'Ano deve estar entre 1990 e {date.today().year + 10}.')
+        return value
+
+    def clean(self):
+        cleaned_data = super().clean()
+        ingresso = cleaned_data.get('ano_ingresso', '')
+        formatura = cleaned_data.get('ano_formatura', '')
+        if ingresso and formatura:
+            try:
+                ing_parts = ingresso.split('.')
+                form_parts = formatura.split('.')
+                ing_tuple = (int(ing_parts[0]), int(ing_parts[1]))
+                form_tuple = (int(form_parts[0]), int(form_parts[1]))
+                if ing_tuple >= form_tuple:
+                    self.add_error('ano_formatura', 'A data de formatura deve ser posterior à data de ingresso.')
+            except (ValueError, IndexError):
+                pass
+        return cleaned_data

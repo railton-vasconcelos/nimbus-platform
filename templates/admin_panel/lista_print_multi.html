@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Passageiros — {{ trecho|upper }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; font-size: 11px; color: #111; padding: 20px; }
+        h1 { font-size: 16px; margin-bottom: 4px; }
+        .meta { color: #666; margin-bottom: 16px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+        th, td { border: 1px solid #ccc; padding: 5px 8px; text-align: left; }
+        th { background: #10B981; color: white; font-weight: bold; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        .section-title { font-size: 14px; font-weight: bold; margin: 16px 0 8px; padding: 4px 8px; background: #f0f0f0; }
+        @media print { body { padding: 0; } .no-print { display: none; } }
+    </style>
+</head>
+<body>
+    <button onclick="window.print()" class="no-print" style="margin-bottom: 12px; padding: 8px 16px; background: #10B981; color: white; border: none; border-radius: 6px; cursor: pointer;">Imprimir</button>
+
+    {% if trecho == 'ambos' %}
+        <h1>Lista de Passageiros — IDA</h1>
+        <p class="meta">Gerado em: {{ data }} | Total: {{ total_ida }} confirmados</p>
+        <table>
+            <thead><tr><th>Nº</th><th>Nome</th><th>Ponto</th></tr></thead>
+            <tbody>
+            {% for insc in inscricoes_ida %}
+            <tr><td>{{ forloop.counter }}</td><td>{{ insc.perfil.nome_completo }}</td><td>{{ insc.ponto_ida.nome }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="page-break-before: always;"></div>
+
+        <h1>Lista de Passageiros — VOLTA</h1>
+        <p class="meta">Gerado em: {{ data }} | Total: {{ total_volta }} confirmados</p>
+        <table>
+            <thead><tr><th>Nº</th><th>Nome</th><th>Ponto</th></tr></thead>
+            <tbody>
+            {% for insc in inscricoes_volta %}
+            <tr><td>{{ forloop.counter }}</td><td>{{ insc.perfil.nome_completo }}</td><td>{{ insc.ponto_volta.nome }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+    {% elif trecho == 'ida' %}
+        <h1>Lista de Passageiros — IDA</h1>
+        <p class="meta">Gerado em: {{ data }} | Total: {{ total }} confirmados</p>
+        <table>
+            <thead><tr><th>Nº</th><th>Nome</th><th>Ponto</th></tr></thead>
+            <tbody>
+            {% for insc in inscricoes %}
+            <tr><td>{{ forloop.counter }}</td><td>{{ insc.perfil.nome_completo }}</td><td>{{ insc.ponto_ida.nome }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+        <h1>Lista de Passageiros — VOLTA</h1>
+        <p class="meta">Gerado em: {{ data }} | Total: {{ total }} confirmados</p>
+        <table>
+            <thead><tr><th>Nº</th><th>Nome</th><th>Ponto</th></tr></thead>
+            <tbody>
+            {% for insc in inscricoes %}
+            <tr><td>{{ forloop.counter }}</td><td>{{ insc.perfil.nome_completo }}</td><td>{{ insc.ponto_volta.nome }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <script>window.onload = function() { window.print(); }</script>
+</body>
+</html>

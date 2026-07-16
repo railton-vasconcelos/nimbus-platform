@@ -20,7 +20,7 @@
                     <p class="text-[10px]" style="color: #3F3F46;">Gerenciar vagas semanais</p>
                 </div>
             </div>
-            <!-- Zerar -->
+            <!-- Zerar todas -->
             <form method="post" action="{% url 'admin_panel:admin_zerar_inscricoes' %}" onsubmit="return confirm('ATENÇÃO: Isso apaga TODAS as inscrições da semana. Confirmar?')">
                 {% csrf_token %}
                 <button type="submit" class="w-9 h-9 rounded-xl flex items-center justify-center transition-all active:scale-90" style="background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.15);" title="Zerar lista">
@@ -37,9 +37,18 @@
         {% endfor %}
         {% endif %}
 
+        <!-- Filtros -->
+        <div class="flex gap-2 mb-4 overflow-x-auto">
+            <a href="?filtro=todos{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap {% if filtro == 'todos' %}text-white{% endif %}" style="{% if filtro == 'todos' %}background: rgba(59,130,246,0.15); color: #3B82F6;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Todos</a>
+            <a href="?filtro=inscritos{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'inscritos' %}background: rgba(16,185,129,0.15); color: #10B981;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Inscritos</a>
+            <a href="?filtro=cancelados{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'cancelados' %}background: rgba(239,68,68,0.15); color: #EF4444;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Cancelados</a>
+            <a href="?filtro=sem_inscricao{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'sem_inscricao' %}background: rgba(139,92,246,0.15); color: #8B5CF6;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Sem inscrição</a>
+        </div>
+
         <!-- Search -->
         <div class="mb-5">
             <form method="get" class="relative">
+                <input type="hidden" name="filtro" value="{{ filtro }}">
                 <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" fill="none" stroke="#3F3F46" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
                 <input type="text" name="q" value="{{ query }}" placeholder="Buscar aluno..."
                        class="w-full rounded-xl pl-10 pr-4 py-3 text-xs outline-none"
@@ -50,35 +59,77 @@
         <!-- List -->
         <div class="space-y-2">
             {% for item in perfis_with_inscricao %}
-            <div class="flex items-center gap-3 rounded-2xl p-3.5" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
-                <!-- Avatar -->
-                <div class="w-9 h-9 rounded-lg flex items-center justify-center text-[10px] font-bold shrink-0" style="background: rgba(59,130,246,0.08); color: #3B82F6;">
-                    {{ item.perfil.nome_completo.0 }}
-                </div>
-                <!-- Info -->
-                <div class="flex-1 min-w-0">
-                    <p class="text-[12px] font-semibold text-white truncate">{{ item.perfil.nome_completo }}</p>
-                    {% if item.inscricao %}
-                    <div class="flex items-center gap-2 mt-0.5">
-                        {% if item.inscricao.status_ida %}
-                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded" style="background: {% if item.inscricao.status_ida == 'confirmado' %}rgba(16,185,129,0.1); color: #10B981;{% else %}rgba(251,191,36,0.1); color: #FBBF24;{% endif %}">IDA</span>
-                        {% endif %}
-                        {% if item.inscricao.status_volta %}
-                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded" style="background: {% if item.inscricao.status_volta == 'confirmado' %}rgba(16,185,129,0.1); color: #10B981;{% else %}rgba(251,191,36,0.1); color: #FBBF24;{% endif %}">VOLTA</span>
+            <div class="rounded-2xl p-3.5" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                <div class="flex items-center gap-3">
+                    <!-- Avatar -->
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center text-[10px] font-bold shrink-0" style="background: rgba(59,130,246,0.08); color: #3B82F6;">
+                        {{ item.perfil.nome_completo.0 }}
+                    </div>
+                    <!-- Info -->
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[12px] font-semibold text-white truncate">{{ item.perfil.nome_completo }}</p>
+                        {% if item.inscricao %}
+                        <div class="flex items-center gap-2 mt-0.5">
+                            {% if item.inscricao.status_ida %}
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded" style="background: {% if item.inscricao.status_ida == 'confirmado' %}rgba(16,185,129,0.1); color: #10B981;{% elif item.inscricao.status_ida == 'cancelado' %}rgba(239,68,68,0.1); color: #EF4444;{% else %}rgba(251,191,36,0.1); color: #FBBF24;{% endif %}">IDA {% if item.inscricao.status_ida == 'cancelado' %}✗{% endif %}</span>
+                            {% endif %}
+                            {% if item.inscricao.status_volta %}
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded" style="background: {% if item.inscricao.status_volta == 'confirmado' %}rgba(16,185,129,0.1); color: #10B981;{% elif item.inscricao.status_volta == 'cancelado' %}rgba(239,68,68,0.1); color: #EF4444;{% else %}rgba(251,191,36,0.1); color: #FBBF24;{% endif %}">VOLTA {% if item.inscricao.status_volta == 'cancelado' %}✗{% endif %}</span>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <p class="text-[10px]" style="color: #52525B;">Sem inscrição</p>
                         {% endif %}
                     </div>
-                    {% else %}
-                    <p class="text-[10px]" style="color: #27272A;">Sem inscrição</p>
+                    <!-- Actions -->
+                    <div class="flex items-center gap-1 shrink-0">
+                        <a href="{% url 'admin_panel:admin_editar_inscricao' item.perfil.pk %}" class="w-7 h-7 rounded-lg flex items-center justify-center transition-all active:scale-90" style="background: rgba(255,255,255,0.04);" title="Editar">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        </a>
+                        {% if item.inscricao %}
+                        <form method="post" action="{% url 'admin_panel:admin_zerar_inscricao_individual' item.perfil.pk %}" onsubmit="return confirm('Zerar inscrição de {{ item.perfil.nome_completo }}?')">
+                            {% csrf_token %}
+                            <button type="submit" class="w-7 h-7 rounded-lg flex items-center justify-center transition-all active:scale-90" style="background: rgba(239,68,68,0.06);" title="Zerar inscrição">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Reinserir buttons (para cancelados ou sem inscrição) -->
+                {% if not item.inscricao or item.inscricao.status_ida == 'cancelado' or item.inscricao.status_volta == 'cancelado' or item.inscricao.status_ida == '' or item.inscricao.status_volta == '' %}
+                <div class="flex gap-2 mt-2 pt-2" style="border-top: 1px solid rgba(255,255,255,0.04);">
+                    {% if not item.inscricao or item.inscricao.status_ida == 'cancelado' or item.inscricao.status_ida == '' %}
+                    <form method="post" action="{% url 'admin_panel:admin_reinserir_inscricao' item.perfil.pk %}" class="flex-1">
+                        {% csrf_token %}
+                        <input type="hidden" name="trecho" value="ida">
+                        <select name="ponto_id" class="hidden">
+                            {% for p in pontos_ida %}<option value="{{ p.pk }}">{{ p.nome }}</option>{% endfor %}
+                        </select>
+                        <button type="submit" class="w-full py-1.5 rounded-lg text-[9px] font-bold transition-all active:scale-95" style="background: rgba(16,185,129,0.06); color: #10B981;">
+                            + Reinserir IDA
+                        </button>
+                    </form>
+                    {% endif %}
+                    {% if not item.inscricao or item.inscricao.status_volta == 'cancelado' or item.inscricao.status_volta == '' %}
+                    <form method="post" action="{% url 'admin_panel:admin_reinserir_inscricao' item.perfil.pk %}" class="flex-1">
+                        {% csrf_token %}
+                        <input type="hidden" name="trecho" value="volta">
+                        <select name="ponto_id" class="hidden">
+                            {% for p in pontos_volta %}<option value="{{ p.pk }}">{{ p.nome }}</option>{% endfor %}
+                        </select>
+                        <button type="submit" class="w-full py-1.5 rounded-lg text-[9px] font-bold transition-all active:scale-95" style="background: rgba(59,130,246,0.06); color: #3B82F6;">
+                            + Reinserir VOLTA
+                        </button>
+                    </form>
                     {% endif %}
                 </div>
-                <!-- Action -->
-                <a href="{% url 'admin_panel:admin_editar_inscricao' item.perfil.pk %}" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-all active:scale-90" style="background: rgba(255,255,255,0.04);">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                </a>
+                {% endif %}
             </div>
             {% empty %}
             <div class="text-center py-16">
-                <p class="text-xs" style="color: #27272A;">Nenhum aluno aprovado encontrado</p>
+                <p class="text-xs" style="color: #27272A;">Nenhum aluno encontrado</p>
             </div>
             {% endfor %}
         </div>

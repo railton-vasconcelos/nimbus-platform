@@ -483,7 +483,7 @@ class ServeDocumentView(LoginRequiredMixin, View):
 
 
 class ProfileEditView(LoginRequiredMixin, View):
-    """Edição de instituição e curso via HTMX (não altera status_analise)."""
+    """Edição de dados acadêmicos via HTMX (não altera status_analise)."""
 
     def get(self, request):
         perfil = request.user.perfil
@@ -494,6 +494,8 @@ class ProfileEditView(LoginRequiredMixin, View):
         form = ProfileEditForm(initial={
             'instituicao': perfil.instituicao,
             'curso': perfil.curso,
+            'ano_ingresso': perfil.ano_ingresso,
+            'ano_formatura': perfil.ano_formatura,
         })
         return render(request, 'accounts/partials/profile_edit_form.html', {
             'form': form,
@@ -509,7 +511,9 @@ class ProfileEditView(LoginRequiredMixin, View):
         if form.is_valid():
             perfil.instituicao = form.cleaned_data['instituicao']
             perfil.curso = form.cleaned_data['curso']
-            perfil.save(update_fields=['instituicao', 'curso', 'updated_at'])
+            perfil.ano_ingresso = form.cleaned_data['ano_ingresso']
+            perfil.ano_formatura = form.cleaned_data['ano_formatura']
+            perfil.save(update_fields=['instituicao', 'curso', 'ano_ingresso', 'ano_formatura', 'updated_at'])
 
             return render(request, 'accounts/partials/profile_academic_section.html', {
                 'perfil': perfil,

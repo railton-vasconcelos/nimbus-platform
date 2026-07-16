@@ -1,0 +1,33 @@
+{% extends "emails/_base_email.html" %}
+{% block content %}
+<tr>
+    <td style="padding: 32px 24px;">
+        <h1 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #FFFFFF;">
+            Cadastro reprovado
+        </h1>
+        <p style="margin: 0 0 12px; font-size: 14px; color: #A1A1AA; line-height: 1.6;">
+            Olá{% if nome %}, {{ nome }}{% endif %}.
+        </p>
+        <p style="margin: 0 0 16px; font-size: 14px; color: #A1A1AA; line-height: 1.6;">
+            Infelizmente seu cadastro no Nimbus foi reprovado. Veja o motivo abaixo:
+        </p>
+        <div style="background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); border-radius: 12px; padding: 16px; margin-bottom: 24px;">
+            <p style="margin: 0; font-size: 13px; color: #FCA5A5; line-height: 1.5;">
+                {{ motivo }}
+            </p>
+        </div>
+        <p style="margin: 0 0 24px; font-size: 14px; color: #A1A1AA; line-height: 1.6;">
+            Você pode corrigir seus dados acessando o sistema pelo link abaixo. Após as correções, seu cadastro será reanalisado.
+        </p>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 0 auto;">
+            <tr>
+                <td style="border-radius: 12px; background: #10B981;">
+                    <a href="{{ login_url }}" target="_blank" style="display: inline-block; padding: 14px 32px; font-size: 14px; font-weight: 700; color: #FFFFFF; text-decoration: none;">
+                        Acessar o Nimbus
+                    </a>
+                </td>
+            </tr>
+        </table>
+    </td>
+</tr>
+{% endblock %}
