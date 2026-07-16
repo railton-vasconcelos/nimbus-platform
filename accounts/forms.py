@@ -113,8 +113,22 @@ class ProfileForm(forms.Form):
 
     nome_completo = forms.CharField(
         max_length=150,
+        label='Nome Civil',
         widget=forms.TextInput(attrs={
             'placeholder': 'Digite como está no documento.',
+            'class': INPUT_CLASS,
+            'style': INPUT_STYLE,
+            'onfocus': "this.style.borderColor='#10B981'",
+            'onblur': "this.style.borderColor='#3F3F46'",
+        })
+    )
+
+    nome_social = forms.CharField(
+        max_length=150,
+        required=False,
+        label='Nome Social (opcional)',
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Como prefere ser chamado(a)',
             'class': INPUT_CLASS,
             'style': INPUT_STYLE,
             'onfocus': "this.style.borderColor='#10B981'",
@@ -128,6 +142,16 @@ class ProfileForm(forms.Form):
         formatted = format_person_name(nome)
         if not formatted or len(formatted) < 3:
             raise forms.ValidationError('Nome deve ter pelo menos 3 caracteres.')
+        return formatted
+
+    def clean_nome_social(self):
+        from .services import format_person_name
+        nome = self.cleaned_data.get('nome_social', '').strip()
+        if not nome:
+            return ''
+        formatted = format_person_name(nome)
+        if len(formatted) < 2:
+            raise forms.ValidationError('Nome social deve ter pelo menos 2 caracteres.')
         return formatted
     cpf = forms.CharField(
         max_length=14,  # com máscara: 000.000.000-00

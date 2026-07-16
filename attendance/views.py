@@ -19,15 +19,15 @@ def _get_chamada_queryset(trecho, ponto_filter=None, busca=''):
         if ponto_filter:
             qs = qs.filter(ponto_volta_id__in=ponto_filter)
         if busca:
-            qs = qs.filter(perfil__nome_completo__icontains=busca)
-        return qs.order_by('ponto_volta__ordem', 'perfil__nome_completo')
+            qs = qs.filter(perfil__nome_civil__icontains=busca)
+        return qs.order_by('ponto_volta__ordem', 'perfil__nome_civil')
     else:
         qs = Inscricao.objects.filter(status_ida='confirmado').select_related('perfil', 'ponto_ida')
         if ponto_filter:
             qs = qs.filter(ponto_ida_id__in=ponto_filter)
         if busca:
-            qs = qs.filter(perfil__nome_completo__icontains=busca)
-        return qs.order_by('ponto_ida__ordem', 'perfil__nome_completo')
+            qs = qs.filter(perfil__nome_civil__icontains=busca)
+        return qs.order_by('ponto_ida__ordem', 'perfil__nome_civil')
 
 
 def _get_chamada_counters(passageiros, chamadas_existentes):

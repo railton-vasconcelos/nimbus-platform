@@ -116,7 +116,7 @@ class CadastrosSearchFragment(AdminRequiredMixin, View):
 
         if query:
             perfis = perfis.filter(
-                Q(nome_completo__icontains=query) |
+                Q(nome_civil__icontains=query) |
                 Q(user__email__icontains=query)
             )
 
@@ -231,7 +231,7 @@ class RolesView(AdminRequiredMixin, View):
     def get(self, request):
         perfis = Perfil.objects.filter(
             status_analise='aprovado'
-        ).select_related('user').order_by('nome_completo')
+        ).select_related('user').order_by('nome_civil')
 
         return render(request, 'admin_panel/roles.html', {
             'perfis': perfis,
@@ -248,11 +248,11 @@ class RolesSearchFragment(AdminRequiredMixin, View):
 
         perfis = Perfil.objects.filter(
             status_analise='aprovado'
-        ).select_related('user').order_by('nome_completo')
+        ).select_related('user').order_by('nome_civil')
 
         if query:
             perfis = perfis.filter(
-                Q(nome_completo__icontains=query) |
+                Q(nome_civil__icontains=query) |
                 Q(user__email__icontains=query)
             )
 
@@ -615,11 +615,11 @@ class AdminInscricoesView(AdminRequiredMixin, View):
 
         perfis = Perfil.objects.filter(
             status_analise='aprovado'
-        ).select_related('user').order_by('nome_completo')
+        ).select_related('user').order_by('nome_civil')
 
         if query:
             perfis = perfis.filter(
-                Q(nome_completo__icontains=query) |
+                Q(nome_civil__icontains=query) |
                 Q(user__email__icontains=query)
             )
 
@@ -849,7 +849,7 @@ class AdminEditarCadastroView(AdminRequiredMixin, View):
             perfil.ano_ingresso = ano_ingresso
             perfil.ano_formatura = ano_formatura
             perfil.save(update_fields=[
-                'nome_completo', 'cpf', 'instituicao', 'curso',
+                'nome_civil', 'cpf', 'instituicao', 'curso',
                 'ano_ingresso', 'ano_formatura', 'updated_at'
             ])
 
@@ -1103,11 +1103,11 @@ class ExportarListaPDFView(AdminRequiredMixin, View):
         if trecho == 'volta':
             inscricoes = Inscricao.objects.filter(
                 status_volta='confirmado'
-            ).select_related('perfil', 'ponto_volta').order_by('ponto_volta__ordem', 'perfil__nome_completo')
+            ).select_related('perfil', 'ponto_volta').order_by('ponto_volta__ordem', 'perfil__nome_civil')
         else:
             inscricoes = Inscricao.objects.filter(
                 status_ida='confirmado'
-            ).select_related('perfil', 'ponto_ida').order_by('ponto_ida__ordem', 'perfil__nome_completo')
+            ).select_related('perfil', 'ponto_ida').order_by('ponto_ida__ordem', 'perfil__nome_civil')
 
         if formato == 'print':
             return render(request, 'admin_panel/lista_print.html', {
@@ -1324,7 +1324,7 @@ class AdminFaltasGeralView(AdminRequiredMixin, View):
 
         if query:
             qs = qs.filter(
-                Q(perfil__nome_completo__icontains=query) |
+                Q(perfil__nome_civil__icontains=query) |
                 Q(perfil__user__email__icontains=query)
             )
 

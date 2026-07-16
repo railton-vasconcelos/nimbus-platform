@@ -224,8 +224,10 @@ class OnboardingView(LoginRequiredMixin, View):
         perfil = request.user.perfil
         # Pré-preenche se tem dados (caso de reenvio)
         initial = {}
-        if perfil.nome_completo:
-            initial['nome_completo'] = perfil.nome_completo
+        if perfil.nome_civil:
+            initial['nome_completo'] = perfil.nome_civil
+        if perfil.nome_social:
+            initial['nome_social'] = perfil.nome_social
         if perfil.cpf:
             # Formata CPF com máscara para exibição
             cpf = perfil.cpf
@@ -299,6 +301,7 @@ class OnboardingView(LoginRequiredMixin, View):
 
             # Salva dados
             perfil.nome_completo = form.cleaned_data['nome_completo']
+            perfil.nome_social = form.cleaned_data.get('nome_social', '')
             perfil.cpf = cpf_clean
             perfil.instituicao = form.cleaned_data['instituicao']
             perfil.curso = form.cleaned_data['curso']

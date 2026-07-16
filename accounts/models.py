@@ -25,7 +25,8 @@ class Perfil(models.Model):
     )
 
     # Dados pessoais
-    nome_completo = models.CharField(max_length=150, blank=True)
+    nome_civil = models.CharField(max_length=150, blank=True, help_text="Nome conforme documento oficial")
+    nome_social = models.CharField(max_length=150, blank=True, help_text="Nome pelo qual a pessoa prefere ser chamada (opcional)")
     cpf = models.CharField(max_length=11, unique=True, blank=True, null=True)
 
     # Dados acadêmicos
@@ -59,14 +60,34 @@ class Perfil(models.Model):
         verbose_name_plural = 'Perfis'
 
     def __str__(self):
-        return self.nome_completo or self.user.email
+        return self.display_name or self.user.email
+
+    @property
+    def display_name(self):
+        """
+        Nome de exibição: retorna nome_social se preenchido, senão nome_civil.
+        Usado em todas as interfaces voltadas ao usuário.
+        """
+        if self.nome_social and self.nome_social.strip():
+            return self.nome_social
+        return self.nome_civil
+
+    @property
+    def nome_completo(self):
+        """Alias de retrocompatibilidade — retorna display_name."""
+        return self.display_name
+
+    @nome_completo.setter
+    def nome_completo(self, value):
+        """Setter de retrocompatibilidade — grava em nome_civil."""
+        self.nome_civil = value
 
     @property
     def is_complete(self):
         """Verifica se todos os campos obrigatórios estão preenchidos, incluindo documentos dinâmicos."""
         # Campos básicos
         if not all([
-            self.nome_completo,
+            self.nome_civil,
             self.cpf,
             self.instituicao,
             self.curso,

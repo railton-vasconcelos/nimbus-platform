@@ -341,7 +341,7 @@ class PassageirosView(LoginRequiredMixin, View):
                 status_volta__in=['confirmado', 'lista_espera']
             ).select_related('perfil', 'ponto_volta')
             if busca:
-                qs = qs.filter(perfil__nome_completo__icontains=busca)
+                qs = qs.filter(perfil__nome_civil__icontains=busca)
             if ponto_filter:
                 qs = qs.filter(ponto_volta_id__in=ponto_filter)
             passageiros = qs.order_by('ordem_chegada_volta', 'id')
@@ -370,7 +370,7 @@ class PassageirosView(LoginRequiredMixin, View):
                 status_ida__in=['confirmado', 'lista_espera']
             ).select_related('perfil', 'ponto_ida')
             if busca:
-                qs = qs.filter(perfil__nome_completo__icontains=busca)
+                qs = qs.filter(perfil__nome_civil__icontains=busca)
             if ponto_filter:
                 qs = qs.filter(ponto_ida_id__in=ponto_filter)
             passageiros = qs.order_by('ordem_chegada_ida', 'id')
