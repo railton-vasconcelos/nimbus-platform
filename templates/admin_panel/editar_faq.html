@@ -1,5 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Editar FAQ — Admin{% endblock %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+.faq-md h1, .faq-md h2, .faq-md h3 { color: #fff; font-weight: 700; margin-top: 16px; margin-bottom: 8px; }
+.faq-md h1 { font-size: 18px; }
+.faq-md h2 { font-size: 16px; }
+.faq-md h3 { font-size: 15px; }
+.faq-md p { margin-bottom: 12px; line-height: 1.7; font-size: 14px; }
+.faq-md ul, .faq-md ol { padding-left: 20px; margin-bottom: 12px; }
+.faq-md li { margin-bottom: 8px; line-height: 1.6; font-size: 14px; }
+.faq-md strong { color: #e4e4e7; font-weight: 600; }
+.faq-md em { font-style: italic; }
+.faq-md a { color: #10B981; text-decoration: underline; }
+.faq-md blockquote { border-left: 3px solid #10B981; padding: 10px 14px; margin: 14px 0; background: rgba(16,185,129,0.04); border-radius: 0 8px 8px 0; font-size: 14px; }
+.faq-md blockquote p { margin-bottom: 0; }
+.faq-md hr { border: none; border-top: 1px solid rgba(255,255,255,0.08); margin: 20px 0; }
+.faq-md code { background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+</style>
+{% endblock %}
 {% block content %}
 <div class="relative min-h-screen pb-28" style="background: #050506;">
     <div class="relative z-10 px-5 pt-12 max-w-lg mx-auto">
@@ -34,6 +53,12 @@
                 </div>
                 <textarea id="edit-ta" name="conteudo" required rows="10" class="w-full rounded-xl px-4 py-3 text-xs outline-none resize-y font-mono" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white; min-height: 150px;">{{ faq.conteudo }}</textarea>
             </div>
+            <!-- Preview toggle -->
+            <button type="button" onclick="togglePreview()" class="w-full py-2 rounded-xl text-xs font-medium" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">Visualizar preview</button>
+            <div id="preview-panel" class="hidden rounded-xl p-4 overflow-auto" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); max-height: 400px;">
+                <p class="text-[10px] font-bold mb-2" style="color: #52525B;">PREVIEW</p>
+                <div id="preview-content" class="faq-md text-sm leading-relaxed" style="color: #A1A1AA;"></div>
+            </div>
             <label class="flex items-center gap-2">
                 <input type="checkbox" name="ativo" {% if faq.ativo %}checked{% endif %} style="accent-color: #10B981;">
                 <span class="text-xs text-white">Ativo (visível no guia)</span>
@@ -52,6 +77,22 @@ function insertTag(taId, open, close) {
     ta.value = text.substring(0, start) + open + selected + close + text.substring(end);
     ta.focus();
     ta.selectionStart = ta.selectionEnd = start + open.length + selected.length + close.length;
+}
+
+function togglePreview() {
+    var panel = document.getElementById('preview-panel');
+    var content = document.getElementById('preview-content');
+    var ta = document.getElementById('edit-ta');
+    if (panel.classList.contains('hidden')) {
+        if (typeof marked !== 'undefined' && ta.value.trim()) {
+            content.innerHTML = marked.parse(ta.value);
+        } else {
+            content.innerHTML = '<p style="color:#52525B;">Digite algo no campo de conteúdo.</p>';
+        }
+        panel.classList.remove('hidden');
+    } else {
+        panel.classList.add('hidden');
+    }
 }
 </script>
 {% endblock %}
