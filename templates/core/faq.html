@@ -44,7 +44,7 @@
                 </button>
                 <div class="faq-content hidden">
                     <div class="px-4 pb-4 pl-[60px]">
-                        <div class="faq-markdown text-[12px] leading-relaxed" style="color: #A1A1AA;" data-content="{{ faq.conteudo|escapejs }}"></div>
+                        <div class="faq-markdown text-[12px] leading-relaxed" style="color: #A1A1AA;">{{ faq.conteudo|linebreaksbr }}</div>
                     </div>
                 </div>
             </div>
@@ -92,11 +92,11 @@ function toggleFaq(btn) {
 
 // Render markdown content
 document.querySelectorAll('.faq-markdown').forEach(function(el) {
-    var raw = el.getAttribute('data-content');
-    if (raw && typeof marked !== 'undefined') {
+    var html = el.innerHTML;
+    if (html && typeof marked !== 'undefined') {
+        // Convert <br> back to newlines for markdown parsing
+        var raw = html.replace(/<br\s*\/?>/gi, '\n').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
         el.innerHTML = marked.parse(raw);
-    } else if (raw) {
-        el.innerHTML = raw.replace(/\n/g, '<br>');
     }
 });
 </script>
