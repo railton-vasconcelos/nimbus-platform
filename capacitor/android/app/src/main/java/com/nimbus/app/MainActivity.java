@@ -16,7 +16,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onPause() {
+    public void onPause() {
         super.onPause();
         // Força persistência dos cookies em disco antes do Android matar o processo
         CookieManager.getInstance().flush();
