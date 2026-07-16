@@ -6,8 +6,12 @@ services:
     volumes:
       - ./data:/app/data
       - ./data/logs:/app/data/logs
+      - ./staticfiles:/app/staticfiles
     expose:
       - "8000"
+    command: >
+      sh -c "python manage.py collectstatic --noinput &&
+             gunicorn nimbus.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120 --access-logfile - --error-logfile -"
 
   caddy:
     image: caddy:2-alpine
