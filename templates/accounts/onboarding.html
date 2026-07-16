@@ -74,6 +74,18 @@
                                onblur="this.style.borderColor='rgba(255,255,255,0.08)'">
                         {% if form.cpf.errors %}<p class="text-[10px] mt-1 pl-1" style="color: #EF4444;">{{ form.cpf.errors.0 }}</p>{% endif %}
                     </div>
+                    <div>
+                        <label class="block text-[10px] font-medium mb-1.5" style="color: #52525B;">WhatsApp <span style="color: #EF4444;">*</span></label>
+                        <input type="text" name="whatsapp" required maxlength="15" inputmode="tel"
+                               id="whatsapp-input"
+                               placeholder="(85) 99999-8888"
+                               value="{{ form.whatsapp.value|default:'' }}"
+                               class="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all"
+                               style="background: rgba(255,255,255,0.03); border: 1.5px solid {% if form.whatsapp.errors %}rgba(239,68,68,0.5){% else %}rgba(255,255,255,0.08){% endif %}; color: white;"
+                               onfocus="this.style.borderColor='rgba(16,185,129,0.4)'"
+                               onblur="this.style.borderColor='rgba(255,255,255,0.08)'">
+                        {% if form.whatsapp.errors %}<p class="text-[10px] mt-1 pl-1" style="color: #EF4444;">{{ form.whatsapp.errors.0 }}</p>{% endif %}
+                    </div>
                 </div>
             </div>
 
@@ -216,6 +228,18 @@ document.querySelectorAll('input[type="file"][id^="doc-input-"]').forEach(functi
         if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
         else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
         else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+        e.target.value = v;
+    });
+})();
+
+// WhatsApp mask
+(function() {
+    var wpp = document.getElementById('whatsapp-input');
+    if (!wpp) return;
+    wpp.addEventListener('input', function(e) {
+        var v = e.target.value.replace(/\D/g, '').slice(0, 11);
+        if (v.length > 6) v = v.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+        else if (v.length > 2) v = v.replace(/(\d{2})(\d{0,5})/, '($1) $2');
         e.target.value = v;
     });
 })();
