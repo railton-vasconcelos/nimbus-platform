@@ -102,6 +102,26 @@
             </div>
         </div>
 
+        {% elif modo_ferias %}
+        <!-- Modo Férias -->
+        <div class="rounded-3xl p-6 mt-2" style="background: linear-gradient(160deg, rgba(59,130,246,0.06) 0%, rgba(0,0,0,0.5) 100%); border: 1px solid rgba(59,130,246,0.2);">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="w-14 h-14 rounded-2xl flex items-center justify-center" style="background: rgba(59,130,246,0.1);">
+                    <svg class="w-7 h-7" fill="none" stroke="#60A5FA" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </div>
+                <div>
+                    <p class="text-base font-bold" style="color: #93C5FD;">Período de férias</p>
+                    <p class="text-xs mt-0.5" style="color: #52525B;">As inscrições estão pausadas</p>
+                </div>
+            </div>
+            {% if ferias_retorno %}
+            <div class="rounded-xl p-4 text-center" style="background: rgba(0,0,0,0.3);">
+                <p class="text-[10px] uppercase tracking-wider mb-1" style="color: #52525B;">Previsão de retorno</p>
+                <p class="text-lg font-black" style="color: #60A5FA;">{{ ferias_retorno|date:"d/m/Y" }}</p>
+            </div>
+            {% endif %}
+        </div>
+
         {% else %}
         <div id="status-panel" hx-get="/htmx/status-panel/" hx-trigger="every 15s" hx-swap="innerHTML transition:false">
             {% include 'core/partials/status_panel_with_modals.html' %}

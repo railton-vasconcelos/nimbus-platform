@@ -13,6 +13,10 @@ class TimeWindowEngine:
         if not config:
             return False
 
+        # Modo férias tem prioridade máxima
+        if config.modo_ferias:
+            return False
+
         # Override manual tem prioridade absoluta
         if config.override_janela == 'aberto':
             return True

@@ -515,6 +515,18 @@ class ConfigView(AdminRequiredMixin, View):
             if not request.FILES.get('favicon') and config and config.favicon:
                 new_config.favicon = config.favicon
 
+            # Modo férias (não está no ModelForm, tratamos manualmente)
+            new_config.modo_ferias = request.POST.get('modo_ferias') == 'on'
+            ferias_retorno = request.POST.get('ferias_retorno', '').strip()
+            if ferias_retorno:
+                from datetime import datetime as dt
+                try:
+                    new_config.ferias_retorno = dt.strptime(ferias_retorno, '%Y-%m-%d').date()
+                except ValueError:
+                    new_config.ferias_retorno = None
+            else:
+                new_config.ferias_retorno = None
+
             new_config.save()
 
             new_capacidade = new_config.capacidade

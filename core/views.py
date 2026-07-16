@@ -136,6 +136,8 @@ class DashboardView(LoginRequiredMixin, View):
             'alerta_lotacao_ida': alerta_lotacao_ida,
             'alerta_lotacao_volta': alerta_lotacao_volta,
             'informes_nao_lidos': informes_recentes,
+            'modo_ferias': config.modo_ferias if config else False,
+            'ferias_retorno': config.ferias_retorno if config else None,
             'show_navbar': True,
             'active_tab': 'ticket',
         }

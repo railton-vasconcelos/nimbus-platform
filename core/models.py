@@ -106,6 +106,16 @@ class ConfiguracaoOnibus(models.Model):
         help_text="Força abertura/fechamento manual do formulário, ignorando horários"
     )
 
+    # Modo férias — fecha tudo e exibe data de retorno
+    modo_ferias = models.BooleanField(
+        default=False,
+        help_text="Quando ativo, o formulário fica fechado e exibe a data de retorno"
+    )
+    ferias_retorno = models.DateField(
+        null=True, blank=True,
+        help_text="Data prevista para reabertura do sistema após as férias"
+    )
+
     # Identidade visual (logo e favicon customizáveis)
     logo = models.ImageField(
         upload_to='branding/', blank=True, null=True,

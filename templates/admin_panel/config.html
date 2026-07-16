@@ -73,6 +73,37 @@
         <form method="post" enctype="multipart/form-data" class="space-y-4">
             {% csrf_token %}
 
+            <!-- Modo Férias -->
+            <section class="rounded-2xl p-5" style="background: {% if form.instance.modo_ferias %}rgba(59,130,246,0.04); border: 1px solid rgba(59,130,246,0.2);{% else %}rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);{% endif %}">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(59,130,246,0.1);">
+                        <svg class="w-4 h-4" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-white">Modo Férias</h2>
+                        <p class="text-[10px]" style="color: #52525B;">Fecha o sistema e exibe data de retorno aos alunos</p>
+                    </div>
+                </div>
+
+                {% if form.instance.modo_ferias %}
+                <div class="flex items-center gap-2 mb-4 px-3 py-2.5 rounded-xl" style="background: rgba(59,130,246,0.08);">
+                    <div class="w-2 h-2 rounded-full" style="background: #3B82F6;"></div>
+                    <span class="text-xs font-medium" style="color: #93C5FD;">Férias ativas{% if form.instance.ferias_retorno %} — retorno em {{ form.instance.ferias_retorno|date:"d/m/Y" }}{% endif %}</span>
+                </div>
+                {% endif %}
+
+                <div class="space-y-3">
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input type="checkbox" name="modo_ferias" {% if form.instance.modo_ferias %}checked{% endif %} style="accent-color: #3B82F6;" class="w-4 h-4 rounded">
+                        <span class="text-xs font-medium text-white">Ativar modo férias</span>
+                    </label>
+                    <div>
+                        <label class="block text-[11px] font-medium mb-1.5" style="color: #71717A;">Data prevista de retorno</label>
+                        <input type="date" name="ferias_retorno" value="{% if form.instance.ferias_retorno %}{{ form.instance.ferias_retorno|date:'Y-m-d' }}{% endif %}" class="w-full bg-zinc-700 border border-zinc-600 text-zinc-100 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+            </section>
+
             <!-- Janela de Inscrição -->
             <section class="rounded-2xl p-5" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);">
                 <div class="flex items-center gap-2.5 mb-4">
