@@ -248,3 +248,22 @@ class TipoDocumento(models.Model):
         elif self.formato_aceito == 'pdf':
             return {'application/pdf'}
         return {'image/jpeg', 'image/png', 'application/pdf'}
+
+
+class FAQ(models.Model):
+    """Tópico de FAQ/Guia editável pelo admin, visível sem login."""
+
+    titulo = models.CharField(max_length=200)
+    conteudo = models.TextField(help_text="Conteúdo do tópico (texto simples ou com quebras de linha)")
+    ordem = models.PositiveIntegerField(default=0)
+    ativo = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'FAQ'
+        verbose_name_plural = 'FAQs'
+        ordering = ['ordem', 'created_at']
+
+    def __str__(self):
+        return self.titulo

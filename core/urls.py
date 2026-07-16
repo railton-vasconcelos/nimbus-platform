@@ -11,4 +11,7 @@ urlpatterns = [
     # API JSON para selects dinâmicos
     path('api/instituicoes/', views.InstituicoesJSON.as_view(), name='api_instituicoes'),
     path('api/cursos/', views.CursosJSON.as_view(), name='api_cursos'),
+
+    # FAQ público
+    path('guia/', views.FAQView.as_view(), name='faq'),
 ]

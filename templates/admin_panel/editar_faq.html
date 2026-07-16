@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Editar FAQ — Admin{% endblock %}
+{% block content %}
+<div class="relative min-h-screen pb-28" style="background: #050506;">
+    <div class="relative z-10 px-5 pt-12 max-w-lg mx-auto">
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'admin_panel:admin_faqs' %}" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            <h1 class="text-lg font-extrabold text-white">Editar tópico</h1>
+        </div>
+
+        {% if messages %}{% for message in messages %}
+        <div class="rounded-xl p-3 mb-4 text-xs font-medium" style="background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.15); color: #10B981;">{{ message }}</div>
+        {% endfor %}{% endif %}
+
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="text-[10px] font-bold block mb-1" style="color: #52525B;">Título</label>
+                <input type="text" name="titulo" required value="{{ faq.titulo }}" class="w-full rounded-xl px-4 py-3 text-xs outline-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;">
+            </div>
+            <div>
+                <label class="text-[10px] font-bold block mb-1" style="color: #52525B;">Conteúdo</label>
+                <textarea name="conteudo" required rows="8" class="w-full rounded-xl px-4 py-3 text-xs outline-none resize-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;">{{ faq.conteudo }}</textarea>
+            </div>
+            <label class="flex items-center gap-2">
+                <input type="checkbox" name="ativo" {% if faq.ativo %}checked{% endif %} style="accent-color: #10B981;">
+                <span class="text-xs text-white">Ativo (visível no guia)</span>
+            </label>
+            <button type="submit" class="w-full py-3 rounded-xl text-xs font-bold" style="background: rgba(16,185,129,0.1); color: #10B981;">Salvar</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -7,7 +7,7 @@ from django.db import transaction, OperationalError
 import time
 
 from accounts.models import Perfil
-from .models import ConfiguracaoOnibus, PontoEmbarque, Inscricao, Instituicao, Curso
+from .models import ConfiguracaoOnibus, PontoEmbarque, Inscricao, Instituicao, Curso, FAQ
 from .services import TimeWindowEngine, QueueService, ManagementWindowEngine
 from attendance.services import PunishmentEngine
 
@@ -465,3 +465,14 @@ class CursosJSON(LoginRequiredMixin, View):
             Curso.objects.filter(ativo=True).values_list('nome', flat=True)
         )
         return JsonResponse({'cursos': cursos})
+
+
+class FAQView(View):
+    """Página pública de FAQ — não requer login."""
+
+    def get(self, request):
+        faqs = FAQ.objects.filter(ativo=True)
+        return render(request, 'core/faq.html', {
+            'faqs': faqs,
+            'show_navbar': request.user.is_authenticated,
+        })

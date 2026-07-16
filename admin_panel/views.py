@@ -2231,3 +2231,77 @@ class AdminEmailsView(AdminRequiredMixin, View):
             'show_navbar': True,
             'active_tab': 'admin',
         })
+
+
+class AdminFAQView(AdminRequiredMixin, View):
+    """GET: lista FAQs. POST: cria novo tópico."""
+
+    def get(self, request):
+        from core.models import FAQ
+        faqs = FAQ.objects.all()
+        return render(request, 'admin_panel/faqs.html', {
+            'faqs': faqs,
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })
+
+    def post(self, request):
+        from core.models import FAQ
+        titulo = request.POST.get('titulo', '').strip()
+        conteudo = request.POST.get('conteudo', '').strip()
+
+        if not titulo or not conteudo:
+            messages.error(request, 'Título e conteúdo são obrigatórios.')
+            return redirect('admin_panel:admin_faqs')
+
+        FAQ.objects.create(
+            titulo=titulo,
+            conteudo=conteudo,
+            ordem=FAQ.objects.count(),
+        )
+        messages.success(request, f'Tópico "{titulo}" criado.')
+        return redirect('admin_panel:admin_faqs')
+
+
+class AdminEditarFAQView(AdminRequiredMixin, View):
+    """GET: form edição. POST: salva."""
+
+    def get(self, request, faq_id):
+        from core.models import FAQ
+        faq = get_object_or_404(FAQ, pk=faq_id)
+        return render(request, 'admin_panel/editar_faq.html', {
+            'faq': faq,
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })
+
+    def post(self, request, faq_id):
+        from core.models import FAQ
+        faq = get_object_or_404(FAQ, pk=faq_id)
+
+        titulo = request.POST.get('titulo', '').strip()
+        conteudo = request.POST.get('conteudo', '').strip()
+        ativo = request.POST.get('ativo') == 'on'
+
+        if not titulo or not conteudo:
+            messages.error(request, 'Título e conteúdo são obrigatórios.')
+            return redirect('admin_panel:admin_editar_faq', faq_id=faq.pk)
+
+        faq.titulo = titulo
+        faq.conteudo = conteudo
+        faq.ativo = ativo
+        faq.save()
+        messages.success(request, f'Tópico "{titulo}" atualizado.')
+        return redirect('admin_panel:admin_faqs')
+
+
+class AdminDeletarFAQView(AdminRequiredMixin, View):
+    """POST: deleta FAQ."""
+
+    def post(self, request, faq_id):
+        from core.models import FAQ
+        faq = get_object_or_404(FAQ, pk=faq_id)
+        titulo = faq.titulo
+        faq.delete()
+        messages.success(request, f'Tópico "{titulo}" excluído.')
+        return redirect('admin_panel:admin_faqs')
