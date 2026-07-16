@@ -27,18 +27,10 @@
         </div>
 
         <!-- Stats row -->
-        <div class="grid grid-cols-3 gap-2 mb-6">
-            <div class="rounded-2xl p-3 text-center" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
-                <p class="text-lg font-black text-white">{{ perfil.ano_ingresso|default:"—" }}</p>
-                <p class="text-[8px] font-bold uppercase tracking-wider" style="color: #52525B;">Ingresso</p>
-            </div>
-            <div class="rounded-2xl p-3 text-center" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
-                <p class="text-lg font-black text-white">{{ perfil.ano_formatura|default:"—" }}</p>
-                <p class="text-[8px] font-bold uppercase tracking-wider" style="color: #52525B;">Formatura</p>
-            </div>
+        <div class="grid grid-cols-1 gap-2 mb-6">
             <div onclick="document.getElementById('faltas-modal').classList.remove('hidden')" class="rounded-2xl p-3 text-center cursor-pointer transition-all active:scale-95" style="background: {% if punicao_ativa %}rgba(239,68,68,0.04); border: 1px solid rgba(239,68,68,0.12);{% elif faltas_ativas > 0 %}rgba(251,191,36,0.04); border: 1px solid rgba(251,191,36,0.12);{% else %}rgba(16,185,129,0.04); border: 1px solid rgba(16,185,129,0.12);{% endif %}">
                 <p class="text-lg font-black" style="color: {% if punicao_ativa %}#EF4444{% elif faltas_ativas > 0 %}#FBBF24{% else %}#10B981{% endif %};">{{ faltas_ativas }}</p>
-                <p class="text-[8px] font-bold uppercase tracking-wider" style="color: {% if punicao_ativa %}#EF4444{% elif faltas_ativas > 0 %}#FBBF24{% else %}#10B981{% endif %};">Faltas</p>
+                <p class="text-[8px] font-bold uppercase tracking-wider" style="color: {% if punicao_ativa %}#EF4444{% elif faltas_ativas > 0 %}#FBBF24{% else %}#10B981{% endif %};">Faltas ativas</p>
             </div>
         </div>
 
@@ -100,6 +92,14 @@
                 <div class="flex items-center justify-between">
                     <span class="text-[11px]" style="color: #3F3F46;">Curso</span>
                     <span class="text-xs font-medium text-white">{{ perfil.curso|default:"—" }}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px]" style="color: #3F3F46;">Ingresso</span>
+                    <span class="text-xs font-medium text-white">{{ perfil.ano_ingresso|default:"—" }}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px]" style="color: #3F3F46;">Formatura</span>
+                    <span class="text-xs font-medium text-white">{{ perfil.ano_formatura|default:"—" }}</span>
                 </div>
             </div>
         </div>
