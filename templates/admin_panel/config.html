@@ -240,25 +240,42 @@
                 </div>
 
                 <div class="space-y-4">
+                    <!-- Logo -->
                     <div>
-                        <label class="block text-[11px] font-medium mb-1.5" style="color: #71717A;">Logo</label>
-                        {% if form.instance.logo %}
-                        <div class="mb-2 w-16 h-16 rounded-xl overflow-hidden flex items-center justify-center" style="background: rgba(255,255,255,0.05);">
-                            <img src="{{ form.instance.logo.url }}" alt="Logo atual" class="w-full h-full object-contain">
+                        <label class="block text-[11px] font-medium mb-2" style="color: #71717A;">Logo</label>
+                        <div class="flex items-center gap-3">
+                            {% if form.instance.logo %}
+                            <div class="w-14 h-14 rounded-xl overflow-hidden shrink-0 flex items-center justify-center" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                                <img src="{{ form.instance.logo.url }}" alt="Logo" class="w-full h-full object-contain">
+                            </div>
+                            {% endif %}
+                            <label class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl cursor-pointer transition-all active:scale-[0.97]" style="background: rgba(168,85,247,0.06); border: 1px dashed rgba(168,85,247,0.3);">
+                                <svg class="w-4 h-4" fill="none" stroke="#A855F7" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                <span class="text-[11px] font-medium" style="color: #A855F7;">{% if form.instance.logo %}Trocar logo{% else %}Enviar logo{% endif %}</span>
+                                <input type="file" name="logo" accept="image/png,image/jpeg" class="hidden">
+                            </label>
                         </div>
-                        {% endif %}
-                        {{ form.logo }}
-                        {% if form.logo.errors %}<p class="mt-1 text-[11px]" style="color: #EF4444;">{{ form.logo.errors.0 }}</p>{% endif %}
+                        {% if form.logo.errors %}<p class="mt-1.5 text-[10px]" style="color: #EF4444;">{{ form.logo.errors.0 }}</p>{% endif %}
+                        <p class="mt-1 text-[9px]" style="color: #3F3F46;">PNG ou JPG, máx 2MB</p>
                     </div>
+
+                    <!-- Favicon -->
                     <div>
-                        <label class="block text-[11px] font-medium mb-1.5" style="color: #71717A;">Favicon</label>
-                        {% if form.instance.favicon %}
-                        <div class="mb-2 w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center" style="background: rgba(255,255,255,0.05);">
-                            <img src="{{ form.instance.favicon.url }}" alt="Favicon atual" class="w-full h-full object-contain">
+                        <label class="block text-[11px] font-medium mb-2" style="color: #71717A;">Favicon (ícone da aba)</label>
+                        <div class="flex items-center gap-3">
+                            {% if form.instance.favicon %}
+                            <div class="w-10 h-10 rounded-lg overflow-hidden shrink-0 flex items-center justify-center" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                                <img src="{{ form.instance.favicon.url }}" alt="Favicon" class="w-full h-full object-contain">
+                            </div>
+                            {% endif %}
+                            <label class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl cursor-pointer transition-all active:scale-[0.97]" style="background: rgba(168,85,247,0.06); border: 1px dashed rgba(168,85,247,0.3);">
+                                <svg class="w-4 h-4" fill="none" stroke="#A855F7" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                <span class="text-[11px] font-medium" style="color: #A855F7;">{% if form.instance.favicon %}Trocar favicon{% else %}Enviar favicon{% endif %}</span>
+                                <input type="file" name="favicon" accept="image/png,image/jpeg" class="hidden">
+                            </label>
                         </div>
-                        {% endif %}
-                        {{ form.favicon }}
-                        {% if form.favicon.errors %}<p class="mt-1 text-[11px]" style="color: #EF4444;">{{ form.favicon.errors.0 }}</p>{% endif %}
+                        {% if form.favicon.errors %}<p class="mt-1.5 text-[10px]" style="color: #EF4444;">{{ form.favicon.errors.0 }}</p>{% endif %}
+                        <p class="mt-1 text-[9px]" style="color: #3F3F46;">PNG ou JPG, máx 2MB</p>
                     </div>
                 </div>
             </section>
