@@ -20,7 +20,8 @@ logs:
 # Atualizar código (pull + rebuild + migrate)
 update:
 	git pull
-	docker compose up -d --build
+	docker compose up -d --build --remove-orphans
+	docker image prune -f
 	docker compose exec -T web python manage.py migrate
 	docker compose exec -T web python manage.py collectstatic --noinput
 
