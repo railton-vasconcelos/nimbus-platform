@@ -93,6 +93,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'nimbus.context_processors.vapid_public_key',
                 'nimbus.context_processors.csp_nonce',
+                'nimbus.context_processors.site_branding',
             ],
         },
     },
@@ -130,6 +131,10 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Media (arquivos públicos enviados pelo admin, ex: logo/favicon customizados)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'data' / 'media'
 
 # Uploads protegidos (fora de MEDIA_URL — servidos via view autenticada)
 UPLOAD_DIR = BASE_DIR / 'data' / 'uploads'

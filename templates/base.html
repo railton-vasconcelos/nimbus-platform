@@ -7,6 +7,12 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="/static/manifest.json">
+    {% if SITE_FAVICON_URL %}
+    <link rel="icon" href="{{ SITE_FAVICON_URL }}">
+    <link rel="apple-touch-icon" href="{{ SITE_FAVICON_URL }}">
+    {% else %}
+    <link rel="icon" href="/static/icons/icon-192.png">
+    {% endif %}
     <title>{% block title %}Nimbus{% endblock %}</title>
 
     <!-- Tailwind CSS via CDN -->

@@ -437,9 +437,9 @@ class ConfigView(AdminRequiredMixin, View):
         old_capacidade = config.capacidade if config else None
 
         if config:
-            form = ConfigForm(request.POST, instance=config)
+            form = ConfigForm(request.POST, request.FILES, instance=config)
         else:
-            form = ConfigForm(request.POST)
+            form = ConfigForm(request.POST, request.FILES)
 
         if not form.is_valid():
             return render(request, 'admin_panel/config.html', {

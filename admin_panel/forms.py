@@ -133,6 +133,18 @@ class ConfigForm(forms.ModelForm):
         widget=forms.TimeInput(attrs={'type': 'time', 'class': DARK_INPUT_CLASS}),
     )
 
+    logo = forms.ImageField(
+        required=False,
+        label='Logo do sistema',
+        widget=forms.ClearableFileInput(attrs={'class': DARK_INPUT_CLASS, 'accept': 'image/png,image/jpeg'}),
+    )
+
+    favicon = forms.ImageField(
+        required=False,
+        label='Favicon (ícone da aba)',
+        widget=forms.ClearableFileInput(attrs={'class': DARK_INPUT_CLASS, 'accept': 'image/png,image/jpeg'}),
+    )
+
     class Meta:
         model = ConfiguracaoOnibus
         fields = [
@@ -153,7 +165,27 @@ class ConfigForm(forms.ModelForm):
             'reset_minutos_antes_abertura',
             'reset_dia',
             'reset_hora',
+            'logo',
+            'favicon',
         ]
+
+    def _validate_image(self, file):
+        if not file:
+            return file
+        max_size = 2 * 1024 * 1024  # 2MB
+        if file.size > max_size:
+            raise forms.ValidationError('Imagem excede o tamanho máximo de 2MB.')
+        allowed_types = {'image/png', 'image/jpeg'}
+        content_type = getattr(file, 'content_type', '')
+        if content_type not in allowed_types:
+            raise forms.ValidationError('Formato não permitido. Use PNG ou JPG.')
+        return file
+
+    def clean_logo(self):
+        return self._validate_image(self.cleaned_data.get('logo'))
+
+    def clean_favicon(self):
+        return self._validate_image(self.cleaned_data.get('favicon'))
 
     def clean_capacidade(self):
         capacidade = self.cleaned_data.get('capacidade')

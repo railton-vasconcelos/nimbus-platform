@@ -17,11 +17,17 @@
 
         <!-- Logo area -->
         <div class="text-center mb-10">
+            {% if SITE_LOGO_URL %}
+            <div class="w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-4 overflow-hidden" style="background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(16,185,129,0.05)); border: 1px solid rgba(16,185,129,0.3);">
+                <img src="{{ SITE_LOGO_URL }}" alt="Logo" class="w-full h-full object-contain p-1.5">
+            </div>
+            {% else %}
             <div class="w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-4" style="background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(16,185,129,0.05)); border: 1px solid rgba(16,185,129,0.3);">
                 <svg class="w-8 h-8" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="1.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12l-2 13H6L4 7h4zm0 0V5a2 2 0 012-2h4a2 2 0 012 2v2"/>
                 </svg>
             </div>
+            {% endif %}
             <h1 class="text-3xl font-black text-white tracking-tight">NIMBUS</h1>
             <p class="text-xs mt-2" style="color: #52525B;">Transporte universitário</p>
         </div>

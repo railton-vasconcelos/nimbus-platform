@@ -106,6 +106,16 @@ class ConfiguracaoOnibus(models.Model):
         help_text="Força abertura/fechamento manual do formulário, ignorando horários"
     )
 
+    # Identidade visual (logo e favicon customizáveis)
+    logo = models.ImageField(
+        upload_to='branding/', blank=True, null=True,
+        help_text="Logo exibida no login e navegação. PNG/JPG recomendado."
+    )
+    favicon = models.ImageField(
+        upload_to='branding/', blank=True, null=True,
+        help_text="Ícone da aba do navegador. PNG recomendado (ex: 32x32 ou 512x512)."
+    )
+
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

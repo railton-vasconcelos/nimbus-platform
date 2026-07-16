@@ -32,3 +32,9 @@ urlpatterns = [
     path('admin-painel/', include('admin_panel.urls')),
     path('informes/', include('informes.urls')),
 ]
+
+# Media (logo/favicon customizados) — servidos pelo Django em todos os ambientes.
+# Volume pequeno e pouco acessado, não justifica configuração extra no Caddy.
+urlpatterns += [
+    path('media/<path:path>', serve, {'document_root': settings.MEDIA_ROOT}),
+]
