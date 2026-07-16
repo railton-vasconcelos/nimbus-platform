@@ -27,10 +27,10 @@ class RegisterForm(forms.Form):
         })
     )
     password = forms.CharField(
-        min_length=8,
+        min_length=6,
         max_length=128,
         widget=forms.PasswordInput(attrs={
-            'placeholder': 'Mínimo 8 caracteres',
+            'placeholder': 'Mínimo 6 caracteres',
             'autocomplete': 'new-password',
             'class': 'w-full rounded-full px-6 py-4 text-base outline-none transition-colors border-2 pr-12',
             'style': 'font-family: Inter, sans-serif; background-color: #14181B; color: #FFFFFF; border-color: #262D34;',
@@ -39,7 +39,7 @@ class RegisterForm(forms.Form):
         })
     )
     password_confirm = forms.CharField(
-        min_length=8,
+        min_length=6,
         max_length=128,
         widget=forms.PasswordInput(attrs={
             'placeholder': 'Confirme sua senha',

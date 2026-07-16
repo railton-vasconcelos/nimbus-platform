@@ -103,7 +103,8 @@
                 <div class="relative">
                     <input type="password" name="password" id="reg-pw" placeholder="Senha (mínimo 6 caracteres)"
                            autocomplete="new-password" required minlength="6"
-                           class="nimbus-input w-full rounded-2xl px-5 py-4 pr-12 text-sm outline-none transition-all">
+                           class="nimbus-input w-full rounded-2xl px-5 py-4 pr-12 text-sm outline-none transition-all"
+                           oninput="checkPasswordStrength(this.value)">
                     <button type="button" id="toggle-reg-pw" class="absolute right-4 top-1/2 -translate-y-1/2">
                         <svg class="w-5 h-5" fill="none" stroke="#3F3F46" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     </button>
@@ -111,6 +112,23 @@
                     <p class="text-[10px] mt-1 pl-2" style="color: #EF4444;">{{ register_form.password.errors.0 }}</p>
                     {% endif %}
                 </div>
+
+                <!-- Password strength -->
+                <div id="pw-strength" class="hidden space-y-1 px-1">
+                    <div class="flex items-center gap-2">
+                        <div id="pw-bar" class="flex-1 h-1 rounded-full overflow-hidden" style="background: #27272A;">
+                            <div id="pw-bar-fill" class="h-full rounded-full transition-all" style="width: 0%; background: #EF4444;"></div>
+                        </div>
+                        <span id="pw-label" class="text-[9px] font-bold" style="color: #EF4444;">Fraca</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-x-3 gap-y-0.5">
+                        <p id="pw-length" class="text-[9px]" style="color: #52525B;">✗ Mínimo 6 caracteres</p>
+                        <p id="pw-upper" class="text-[9px]" style="color: #52525B;">✗ Letra maiúscula</p>
+                        <p id="pw-number" class="text-[9px]" style="color: #52525B;">✗ Número</p>
+                        <p id="pw-special" class="text-[9px]" style="color: #52525B;">✗ Caractere especial</p>
+                    </div>
+                </div>
+
                 <div class="relative">
                     <input type="password" name="password_confirm" id="reg-pw2" placeholder="Confirmar senha"
                            autocomplete="new-password" required minlength="6"
@@ -125,14 +143,14 @@
 
                 <!-- Termos de uso -->
                 <label class="flex items-start gap-2 cursor-pointer mt-2">
-                    <input type="checkbox" name="aceite_termos" required class="mt-0.5 rounded" style="accent-color: #10B981;">
+                    <input type="checkbox" name="aceite_termos" id="aceite-check" required class="mt-0.5 rounded" style="accent-color: #10B981;" onchange="toggleSubmitBtn()">
                     <span class="text-[11px]" style="color: #71717A;">Li e aceito os <a href="/termos/" target="_blank" class="underline" style="color: #10B981;">Termos de Uso e Política de Privacidade</a></span>
                 </label>
                 {% if register_form.aceite_termos.errors %}
                 <p class="text-[10px] mt-1 pl-2" style="color: #EF4444;">{{ register_form.aceite_termos.errors.0 }}</p>
                 {% endif %}
 
-                <button type="submit" class="w-full py-4 rounded-2xl text-sm font-bold text-white transition-all active:scale-[0.97]" style="background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 8px 32px rgba(16,185,129,0.2); margin-top: 8px;">
+                <button type="submit" id="register-btn" disabled class="w-full py-4 rounded-2xl text-sm font-bold text-white transition-all active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100" style="background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 8px 32px rgba(16,185,129,0.2); margin-top: 8px;">
                     Criar conta
                 </button>
             </form>
@@ -188,5 +206,47 @@
 
     {% if register_form.errors or active_tab_auth == 'register' %}switchTab('register');{% endif %}
 })();
+
+function checkPasswordStrength(pw) {
+    var container = document.getElementById('pw-strength');
+    if (!pw) { container.classList.add('hidden'); return; }
+    container.classList.remove('hidden');
+
+    var hasLength = pw.length >= 6;
+    var hasUpper = /[A-Z]/.test(pw);
+    var hasNumber = /\d/.test(pw);
+    var hasSpecial = /[^A-Za-z0-9]/.test(pw);
+
+    var score = (hasLength ? 1 : 0) + (hasUpper ? 1 : 0) + (hasNumber ? 1 : 0) + (hasSpecial ? 1 : 0);
+    if (pw.length >= 10) score += 1;
+
+    // Update checks
+    function setCheck(id, ok, text) {
+        var el = document.getElementById(id);
+        el.textContent = (ok ? '✓ ' : '✗ ') + text;
+        el.style.color = ok ? '#10B981' : '#52525B';
+    }
+    setCheck('pw-length', hasLength, 'Mínimo 6 caracteres');
+    setCheck('pw-upper', hasUpper, 'Letra maiúscula');
+    setCheck('pw-number', hasNumber, 'Número');
+    setCheck('pw-special', hasSpecial, 'Caractere especial');
+
+    // Bar
+    var fill = document.getElementById('pw-bar-fill');
+    var label = document.getElementById('pw-label');
+    var pct = Math.min(100, score * 25);
+    fill.style.width = pct + '%';
+
+    if (score <= 1) { fill.style.background = '#EF4444'; label.textContent = 'Fraca'; label.style.color = '#EF4444'; }
+    else if (score == 2) { fill.style.background = '#F59E0B'; label.textContent = 'Razoável'; label.style.color = '#F59E0B'; }
+    else if (score == 3) { fill.style.background = '#FBBF24'; label.textContent = 'Boa'; label.style.color = '#FBBF24'; }
+    else { fill.style.background = '#10B981'; label.textContent = 'Forte'; label.style.color = '#10B981'; }
+}
+
+function toggleSubmitBtn() {
+    var btn = document.getElementById('register-btn');
+    var check = document.getElementById('aceite-check');
+    btn.disabled = !check.checked;
+}
 </script>
 {% endblock %}
