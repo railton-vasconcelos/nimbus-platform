@@ -1,10 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Guia — Nimbus{% endblock %}
 
-{% block head_extra %}
-<!-- Marked.js for markdown rendering -->
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-{% endblock %}
+{% block head_extra %}{% endblock %}
 
 {% block content %}
 <div class="relative min-h-screen pb-28" style="background: #050506;">
@@ -44,7 +41,7 @@
                 </button>
                 <div class="faq-content hidden">
                     <div class="px-4 pb-4 pl-[60px]">
-                        <div class="faq-markdown text-[12px] leading-relaxed" style="color: #A1A1AA;">{{ faq.conteudo|linebreaksbr }}</div>
+                        <div class="faq-rich text-[12px] leading-relaxed" style="color: #A1A1AA;">{{ faq.conteudo|safe }}</div>
                     </div>
                 </div>
             </div>
@@ -64,17 +61,18 @@
 </div>
 
 <style>
-.faq-markdown h1, .faq-markdown h2, .faq-markdown h3 { color: #fff; font-weight: 700; margin-top: 12px; margin-bottom: 6px; }
-.faq-markdown h1 { font-size: 15px; }
-.faq-markdown h2 { font-size: 13px; }
-.faq-markdown h3 { font-size: 12px; }
-.faq-markdown p { margin-bottom: 8px; }
-.faq-markdown ul, .faq-markdown ol { padding-left: 18px; margin-bottom: 8px; }
-.faq-markdown li { margin-bottom: 4px; }
-.faq-markdown strong { color: #e4e4e7; }
-.faq-markdown a { color: #10B981; text-decoration: underline; }
-.faq-markdown code { background: rgba(255,255,255,0.06); padding: 2px 5px; border-radius: 4px; font-size: 11px; }
-.faq-markdown blockquote { border-left: 3px solid #10B981; padding-left: 12px; margin: 8px 0; color: #71717A; }
+.faq-rich h1, .faq-rich h2, .faq-rich h3 { color: #fff; font-weight: 700; margin-top: 12px; margin-bottom: 6px; }
+.faq-rich h1 { font-size: 15px; }
+.faq-rich h2 { font-size: 13px; }
+.faq-rich h3 { font-size: 12px; }
+.faq-rich p { margin-bottom: 8px; }
+.faq-rich ul, .faq-rich ol { padding-left: 18px; margin-bottom: 8px; }
+.faq-rich li { margin-bottom: 4px; }
+.faq-rich strong, .faq-rich b { color: #e4e4e7; }
+.faq-rich em, .faq-rich i { font-style: italic; }
+.faq-rich u { text-decoration: underline; }
+.faq-rich a { color: #10B981; text-decoration: underline; }
+.faq-rich blockquote { border-left: 3px solid #10B981; padding-left: 12px; margin: 8px 0; color: #71717A; }
 </style>
 
 <script>
@@ -89,15 +87,5 @@ function toggleFaq(btn) {
         chevron.style.transform = '';
     }
 }
-
-// Render markdown content
-document.querySelectorAll('.faq-markdown').forEach(function(el) {
-    var html = el.innerHTML;
-    if (html && typeof marked !== 'undefined') {
-        // Convert <br> back to newlines for markdown parsing
-        var raw = html.replace(/<br\s*\/?>/gi, '\n').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
-        el.innerHTML = marked.parse(raw);
-    }
-});
 </script>
 {% endblock %}
