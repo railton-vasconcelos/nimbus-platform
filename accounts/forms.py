@@ -261,6 +261,28 @@ class ProfileForm(forms.Form):
         cpf_raw = self.cleaned_data['cpf']
         return validate_cpf(cpf_raw)
 
+    def clean_instituicao(self):
+        from core.models import Instituicao
+        value = self.cleaned_data['instituicao'].strip()
+        if not value:
+            raise forms.ValidationError('Selecione uma instituição.')
+        if value == 'Não está na lista':
+            return value
+        if not Instituicao.objects.filter(nome=value, ativo=True).exists():
+            raise forms.ValidationError('Instituição não encontrada. Selecione da lista.')
+        return value
+
+    def clean_curso(self):
+        from core.models import Curso
+        value = self.cleaned_data['curso'].strip()
+        if not value:
+            raise forms.ValidationError('Selecione um curso.')
+        if value == 'Não está na lista':
+            return value
+        if not Curso.objects.filter(nome=value, ativo=True).exists():
+            raise forms.ValidationError('Curso não encontrado. Selecione da lista.')
+        return value
+
     def clean_ano_ingresso(self):
         value = self.cleaned_data['ano_ingresso'].strip()
         # Formato esperado: AAAA.S (ex: 2022.1)

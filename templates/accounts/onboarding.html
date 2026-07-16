@@ -86,26 +86,20 @@
                 <div class="space-y-3">
                     <div>
                         <label class="block text-[10px] font-medium mb-1.5" style="color: #52525B;">Instituição <span style="color: #EF4444;">*</span></label>
-                        <input type="text" name="instituicao" id="id_instituicao" list="list_instituicoes" required
-                               value="{{ form.instituicao.value|default:'' }}" placeholder="Digite ou selecione..."
-                               autocomplete="off"
-                               class="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all"
-                               style="background: rgba(255,255,255,0.03); border: 1.5px solid {% if form.instituicao.errors %}rgba(239,68,68,0.5){% else %}rgba(255,255,255,0.08){% endif %}; color: white;"
-                               onfocus="this.style.borderColor='rgba(16,185,129,0.4)'"
-                               onblur="this.style.borderColor='rgba(255,255,255,0.08)'">
-                        <datalist id="list_instituicoes"></datalist>
+                        <select name="instituicao" id="id_instituicao" required
+                               class="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all appearance-none"
+                               style="background: rgba(255,255,255,0.03); border: 1.5px solid {% if form.instituicao.errors %}rgba(239,68,68,0.5){% else %}rgba(255,255,255,0.08){% endif %}; color: white;">
+                            <option value="" disabled {% if not form.instituicao.value %}selected{% endif %} style="color: #52525B;">Selecione a instituição...</option>
+                        </select>
                         {% if form.instituicao.errors %}<p class="text-[10px] mt-1 pl-1" style="color: #EF4444;">{{ form.instituicao.errors.0 }}</p>{% endif %}
                     </div>
                     <div>
                         <label class="block text-[10px] font-medium mb-1.5" style="color: #52525B;">Curso <span style="color: #EF4444;">*</span></label>
-                        <input type="text" name="curso" id="id_curso" list="list_cursos" required
-                               value="{{ form.curso.value|default:'' }}" placeholder="Digite ou selecione..."
-                               autocomplete="off"
-                               class="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all"
-                               style="background: rgba(255,255,255,0.03); border: 1.5px solid {% if form.curso.errors %}rgba(239,68,68,0.5){% else %}rgba(255,255,255,0.08){% endif %}; color: white;"
-                               onfocus="this.style.borderColor='rgba(16,185,129,0.4)'"
-                               onblur="this.style.borderColor='rgba(255,255,255,0.08)'">
-                        <datalist id="list_cursos"></datalist>
+                        <select name="curso" id="id_curso" required
+                               class="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all appearance-none"
+                               style="background: rgba(255,255,255,0.03); border: 1.5px solid {% if form.curso.errors %}rgba(239,68,68,0.5){% else %}rgba(255,255,255,0.08){% endif %}; color: white;">
+                            <option value="" disabled {% if not form.curso.value %}selected{% endif %} style="color: #52525B;">Selecione o curso...</option>
+                        </select>
                         {% if form.curso.errors %}<p class="text-[10px] mt-1 pl-1" style="color: #EF4444;">{{ form.curso.errors.0 }}</p>{% endif %}
                     </div>
                     <div class="grid grid-cols-2 gap-3">
@@ -247,28 +241,40 @@ document.querySelectorAll('input[type="file"][id^="doc-input-"]').forEach(functi
     if (form) maskSemester(form);
 })();
 
-// Load datalists
+// Load selects
 (function() {
+    var currentInst = '{{ form.instituicao.value|default:"" }}';
+    var currentCurso = '{{ form.curso.value|default:"" }}';
+
     fetch('/api/instituicoes/').then(function(r){return r.json()}).then(function(d){
-        var dl = document.getElementById('list_instituicoes');
-        var first = document.createElement('option');
-        first.value = 'Não está na lista';
-        dl.appendChild(first);
+        var sel = document.getElementById('id_instituicao');
+        // "Não está na lista" first
+        var opt = document.createElement('option');
+        opt.value = 'Não está na lista';
+        opt.textContent = 'Não está na lista';
+        if (currentInst === 'Não está na lista') opt.selected = true;
+        sel.appendChild(opt);
         d.instituicoes.forEach(function(i){
             var o = document.createElement('option');
             o.value = i.nome;
-            dl.appendChild(o);
+            o.textContent = i.nome;
+            if (currentInst === i.nome) o.selected = true;
+            sel.appendChild(o);
         });
     });
     fetch('/api/cursos/').then(function(r){return r.json()}).then(function(d){
-        var dl = document.getElementById('list_cursos');
-        var first = document.createElement('option');
-        first.value = 'Não está na lista';
-        dl.appendChild(first);
+        var sel = document.getElementById('id_curso');
+        var opt = document.createElement('option');
+        opt.value = 'Não está na lista';
+        opt.textContent = 'Não está na lista';
+        if (currentCurso === 'Não está na lista') opt.selected = true;
+        sel.appendChild(opt);
         d.cursos.forEach(function(nome){
             var o = document.createElement('option');
             o.value = nome;
-            dl.appendChild(o);
+            o.textContent = nome;
+            if (currentCurso === nome) o.selected = true;
+            sel.appendChild(o);
         });
     });
 })();
