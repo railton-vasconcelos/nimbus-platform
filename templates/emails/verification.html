@@ -1,0 +1,14 @@
+{% extends "emails/_base_email.html" %}
+
+{% block preheader %}<span style="display: none; font-size: 1px; color: #18181b; line-height: 1px; max-height: 0; max-width: 0; opacity: 0; overflow: hidden;">Confirme seu cadastro no Nimbus</span>{% endblock %}
+
+{% block content %}
+<p style="margin: 0 0 16px 0;">Olá!</p>
+<p style="margin: 0 0 16px 0;">Obrigado por se cadastrar no Nimbus. Para ativar sua conta, clique no botão abaixo:</p>
+<p style="margin: 0 0 16px 0;">
+    <a href="{{ verify_url }}" style="display: inline-block; padding: 14px 32px; background-color: #10B981; color: #ffffff; text-decoration: none; font-weight: bold; font-size: 16px; border-radius: 8px;">Verificar E-mail</a>
+</p>
+<p style="margin: 0 0 16px 0; word-break: break-all; color: #a1a1aa; font-size: 13px;">Ou copie e cole este link:<br>{{ verify_url }}</p>
+<p style="margin: 0 0 16px 0;">Este link expira em 24 horas.</p>
+<p style="margin: 0;">Se você não criou esta conta, ignore este e-mail.</p>
+{% endblock %}

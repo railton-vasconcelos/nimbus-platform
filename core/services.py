@@ -205,6 +205,23 @@ class QueueService:
                 'Vaga confirmada!',
                 f'Você saiu da lista de espera e agora está confirmado para {trecho.upper()}.'
             )
+            # Email notification
+            try:
+                from accounts.services import send_html_email
+                from django.conf import settings as django_settings
+                send_html_email(
+                    subject='Nimbus — Vaga confirmada!',
+                    template_name='emails/queue_promotion.html',
+                    context={
+                        'trecho': trecho,
+                        'dashboard_url': django_settings.SITE_URL + '/',
+                        'nome': next_in_line.perfil.nome_completo or '',
+                    },
+                    recipient_list=[next_in_line.perfil.user.email],
+                    plain_text=f'Parabéns! Você saiu da lista de espera e agora está confirmado para {trecho.upper()}. Acesse o Nimbus para mais detalhes.',
+                )
+            except Exception:
+                pass
 
     @classmethod
     @transaction.atomic

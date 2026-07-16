@@ -29,6 +29,8 @@ class CustomPasswordResetView(DjangoPasswordResetView):
     quando a requisição passa por proxies que reescrevem o Host.
     """
 
+    html_email_template_name = 'emails/password_reset.html'
+
     def form_valid(self, form):
         from django.conf import settings
         from urllib.parse import urlparse
@@ -159,23 +161,24 @@ class RegisterView(View):
 
     def _send_verification_email(self, user):
         from .models import EmailVerificationToken
-        from django.core.mail import send_mail
+        from .services import send_html_email
         from django.conf import settings
 
         token = EmailVerificationToken.objects.create(user=user)
         verify_url = f'{settings.SITE_URL}/conta/verificar-email/{token.token}/'
 
-        send_mail(
+        plain_text = (
+            f'Olá! Confirme seu cadastro no Nimbus clicando no link abaixo:\n\n'
+            f'{verify_url}\n\n'
+            f'Este link expira em 24 horas.\n\n'
+            f'Se você não criou esta conta, ignore este e-mail.'
+        )
+        send_html_email(
             subject='Nimbus — Verifique seu e-mail',
-            message=(
-                f'Olá! Confirme seu cadastro no Nimbus clicando no link abaixo:\n\n'
-                f'{verify_url}\n\n'
-                f'Este link expira em 24 horas.\n\n'
-                f'Se você não criou esta conta, ignore este e-mail.'
-            ),
-            from_email=None,  # Usa DEFAULT_FROM_EMAIL
+            template_name='emails/verification.html',
+            context={'verify_url': verify_url, 'user_email': user.email},
             recipient_list=[user.email],
-            fail_silently=True,
+            plain_text=plain_text,
         )
 
     def _send_existing_account_email(self, user):

@@ -1,9 +1,14 @@
 """Serviços de I/O do módulo accounts (uploads, etc.)."""
 
+import logging
 import os
 import uuid
 
 from django.conf import settings
+from django.core.mail import send_mail
+from django.template.loader import render_to_string
+
+logger = logging.getLogger(__name__)
 
 
 def save_upload(file):
@@ -20,3 +25,31 @@ def save_upload(file):
             dest.write(chunk)
 
     return filename
+
+
+def send_html_email(subject, template_name, context, recipient_list, plain_text):
+    """
+    Renderiza template HTML e envia email com fallback plain-text.
+
+    Retorna True se enviado com sucesso, False caso contrário.
+    Nunca levanta exceção.
+    """
+    try:
+        html_content = render_to_string(template_name, context)
+        send_mail(
+            subject,
+            plain_text,
+            from_email=None,
+            recipient_list=recipient_list,
+            html_message=html_content,
+        )
+        return True
+    except Exception as e:
+        logger.error(
+            'Falha ao enviar email "%s" (template=%s, destinatários=%s): %s',
+            subject,
+            template_name,
+            recipient_list,
+            e,
+        )
+        return False
