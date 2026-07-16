@@ -508,6 +508,13 @@ class ConfigView(AdminRequiredMixin, View):
         with transaction.atomic():
             new_config = form.save(commit=False)
             new_config.pk = 1
+
+            # Preservar logo/favicon se nenhum arquivo novo foi enviado
+            if not request.FILES.get('logo') and config and config.logo:
+                new_config.logo = config.logo
+            if not request.FILES.get('favicon') and config and config.favicon:
+                new_config.favicon = config.favicon
+
             new_config.save()
 
             new_capacidade = new_config.capacidade
