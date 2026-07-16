@@ -303,6 +303,7 @@ class CSPNonceMiddleware:
                 f"img-src 'self' data: blob:; "
                 f"connect-src 'self'; "
                 f"font-src 'self' https://fonts.gstatic.com; "
+                f"frame-src 'self' blob:; "
                 f"frame-ancestors 'none'; "
                 f"base-uri 'self'; "
                 f"form-action 'self'"

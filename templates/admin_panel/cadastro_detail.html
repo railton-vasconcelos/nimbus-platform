@@ -269,33 +269,31 @@ function openDocModal(url, title) {
     modal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
 
-    // Fetch como blob para evitar problemas de CSP/headers
-    fetch(url, {credentials: 'same-origin'})
-        .then(function(r) {
-            var ct = r.headers.get('content-type') || '';
-            return r.blob().then(function(blob) { return {blob: blob, ct: ct}; });
-        })
-        .then(function(data) {
-            var objUrl = URL.createObjectURL(data.blob);
-            if (data.ct.startsWith('image/')) {
-                content.innerHTML = '<img src="' + objUrl + '" class="max-w-full max-h-[80vh] rounded-xl object-contain shadow-2xl" alt="' + title + '">';
-            } else if (data.ct === 'application/pdf') {
-                content.innerHTML = '<iframe src="' + objUrl + '" class="rounded-xl" style="width:90vw; height:80vh; border:none; background:white;"></iframe>';
-            } else {
-                content.innerHTML = '<p class="text-sm text-zinc-400">Formato não suportado para visualização. <a href="' + url + '" download class="text-purple-400 underline">Baixar arquivo</a></p>';
-            }
-        })
-        .catch(function() {
-            content.innerHTML = '<p class="text-sm text-red-400">Erro ao carregar documento.</p>';
-        });
+    // Determinar tipo pelo nome do arquivo na URL
+    var parts = url.replace(/\/$/, '').split('/');
+    var fname = parts[parts.length - 1];
+    var ext = fname.split('.').pop().toLowerCase();
+
+    if (ext === 'pdf') {
+        content.innerHTML = '<iframe src="' + url + '" class="rounded-xl" style="width:90vw; height:80vh; border:none; background:white;"></iframe>';
+    } else if (ext === 'jpg' || ext === 'jpeg' || ext === 'png') {
+        var img = document.createElement('img');
+        img.src = url;
+        img.className = 'max-w-full max-h-[80vh] rounded-xl object-contain shadow-2xl';
+        img.alt = title;
+        img.onerror = function() {
+            content.innerHTML = '<p class="text-sm text-red-400">Erro ao carregar imagem. <a href="' + url + '" target="_blank" class="text-purple-400 underline">Abrir em nova aba</a></p>';
+        };
+        content.innerHTML = '';
+        content.appendChild(img);
+    } else {
+        content.innerHTML = '<p class="text-sm text-zinc-400">Formato não suportado. <a href="' + url + '" target="_blank" class="text-purple-400 underline">Abrir em nova aba</a></p>';
+    }
 }
 
 function closeDocModal() {
     var modal = document.getElementById('doc-modal');
     modal.classList.add('hidden');
-    // Revogar object URLs para liberar memória
-    var imgs = document.querySelectorAll('#doc-modal-content img, #doc-modal-content iframe');
-    imgs.forEach(function(el) { if (el.src && el.src.startsWith('blob:')) URL.revokeObjectURL(el.src); });
     document.getElementById('doc-modal-content').innerHTML = '';
     document.body.style.overflow = '';
 }

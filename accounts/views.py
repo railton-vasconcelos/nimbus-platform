@@ -496,6 +496,8 @@ class ServeDocumentView(LoginRequiredMixin, View):
         # Servir inline para visualização no browser (imagens e PDFs)
         response['Content-Disposition'] = f'inline; filename="{filename}"'
         response['X-Content-Type-Options'] = 'nosniff'
+        # Permitir exibição em iframe do próprio site (override do X-Frame-Options global)
+        response['X-Frame-Options'] = 'SAMEORIGIN'
         return response
 
 
