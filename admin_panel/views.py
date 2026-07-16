@@ -2312,3 +2312,17 @@ class AdminDeletarFAQView(AdminRequiredMixin, View):
         faq.delete()
         messages.success(request, f'Tópico "{titulo}" excluído.')
         return redirect('admin_panel:admin_faqs')
+
+
+class AdminReordenarFAQsView(AdminRequiredMixin, View):
+    """POST: reordena FAQs via JSON body."""
+
+    def post(self, request):
+        from core.models import FAQ
+        try:
+            data = json.loads(request.body)
+            for idx, faq_id in enumerate(data.get('order', [])):
+                FAQ.objects.filter(pk=faq_id).update(ordem=idx)
+        except (json.JSONDecodeError, TypeError):
+            pass
+        return JsonResponse({'ok': True})

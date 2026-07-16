@@ -27,20 +27,23 @@
             <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold" style="background: rgba(16,185,129,0.1); color: #10B981;">Adicionar</button>
         </form>
 
-        <!-- Lista -->
-        <div class="space-y-2">
+        <!-- Lista com drag-and-drop -->
+        <div id="faq-list" class="space-y-2">
             {% for faq in faqs %}
-            <div class="rounded-xl p-3.5 flex items-center gap-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+            <div class="faq-item flex items-center gap-3 rounded-xl p-3.5" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);" data-id="{{ faq.pk }}">
+                <div class="drag-handle cursor-grab active:cursor-grabbing shrink-0 touch-none">
+                    <svg class="w-4 h-4" fill="none" stroke="#3F3F46" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" d="M4 8h16M4 16h16"/></svg>
+                </div>
                 <div class="flex-1 min-w-0">
                     <p class="text-xs font-semibold text-white truncate">{{ faq.titulo }}</p>
                     <p class="text-[9px] mt-0.5" style="color: {% if faq.ativo %}#10B981{% else %}#EF4444{% endif %};">{% if faq.ativo %}Ativo{% else %}Inativo{% endif %}</p>
                 </div>
-                <a href="{% url 'admin_panel:admin_editar_faq' faq.pk %}" class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(255,255,255,0.04);">
+                <a href="{% url 'admin_panel:admin_editar_faq' faq.pk %}" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(255,255,255,0.04);">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                 </a>
                 <form method="post" action="{% url 'admin_panel:admin_deletar_faq' faq.pk %}" onsubmit="return confirm('Excluir este tópico?')">
                     {% csrf_token %}
-                    <button class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(239,68,68,0.06);">
+                    <button class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(239,68,68,0.06);">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                     </button>
                 </form>
@@ -51,4 +54,30 @@
         </div>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+var list = document.getElementById('faq-list');
+if (list && list.children.length > 1) {
+    Sortable.create(list, {
+        handle: '.drag-handle',
+        animation: 150,
+        ghostClass: 'opacity-30',
+        onEnd: function() {
+            var order = [];
+            list.querySelectorAll('.faq-item').forEach(function(el) {
+                order.push(parseInt(el.dataset.id));
+            });
+            fetch('{% url "admin_panel:admin_reordenar_faqs" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({order: order})
+            });
+        }
+    });
+}
+</script>
 {% endblock %}
