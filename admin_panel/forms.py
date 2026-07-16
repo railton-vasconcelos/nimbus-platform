@@ -172,6 +172,9 @@ class ConfigForm(forms.ModelForm):
     def _validate_image(self, file):
         if not file:
             return file
+        # Se não é um upload novo (é o valor existente do banco), não validar
+        if not hasattr(file, 'content_type'):
+            return file
         max_size = 2 * 1024 * 1024  # 2MB
         if file.size > max_size:
             raise forms.ValidationError('Imagem excede o tamanho máximo de 2MB.')
