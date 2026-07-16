@@ -18,4 +18,4 @@ RUN SECRET_KEY=build-placeholder DEBUG=True python manage.py collectstatic --noi
 
 EXPOSE 8000
 
-CMD ["gunicorn", "nimbus.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "120"]
+CMD ["gunicorn", "nimbus.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "120", "--access-logfile", "-", "--error-logfile", "-"]

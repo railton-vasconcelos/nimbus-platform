@@ -21,17 +21,35 @@ logger = logging.getLogger(__name__)
 
 
 class CustomPasswordResetView(DjangoPasswordResetView):
-    """Password reset com logging para debug de envio de e-mail."""
+    """
+    Password reset customizado.
+
+    Usa settings.SITE_URL para montar o domínio do link em vez do Host
+    header da requisição — evita links quebrados (ex: com porta :80)
+    quando a requisição passa por proxies que reescrevem o Host.
+    """
 
     def form_valid(self, form):
-        logger.warning("PasswordReset form_valid chamado para email: %s", form.cleaned_data.get('email'))
-        try:
-            response = super().form_valid(form)
-            logger.warning("PasswordReset e-mail enviado com sucesso")
-            return response
-        except Exception as e:
-            logger.error("PasswordReset ERRO ao enviar e-mail: %s", e, exc_info=True)
-            raise
+        from django.conf import settings
+        from urllib.parse import urlparse
+
+        parsed = urlparse(settings.SITE_URL)
+        domain = parsed.netloc or parsed.path  # netloc vazio se SITE_URL sem protocolo
+        use_https = parsed.scheme == 'https'
+
+        opts = {
+            'use_https': use_https,
+            'domain_override': domain,
+            'token_generator': self.token_generator,
+            'from_email': self.from_email,
+            'email_template_name': self.email_template_name,
+            'subject_template_name': self.subject_template_name,
+            'request': self.request,
+            'html_email_template_name': self.html_email_template_name,
+            'extra_email_context': self.extra_email_context,
+        }
+        form.save(**opts)
+        return super(DjangoPasswordResetView, self).form_valid(form)
 
 
 class AuthPageView(View):
