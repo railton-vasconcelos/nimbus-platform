@@ -1768,3 +1768,247 @@ class ExportarListaXLSXView(AdminRequiredMixin, View):
         response['Content-Disposition'] = f'attachment; filename="{filename}"'
         wb.save(response)
         return response
+
+
+class AdminActivityLogView(AdminRequiredMixin, View):
+    """GET: lista logs de atividade com filtros por pessoa, tipo e período."""
+
+    def get(self, request):
+        from .models import ActivityLog
+
+        query = request.GET.get('q', '').strip()
+        tipo = request.GET.get('tipo', '')
+        periodo = request.GET.get('periodo', '7')  # dias
+
+        qs = ActivityLog.objects.select_related('perfil').all()
+
+        if query:
+            qs = qs.filter(
+                Q(perfil__nome_civil__icontains=query) |
+                Q(descricao__icontains=query)
+            )
+        if tipo:
+            qs = qs.filter(tipo=tipo)
+        if periodo:
+            try:
+                dias = int(periodo)
+                cutoff = timezone.now() - __import__('datetime').timedelta(days=dias)
+                qs = qs.filter(timestamp__gte=cutoff)
+            except (ValueError, TypeError):
+                pass
+
+        logs = qs[:200]
+
+        tipos_choices = ActivityLog.Tipo.choices
+
+        return render(request, 'admin_panel/activity_log.html', {
+            'logs': logs,
+            'query': query,
+            'tipo_filtro': tipo,
+            'periodo': periodo,
+            'tipos_choices': tipos_choices,
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })
+
+
+class AdminHistoricoViagensGlobalView(AdminRequiredMixin, View):
+    """GET: histórico de viagens realizadas com estatísticas."""
+
+    def get(self, request):
+        from .models import ViagemSemanal
+
+        viagens = ViagemSemanal.objects.all()[:50]
+
+        return render(request, 'admin_panel/historico_viagens_global.html', {
+            'viagens': viagens,
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })
+
+
+class AdminRelatorioView(AdminRequiredMixin, View):
+    """GET: form para gerar relatório. POST: gera PDF e salva."""
+
+    def get(self, request):
+        from .models import RelatorioGerado
+
+        relatorios = RelatorioGerado.objects.all()[:20]
+        return render(request, 'admin_panel/relatorios.html', {
+            'relatorios': relatorios,
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })
+
+    def post(self, request):
+        from .models import ViagemSemanal, RelatorioGerado
+        from accounts.models import Perfil
+        from core.models import Inscricao
+        from attendance.models import Chamada
+        from django.db.models import Count, Avg
+        import os
+        import uuid
+        from datetime import date
+
+        inicio_str = request.POST.get('periodo_inicio', '')
+        fim_str = request.POST.get('periodo_fim', '')
+
+        try:
+            inicio = date.fromisoformat(inicio_str)
+            fim = date.fromisoformat(fim_str)
+        except (ValueError, TypeError):
+            messages.error(request, 'Período inválido.')
+            return redirect('admin_panel:admin_relatorios')
+
+        # Dados para o relatório
+        viagens = ViagemSemanal.objects.filter(data__gte=inicio, data__lte=fim)
+        total_viagens = viagens.count()
+        total_passageiros_transportados = sum(v.total_presentes for v in viagens)
+        media_por_viagem = total_passageiros_transportados / total_viagens if total_viagens else 0
+
+        viagens_ida = viagens.filter(trecho='ida')
+        viagens_volta = viagens.filter(trecho='volta')
+        media_ida = sum(v.total_presentes for v in viagens_ida) / viagens_ida.count() if viagens_ida.count() else 0
+        media_volta = sum(v.total_presentes for v in viagens_volta) / viagens_volta.count() if viagens_volta.count() else 0
+
+        # Alunos cadastrados no período
+        total_cadastrados = Perfil.objects.filter(
+            status_analise__in=['aprovado', 'aprovado_prov']
+        ).count()
+
+        # Frequência por instituição
+        freq_instituicao = (
+            Chamada.objects.filter(presente=True, consolidada=True, timestamp__date__gte=inicio, timestamp__date__lte=fim)
+            .values('perfil__instituicao')
+            .annotate(total=Count('id'))
+            .order_by('-total')[:10]
+        )
+
+        # Alunos recorrentes (>=3 presenças no período)
+        recorrentes = (
+            Chamada.objects.filter(presente=True, consolidada=True, timestamp__date__gte=inicio, timestamp__date__lte=fim)
+            .values('perfil')
+            .annotate(total=Count('id'))
+            .filter(total__gte=3)
+            .count()
+        )
+
+        # Total cancelamentos
+        total_cancelamentos = sum(v.total_cancelados for v in viagens)
+
+        # Gerar PDF
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.units import cm
+        from reportlab.lib import colors
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+        from reportlab.lib.enums import TA_CENTER
+
+        # Garantir diretório
+        relatorio_dir = settings.BASE_DIR / 'data' / 'uploads' / 'relatorios'
+        os.makedirs(relatorio_dir, exist_ok=True)
+
+        filename = f'relatorio_{uuid.uuid4().hex[:8]}.pdf'
+        filepath = relatorio_dir / filename
+
+        doc = SimpleDocTemplate(str(filepath), pagesize=A4,
+                                leftMargin=2*cm, rightMargin=2*cm,
+                                topMargin=2*cm, bottomMargin=2*cm)
+
+        styles = getSampleStyleSheet()
+        title_style = ParagraphStyle('Title2', parent=styles['Title'], fontSize=16, spaceAfter=20)
+        subtitle_style = ParagraphStyle('Subtitle', parent=styles['Normal'], fontSize=11, textColor=colors.grey, spaceAfter=12)
+        heading_style = ParagraphStyle('Heading', parent=styles['Heading2'], fontSize=13, spaceBefore=16, spaceAfter=8)
+        body_style = styles['Normal']
+
+        elements = []
+
+        elements.append(Paragraph('Relatório de Transporte Universitário', title_style))
+        elements.append(Paragraph(f'Período: {inicio.strftime("%d/%m/%Y")} a {fim.strftime("%d/%m/%Y")}', subtitle_style))
+        elements.append(Paragraph('Sistema Nimbus — Transporte Universitário', subtitle_style))
+        elements.append(Spacer(1, 0.5*cm))
+
+        # Resumo geral
+        elements.append(Paragraph('Resumo Geral', heading_style))
+        data_table = [
+            ['Métrica', 'Valor'],
+            ['Total de viagens realizadas', str(total_viagens)],
+            ['Total de passageiros transportados', str(total_passageiros_transportados)],
+            ['Média de passageiros por viagem', f'{media_por_viagem:.1f}'],
+            ['Média por viagem (IDA)', f'{media_ida:.1f}'],
+            ['Média por viagem (VOLTA)', f'{media_volta:.1f}'],
+            ['Total de alunos cadastrados', str(total_cadastrados)],
+            ['Alunos com uso recorrente (≥3 viagens)', str(recorrentes)],
+            ['Total de cancelamentos no período', str(total_cancelamentos)],
+        ]
+        table = Table(data_table, colWidths=[10*cm, 5*cm])
+        table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#10B981')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 10),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('ALIGN', (1, 0), (1, -1), 'CENTER'),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#F9FAFB')]),
+        ]))
+        elements.append(table)
+        elements.append(Spacer(1, 0.5*cm))
+
+        # Frequência por instituição
+        if freq_instituicao:
+            elements.append(Paragraph('Frequência por Instituição', heading_style))
+            inst_data = [['Instituição', 'Presenças']]
+            for item in freq_instituicao:
+                inst_data.append([item['perfil__instituicao'] or 'Não informado', str(item['total'])])
+            inst_table = Table(inst_data, colWidths=[10*cm, 5*cm])
+            inst_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#3B82F6')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, -1), 10),
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+                ('ALIGN', (1, 0), (1, -1), 'CENTER'),
+            ]))
+            elements.append(inst_table)
+
+        elements.append(Spacer(1, 1*cm))
+        elements.append(Paragraph(
+            f'Relatório gerado automaticamente pelo Sistema Nimbus em {timezone.localtime().strftime("%d/%m/%Y %H:%M")}.',
+            ParagraphStyle('Footer', parent=body_style, fontSize=8, textColor=colors.grey, alignment=TA_CENTER)
+        ))
+
+        doc.build(elements)
+
+        # Salvar referência
+        titulo = f'Relatório {inicio.strftime("%d/%m/%Y")} — {fim.strftime("%d/%m/%Y")}'
+        RelatorioGerado.objects.create(
+            titulo=titulo,
+            periodo_inicio=inicio,
+            periodo_fim=fim,
+            arquivo=filename,
+            gerado_por=request.user.perfil,
+        )
+
+        messages.success(request, f'Relatório gerado com sucesso!')
+        return redirect('admin_panel:admin_relatorios')
+
+
+class AdminDownloadRelatorioView(AdminRequiredMixin, View):
+    """GET: serve PDF de relatório gerado."""
+
+    def get(self, request, relatorio_id):
+        from .models import RelatorioGerado
+        from django.http import FileResponse, Http404
+
+        relatorio = get_object_or_404(RelatorioGerado, pk=relatorio_id)
+        filepath = settings.BASE_DIR / 'data' / 'uploads' / 'relatorios' / relatorio.arquivo
+
+        if not filepath.is_file():
+            raise Http404
+
+        return FileResponse(
+            open(filepath, 'rb'),
+            content_type='application/pdf',
+            as_attachment=True,
+            filename=f'{relatorio.titulo}.pdf',
+        )

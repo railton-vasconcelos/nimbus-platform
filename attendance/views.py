@@ -165,6 +165,27 @@ class ConsolidarChamadaView(LoginRequiredMixin, View):
             consolidada=True, consolidada_em=now, consolidada_por=user_perfil
         )
 
+        # Registrar ViagemSemanal
+        from admin_panel.models import ViagemSemanal
+        total_confirmados = confirmados.count()
+        total_presentes = len(chamadas_presentes)
+        total_cancelados_trecho = Inscricao.objects.filter(**{f'status_{trecho}': 'cancelado'}).count()
+        ViagemSemanal.objects.update_or_create(
+            data=timezone.localdate(),
+            trecho=trecho,
+            defaults={
+                'total_confirmados': total_confirmados,
+                'total_presentes': total_presentes,
+                'total_ausentes': total_confirmados - total_presentes,
+                'total_cancelados': total_cancelados_trecho,
+                'consolidado_por': user_perfil,
+            }
+        )
+
+        # Activity log
+        from admin_panel.activity import log_activity
+        log_activity('consolidacao', f'Chamada {trecho.upper()} consolidada por {user_perfil.nome_completo}. {total_presentes}/{total_confirmados} presentes.', perfil=user_perfil)
+
         return redirect(f'/chamada/?trecho={trecho}')
 
 

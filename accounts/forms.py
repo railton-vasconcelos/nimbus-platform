@@ -206,6 +206,19 @@ class ProfileForm(forms.Form):
             'inputmode': 'numeric',
         })
     )
+    whatsapp = forms.CharField(
+        max_length=15,
+        required=False,
+        label='WhatsApp',
+        widget=forms.TextInput(attrs={
+            'placeholder': '(85) 99999-8888',
+            'class': INPUT_CLASS,
+            'style': INPUT_STYLE,
+            'onfocus': "this.style.borderColor='#10B981'",
+            'onblur': "this.style.borderColor='#3F3F46'",
+            'inputmode': 'tel',
+        })
+    )
     rg_file = forms.FileField(
         required=True,
         widget=forms.ClearableFileInput(attrs={
@@ -247,6 +260,23 @@ class ProfileForm(forms.Form):
         if year < 1990 or year > date.today().year + 10:
             raise forms.ValidationError(f'Ano deve estar entre 1990 e {date.today().year + 10}.')
         return value
+
+    def clean_whatsapp(self):
+        value = self.cleaned_data.get('whatsapp', '').strip()
+        if not value:
+            return ''
+        # Remove formatação
+        digits = re.sub(r'[^0-9]', '', value)
+        if len(digits) < 10 or len(digits) > 13:
+            raise forms.ValidationError('Número inválido. Use DDD + número (10 ou 11 dígitos).')
+        # Se tem 13 dígitos, deve começar com 55 (código do Brasil)
+        if len(digits) == 13 and not digits.startswith('55'):
+            raise forms.ValidationError('Número inválido. Para números internacionais, inclua o código do país.')
+        # Normaliza: se tem 10-11 dígitos, é sem código do país
+        if len(digits) <= 11:
+            return digits
+        # Se tem 12-13, mantém
+        return digits
 
     def clean_rg_file(self):
         f = self.cleaned_data.get('rg_file')

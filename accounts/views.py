@@ -91,6 +91,12 @@ class LoginView(View):
             user = login_form.cleaned_data['user']
             login(request, user)
             request.session['_auth_time'] = int(__import__('time').time())
+
+            # Activity log
+            from admin_panel.activity import log_activity
+            perfil = getattr(user, 'perfil', None)
+            log_activity('login', f'{user.email} logou.', perfil=perfil, ip=self._get_client_ip(request))
+
             return redirect('/')
 
         # Log failed login attempt
@@ -240,6 +246,8 @@ class OnboardingView(LoginRequiredMixin, View):
             initial['ano_ingresso'] = perfil.ano_ingresso
         if perfil.ano_formatura:
             initial['ano_formatura'] = perfil.ano_formatura
+        if perfil.whatsapp:
+            initial['whatsapp'] = perfil.whatsapp
 
         form = ProfileForm(initial=initial)
 
@@ -307,6 +315,7 @@ class OnboardingView(LoginRequiredMixin, View):
             perfil.curso = form.cleaned_data['curso']
             perfil.ano_ingresso = form.cleaned_data['ano_ingresso']
             perfil.ano_formatura = form.cleaned_data['ano_formatura']
+            perfil.whatsapp = form.cleaned_data.get('whatsapp', '')
 
             # Upload de documentos dinâmicos
             tipos_doc = TipoDocumento.objects.filter(ativo=True, obrigatorio=True)

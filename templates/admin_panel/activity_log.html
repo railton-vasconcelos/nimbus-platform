@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Logs — Admin{% endblock %}
+{% block content %}
+<div class="relative min-h-screen pb-28" style="background: #050506;">
+    <div class="relative z-10 px-5 pt-12">
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'admin_panel:admin_dashboard' %}" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            <div>
+                <h1 class="text-lg font-extrabold text-white">Logs de Atividade</h1>
+                <p class="text-[10px]" style="color: #3F3F46;">Últimas 3 semanas</p>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <form method="get" class="mb-5 space-y-2">
+            <input type="text" name="q" value="{{ query }}" placeholder="Buscar por nome ou descrição..."
+                   class="w-full rounded-xl px-4 py-3 text-xs outline-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;">
+            <div class="flex gap-2">
+                <select name="tipo" class="flex-1 rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;">
+                    <option value="">Todos os tipos</option>
+                    {% for value, label in tipos_choices %}
+                    <option value="{{ value }}" {% if tipo_filtro == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <select name="periodo" class="flex-1 rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;">
+                    <option value="1" {% if periodo == '1' %}selected{% endif %}>Últimas 24h</option>
+                    <option value="3" {% if periodo == '3' %}selected{% endif %}>3 dias</option>
+                    <option value="7" {% if periodo == '7' %}selected{% endif %}>7 dias</option>
+                    <option value="14" {% if periodo == '14' %}selected{% endif %}>14 dias</option>
+                    <option value="21" {% if periodo == '21' %}selected{% endif %}>21 dias</option>
+                </select>
+                <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold" style="background: rgba(16,185,129,0.1); color: #10B981;">Filtrar</button>
+            </div>
+        </form>
+
+        <!-- Logs -->
+        <div class="space-y-1.5">
+            {% for log in logs %}
+            <div class="rounded-xl p-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded" style="background: rgba(139,92,246,0.1); color: #8B5CF6;">{{ log.get_tipo_display }}</span>
+                    <span class="text-[9px]" style="color: #3F3F46;">{{ log.timestamp|date:"d/m H:i" }}</span>
+                </div>
+                <p class="text-[11px] text-white">{{ log.descricao }}</p>
+                {% if log.perfil %}
+                <p class="text-[9px] mt-0.5" style="color: #52525B;">{{ log.perfil.nome_completo }}</p>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="text-center py-16">
+                <p class="text-xs" style="color: #3F3F46;">Nenhum log encontrado</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

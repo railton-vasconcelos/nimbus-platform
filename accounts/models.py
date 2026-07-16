@@ -45,6 +45,9 @@ class Perfil(models.Model):
     # Push notifications
     push_subscription = models.JSONField(null=True, blank=True)
 
+    # Contato
+    whatsapp = models.CharField(max_length=13, blank=True, default='', help_text="Número com DDD, apenas dígitos (ex: 85999998888)")
+
     # Gamificação
     streak_atual = models.PositiveIntegerField(default=0)
     maior_streak = models.PositiveIntegerField(default=0)

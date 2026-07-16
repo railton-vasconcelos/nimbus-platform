@@ -248,6 +248,27 @@ class InscricaoView(LoginRequiredMixin, View):
         if inscricao.ponto_volta_id and inscricao.status_volta not in ('confirmado', 'lista_espera', 'cancelado'):
             QueueService.assign_status(inscricao, 'volta')
 
+        # Activity log
+        from admin_panel.activity import log_activity
+        log_activity('inscricao', f'{perfil.nome_completo} se inscreveu (IDA: {inscricao.status_ida}, VOLTA: {inscricao.status_volta})', perfil=perfil)
+
+        # Alerta 90% lotação para admins via push
+        config = ConfiguracaoOnibus.load()
+        if config and config.capacidade:
+            for t in ('ida', 'volta'):
+                confirmados = Inscricao.objects.filter(**{f'status_{t}': 'confirmado'}).count()
+                threshold = int(config.capacidade * 0.9)
+                if confirmados == threshold:
+                    # Exatamente no ponto de 90% — notifica
+                    try:
+                        from accounts.push import send_push_to_perfil
+                        from accounts.models import Perfil as P
+                        admins = P.objects.filter(role='admin', push_subscription__isnull=False)
+                        for adm in admins:
+                            send_push_to_perfil(adm, f'Lotação {t.upper()} em 90%', f'{confirmados}/{config.capacidade} confirmados.')
+                    except Exception:
+                        pass
+
         return redirect('dashboard')
 
 

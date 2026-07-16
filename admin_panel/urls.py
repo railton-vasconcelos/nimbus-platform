@@ -45,6 +45,10 @@ from .views import (
     AdminZerarInscricaoIndividualView,
     AdminReinserirInscricaoView,
     ExportarListaXLSXView,
+    AdminActivityLogView,
+    AdminHistoricoViagensGlobalView,
+    AdminRelatorioView,
+    AdminDownloadRelatorioView,
 )
 
 app_name = 'admin_panel'
@@ -104,4 +108,14 @@ urlpatterns = [
 
     # Exportar XLSX
     path('exportar-xlsx/', ExportarListaXLSXView.as_view(), name='admin_exportar_xlsx'),
+
+    # Activity Log
+    path('logs/', AdminActivityLogView.as_view(), name='admin_activity_log'),
+
+    # Histórico de Viagens
+    path('historico-viagens/', AdminHistoricoViagensGlobalView.as_view(), name='admin_historico_viagens'),
+
+    # Relatórios
+    path('relatorios/', AdminRelatorioView.as_view(), name='admin_relatorios'),
+    path('relatorios/<int:relatorio_id>/download/', AdminDownloadRelatorioView.as_view(), name='admin_download_relatorio'),
 ]
