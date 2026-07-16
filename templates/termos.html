@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Termos de Uso — Nimbus{% endblock %}
+{% block content %}
+<div class="relative min-h-screen pb-28" style="background: #050506;">
+    <div class="relative z-10 px-5 pt-12 max-w-2xl mx-auto">
+
+        <div class="flex items-center gap-3 mb-6">
+            <a href="javascript:history.back()" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            <h1 class="text-lg font-extrabold text-white">Termos de Uso e Política de Privacidade</h1>
+        </div>
+
+        <div class="rounded-2xl p-5 space-y-5 text-[12px] leading-relaxed" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); color: #A1A1AA;">
+
+            <p class="text-[10px] font-bold uppercase tracking-wider" style="color: #52525B;">Última atualização: Julho de 2026</p>
+
+            <!-- 1 -->
+            <div>
+                <h2 class="text-sm font-bold text-white mb-2">1. Objeto</h2>
+                <p>O <strong style="color: white;">Nimbus</strong> é um sistema de gerenciamento de transporte universitário que organiza inscrições semanais, controle de presença e fila de espera para o ônibus coletivo utilizado por estudantes universitários no trajeto entre o município e as instituições de ensino superior.</p>
+            </div>
+
+            <!-- 2 -->
+            <div>
+                <h2 class="text-sm font-bold text-white mb-2">2. Cadastro e Dados Pessoais</h2>
+                <p>Ao se cadastrar, o usuário fornece voluntariamente:</p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                    <li>Nome civil completo e nome social (opcional)</li>
+                    <li>CPF (para identificação única)</li>
+                    <li>E-mail (para comunicação e autenticação)</li>
+                    <li>WhatsApp (opcional, para contato)</li>
+                    <li>Instituição de ensino e curso</li>
+                    <li>Período de ingresso e previsão de formatura</li>
+                    <li>Documento de identidade (RG) e comprovante de matrícula</li>
+                </ul>
+                <p class="mt-2">Esses dados são utilizados <strong style="color: white;">exclusivamente</strong> para:</p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                    <li>Verificar a elegibilidade do estudante ao transporte</li>
+                    <li>Organizar a lista de passageiros e fila de espera</li>
+                    <li>Controle de presença e registro de faltas</li>
+                    <li>Comunicação sobre horários, mudanças e avisos</li>
+                    <li>Geração de relatórios estatísticos (anonimizados) para prestação de contas à secretaria de educação</li>
+                </ul>
+            </div>
+
+            <!-- 3 -->
+            <div>
+                <h2 class="text-sm font-bold text-white mb-2">3. Armazenamento e Segurança</h2>
+                <p>Os dados são armazenados em servidor próprio com acesso restrito. Documentos pessoais (RG, matrícula) são acessíveis apenas pelo próprio usuário e pelos administradores do sistema durante a análise cadastral. Senhas são armazenadas de forma criptografada e nunca são acessíveis em texto plano.</p>
+                <p class="mt-1">O sistema utiliza HTTPS, proteção contra CSRF, rate limiting e autenticação segura.</p>
+            </div>
+
+            <!-- 4 -->
+            <div>
+                <h2 class="text-sm font-bold text-white mb-2">4. Compartilhamento de Dados</h2>
+                <p>Os dados pessoais <strong style="color: white;">não são vendidos, cedidos ou compartilhados</strong> com terceiros para fins comerciais. Podem ser compartilhados apenas:</p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                    <li>Com a secretaria municipal de educação, em formato de relatório estatístico agregado (sem dados pessoais individuais), para justificar a manutenção do serviço de transporte</li>
+                    <li>Por determinação judicial ou legal</li>
+                </ul>
+            </div>
+
+            <!-- 5 -->
+            <div>
+                <h2 class="text-sm font-bold text-white mb-2">5. Regras de Uso do Transporte</h2>
+                <p>Ao utilizar o sistema, o usuário declara estar ciente e concorda com as seguintes regras:</p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                    <li><strong style="color: white;">Inscrição semanal:</strong> A vaga no ônibus deve ser reservada semanalmente dentro da janela de inscrição. Vagas são limitadas e distribuídas por ordem de chegada.</li>
+                    <li><strong style="color: white;">Cancelamento:</strong> Se não puder comparecer, o usuário deve cancelar sua inscrição para liberar a vaga a outro estudante.</li>
+                    <li><strong style="color: white;">Faltas:</strong> A ausência sem cancelamento prévio configura falta. O acúmulo de 3 faltas dentro de 30 dias resulta em suspensão temporária de 7 dias.</li>
+                    <li><strong style="color: white;">Veracidade:</strong> Todas as informações fornecidas devem ser verdadeiras. Documentos falsos ou adulterados resultam em exclusão imediata do sistema.</li>
+                    <li><strong style="color: white;">Comportamento:</strong> O usuário deve manter conduta adequada durante o transporte. Comportamentos que coloquem em risco a segurança ou o bem-estar dos demais passageiros podem resultar em advertência ou suspensão.</li>
+                    <li><strong style="color: white;">Pontualidade:</strong> O ônibus parte no horário estabelecido. Atrasos do passageiro não obrigam o motorista a aguardar.</li>
+                </ul>
+            </div>
+
+            <!-- 6 -->
+            <div>
+                <h2 class="text-sm font-bold text-white mb-2">6. Responsabilidades</h2>
+                <p><strong style="color: white;">Do usuário:</strong></p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                    <li>Manter seus dados cadastrais atualizados</li>
+                    <li>Zelar pela segurança de sua conta (não compartilhar senha)</li>
+                    <li>Cumprir as regras de uso do transporte</li>
+                    <li>Comunicar irregularidades aos administradores</li>
+                </ul>
+                <p class="mt-2"><strong style="color: white;">Do sistema:</strong></p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                    <li>Organizar a fila de forma justa e transparente</li>
+                    <li>Proteger os dados pessoais conforme descrito nestes termos</li>
+                    <li>Comunicar alterações de horário ou rota com antecedência quando possível</li>
+                </ul>
+                <p class="mt-2"><strong style="color: white;">Isenções:</strong> O sistema Nimbus é uma ferramenta de organização. A operação do transporte (veículo, motorista, itinerário) é de responsabilidade da prefeitura/secretaria de educação. O Nimbus não se responsabiliza por atrasos, cancelamentos de viagem por força maior, acidentes ou eventos fora de seu controle.</p>
+            </div>
+
+            <!-- 7 -->
+            <div>
+                <h2 class="text-sm font-bold text-white mb-2">7. Exclusão de Conta e Dados</h2>
+                <p>O usuário pode solicitar a exclusão de sua conta a qualquer momento através do sistema. Após a solicitação:</p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                    <li>A conta é desativada imediatamente</li>
+                    <li>Os dados são mantidos por 30 dias para possibilidade de recuperação</li>
+                    <li>Após 30 dias, todos os dados pessoais e documentos são excluídos permanentemente</li>
+                </ul>
+                <p class="mt-1">Dados estatísticos anonimizados (contagem de viagens, métricas agregadas) podem ser mantidos indefinidamente para fins de relatório.</p>
+            </div>
+
+            <!-- 8 -->
+            <div>
+                <h2 class="text-sm font-bold text-white mb-2">8. Alterações nos Termos</h2>
+                <p>Estes termos podem ser atualizados a qualquer momento. Alterações significativas serão comunicadas via informe no sistema. O uso continuado após a comunicação implica aceitação dos novos termos.</p>
+            </div>
+
+            <!-- 9 -->
+            <div>
+                <h2 class="text-sm font-bold text-white mb-2">9. Aceite</h2>
+                <p>Ao criar sua conta no Nimbus, o usuário declara ter lido, compreendido e concordado com todos os termos acima, incluindo as regras de uso do transporte, a política de privacidade e as condições de tratamento de dados pessoais.</p>
+            </div>
+
+            <!-- 10 -->
+            <div>
+                <h2 class="text-sm font-bold text-white mb-2">10. Legislação Aplicável</h2>
+                <p>Estes termos são regidos pela legislação brasileira, incluindo a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018) e o Marco Civil da Internet (Lei nº 12.965/2014).</p>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

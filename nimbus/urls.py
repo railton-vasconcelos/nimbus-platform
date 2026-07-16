@@ -22,6 +22,9 @@ urlpatterns = [
     # Service Worker na raiz (scope /)
     path('sw.js', serve_sw),
 
+    # Termos de uso (público)
+    path('termos/', lambda request: __import__('django.shortcuts', fromlist=['render']).render(request, 'termos.html', {'show_navbar': False}), name='termos'),
+
     # Django admin técnico
     path('django-admin/', admin.site.urls),
 

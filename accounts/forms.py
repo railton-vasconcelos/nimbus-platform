@@ -50,6 +50,10 @@ class RegisterForm(forms.Form):
             'onblur': "this.style.borderColor='#262D34'",
         })
     )
+    aceite_termos = forms.BooleanField(
+        required=True,
+        error_messages={'required': 'Você precisa aceitar os termos de uso para se cadastrar.'},
+    )
 
     def clean_email(self):
         email = self.cleaned_data['email'].lower()

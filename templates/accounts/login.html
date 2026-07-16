@@ -123,6 +123,15 @@
                     {% endif %}
                 </div>
 
+                <!-- Termos de uso -->
+                <label class="flex items-start gap-2 cursor-pointer mt-2">
+                    <input type="checkbox" name="aceite_termos" required class="mt-0.5 rounded" style="accent-color: #10B981;">
+                    <span class="text-[11px]" style="color: #71717A;">Li e aceito os <a href="/termos/" target="_blank" class="underline" style="color: #10B981;">Termos de Uso e Política de Privacidade</a></span>
+                </label>
+                {% if register_form.aceite_termos.errors %}
+                <p class="text-[10px] mt-1 pl-2" style="color: #EF4444;">{{ register_form.aceite_termos.errors.0 }}</p>
+                {% endif %}
+
                 <button type="submit" class="w-full py-4 rounded-2xl text-sm font-bold text-white transition-all active:scale-[0.97]" style="background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 8px 32px rgba(16,185,129,0.2); margin-top: 8px;">
                     Criar conta
                 </button>
