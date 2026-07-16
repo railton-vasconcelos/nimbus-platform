@@ -34,12 +34,12 @@
 
         <!-- Tab switcher -->
         <div class="flex rounded-2xl p-1 mb-6" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
-            <button onclick="switchTab('login')" id="tab-login"
+            <button id="tab-login"
                     class="flex-1 py-3 text-xs font-bold rounded-xl transition-all"
                     style="background: rgba(16,185,129,0.12); color: #10B981; border: 1px solid rgba(16,185,129,0.2);">
                 Entrar
             </button>
-            <button onclick="switchTab('register')" id="tab-register"
+            <button id="tab-register"
                     class="flex-1 py-3 text-xs font-bold rounded-xl transition-all"
                     style="color: #52525B;">
                 Criar conta
@@ -60,19 +60,13 @@
                     <input type="email" name="email" placeholder="Email"
                            value="{{ login_form.email.value|default:'' }}"
                            autocomplete="email" required
-                           class="w-full rounded-2xl px-5 py-4 text-sm outline-none transition-all"
-                           style="background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); color: white;"
-                           onfocus="this.style.borderColor='rgba(16,185,129,0.4)'"
-                           onblur="this.style.borderColor='rgba(255,255,255,0.08)'">
+                           class="nimbus-input w-full rounded-2xl px-5 py-4 text-sm outline-none transition-all">
                 </div>
                 <div class="relative">
                     <input type="password" name="password" id="login-pw" placeholder="Senha"
                            autocomplete="current-password" required
-                           class="w-full rounded-2xl px-5 py-4 pr-12 text-sm outline-none transition-all"
-                           style="background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); color: white;"
-                           onfocus="this.style.borderColor='rgba(16,185,129,0.4)'"
-                           onblur="this.style.borderColor='rgba(255,255,255,0.08)'">
-                    <button type="button" onclick="togglePw('login-pw', this)" class="absolute right-4 top-1/2 -translate-y-1/2">
+                           class="nimbus-input w-full rounded-2xl px-5 py-4 pr-12 text-sm outline-none transition-all">
+                    <button type="button" id="toggle-login-pw" class="absolute right-4 top-1/2 -translate-y-1/2">
                         <svg class="w-5 h-5" fill="none" stroke="#3F3F46" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     </button>
                 </div>
@@ -101,10 +95,7 @@
                     <input type="email" name="email" placeholder="Email"
                            value="{{ register_form.email.value|default:'' }}"
                            autocomplete="email" required
-                           class="w-full rounded-2xl px-5 py-4 text-sm outline-none transition-all"
-                           style="background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); color: white;"
-                           onfocus="this.style.borderColor='rgba(16,185,129,0.4)'"
-                           onblur="this.style.borderColor='rgba(255,255,255,0.08)'">
+                           class="nimbus-input w-full rounded-2xl px-5 py-4 text-sm outline-none transition-all">
                     {% if register_form.email.errors %}
                     <p class="text-[10px] mt-1 pl-2" style="color: #EF4444;">{{ register_form.email.errors.0 }}</p>
                     {% endif %}
@@ -112,11 +103,8 @@
                 <div class="relative">
                     <input type="password" name="password" id="reg-pw" placeholder="Senha (mínimo 6 caracteres)"
                            autocomplete="new-password" required minlength="6"
-                           class="w-full rounded-2xl px-5 py-4 pr-12 text-sm outline-none transition-all"
-                           style="background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); color: white;"
-                           onfocus="this.style.borderColor='rgba(16,185,129,0.4)'"
-                           onblur="this.style.borderColor='rgba(255,255,255,0.08)'">
-                    <button type="button" onclick="togglePw('reg-pw', this)" class="absolute right-4 top-1/2 -translate-y-1/2">
+                           class="nimbus-input w-full rounded-2xl px-5 py-4 pr-12 text-sm outline-none transition-all">
+                    <button type="button" id="toggle-reg-pw" class="absolute right-4 top-1/2 -translate-y-1/2">
                         <svg class="w-5 h-5" fill="none" stroke="#3F3F46" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     </button>
                     {% if register_form.password.errors %}
@@ -126,11 +114,8 @@
                 <div class="relative">
                     <input type="password" name="password_confirm" id="reg-pw2" placeholder="Confirmar senha"
                            autocomplete="new-password" required minlength="6"
-                           class="w-full rounded-2xl px-5 py-4 pr-12 text-sm outline-none transition-all"
-                           style="background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); color: white;"
-                           onfocus="this.style.borderColor='rgba(16,185,129,0.4)'"
-                           onblur="this.style.borderColor='rgba(255,255,255,0.08)'">
-                    <button type="button" onclick="togglePw('reg-pw2', this)" class="absolute right-4 top-1/2 -translate-y-1/2">
+                           class="nimbus-input w-full rounded-2xl px-5 py-4 pr-12 text-sm outline-none transition-all">
+                    <button type="button" id="toggle-reg-pw2" class="absolute right-4 top-1/2 -translate-y-1/2">
                         <svg class="w-5 h-5" fill="none" stroke="#3F3F46" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     </button>
                     {% if register_form.password_confirm.errors %}
@@ -149,27 +134,50 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-<script>
-function switchTab(tab) {
+<style>
+.nimbus-input {
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    color: white;
+}
+.nimbus-input:focus {
+    border-color: rgba(16,185,129,0.4);
+}
+</style>
+
+<script nonce="{{ csp_nonce }}">
+(function() {
     var lp = document.getElementById('panel-login');
     var rp = document.getElementById('panel-register');
     var lt = document.getElementById('tab-login');
     var rt = document.getElementById('tab-register');
-    if (tab === 'login') {
-        lp.classList.remove('hidden'); rp.classList.add('hidden');
-        lt.style.background = 'rgba(16,185,129,0.12)'; lt.style.color = '#10B981'; lt.style.border = '1px solid rgba(16,185,129,0.2)';
-        rt.style.background = 'none'; rt.style.color = '#52525B'; rt.style.border = 'none';
-    } else {
-        rp.classList.remove('hidden'); lp.classList.add('hidden');
-        rt.style.background = 'rgba(16,185,129,0.12)'; rt.style.color = '#10B981'; rt.style.border = '1px solid rgba(16,185,129,0.2)';
-        lt.style.background = 'none'; lt.style.color = '#52525B'; lt.style.border = 'none';
+
+    function switchTab(tab) {
+        if (tab === 'login') {
+            lp.classList.remove('hidden'); rp.classList.add('hidden');
+            lt.style.background = 'rgba(16,185,129,0.12)'; lt.style.color = '#10B981'; lt.style.border = '1px solid rgba(16,185,129,0.2)';
+            rt.style.background = 'none'; rt.style.color = '#52525B'; rt.style.border = 'none';
+        } else {
+            rp.classList.remove('hidden'); lp.classList.add('hidden');
+            rt.style.background = 'rgba(16,185,129,0.12)'; rt.style.color = '#10B981'; rt.style.border = '1px solid rgba(16,185,129,0.2)';
+            lt.style.background = 'none'; lt.style.color = '#52525B'; lt.style.border = 'none';
+        }
     }
-}
-function togglePw(id, btn) {
-    var el = document.getElementById(id);
-    if (el.type === 'password') { el.type = 'text'; btn.querySelector('svg').style.stroke = '#10B981'; }
-    else { el.type = 'password'; btn.querySelector('svg').style.stroke = '#3F3F46'; }
-}
-{% if register_form.errors or active_tab_auth == 'register' %}switchTab('register');{% endif %}
+
+    lt.addEventListener('click', function() { switchTab('login'); });
+    rt.addEventListener('click', function() { switchTab('register'); });
+
+    function togglePw(inputId, btn) {
+        var el = document.getElementById(inputId);
+        if (el.type === 'password') { el.type = 'text'; btn.querySelector('svg').style.stroke = '#10B981'; }
+        else { el.type = 'password'; btn.querySelector('svg').style.stroke = '#3F3F46'; }
+    }
+
+    document.getElementById('toggle-login-pw').addEventListener('click', function() { togglePw('login-pw', this); });
+    document.getElementById('toggle-reg-pw').addEventListener('click', function() { togglePw('reg-pw', this); });
+    document.getElementById('toggle-reg-pw2').addEventListener('click', function() { togglePw('reg-pw2', this); });
+
+    {% if register_form.errors or active_tab_auth == 'register' %}switchTab('register');{% endif %}
+})();
 </script>
 {% endblock %}
