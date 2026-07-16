@@ -22,7 +22,8 @@
             {% csrf_token %}
             <p class="text-xs font-bold text-white">Novo tópico</p>
             <input type="text" name="titulo" required placeholder="Título do tópico" class="w-full rounded-xl px-4 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;">
-            <textarea name="conteudo" required rows="4" placeholder="Conteúdo..." class="w-full rounded-xl px-4 py-2.5 text-xs outline-none resize-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;"></textarea>
+            <textarea name="conteudo" required rows="6" placeholder="Conteúdo (suporta **negrito**, *itálico*, - listas, ## títulos)" class="w-full rounded-xl px-4 py-2.5 text-xs outline-none resize-none font-mono" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;"></textarea>
+            <p class="text-[9px] -mt-2" style="color: #3F3F46;">Suporta Markdown: **negrito**, *itálico*, ## título, - lista, [link](url)</p>
             <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold" style="background: rgba(16,185,129,0.1); color: #10B981;">Adicionar</button>
         </form>
 
