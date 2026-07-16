@@ -243,7 +243,7 @@ class CSPNonceMiddleware:
         if not settings.DEBUG:
             csp = (
                 f"default-src 'self'; "
-                f"script-src 'self' 'unsafe-inline' 'nonce-{nonce}' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net; "
+                f"script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net; "
                 f"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
                 f"img-src 'self' data: blob:; "
                 f"connect-src 'self'; "
