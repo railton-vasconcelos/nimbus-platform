@@ -77,6 +77,28 @@
             </div>
         </div>
 
+        <!-- Uso e recorrência -->
+        <div class="rounded-2xl p-4 mb-3" style="background: rgba(255,255,255,0.02); border: 1px solid {% if inativo %}rgba(239,68,68,0.12){% else %}rgba(255,255,255,0.05){% endif %};">
+            <div class="flex items-center gap-2 mb-3">
+                <svg class="w-4 h-4" fill="none" stroke="{% if inativo %}#EF4444{% else %}#06B6D4{% endif %}" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-[11px] font-bold" style="color: {% if inativo %}#EF4444{% else %}#06B6D4{% endif %};">Uso do Transporte{% if inativo %} — INATIVO{% endif %}</span>
+            </div>
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px]" style="color: #52525B;">Última viagem</span>
+                    <span class="text-xs font-medium text-white">{% if ultima_viagem %}{{ ultima_viagem.timestamp|date:"d/m/Y" }} ({{ dias_sem_viagem }}d atrás){% else %}Nunca{% endif %}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px]" style="color: #52525B;">Total de viagens</span>
+                    <span class="text-xs font-medium text-white">{{ total_viagens }}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px]" style="color: #52525B;">Viagens (últimos 30 dias)</span>
+                    <span class="text-xs font-medium text-white">{{ viagens_recentes }}</span>
+                </div>
+            </div>
+        </div>
+
         <!-- Documentos -->
         <div class="rounded-2xl p-4 mb-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
             <div class="flex items-center gap-2 mb-3">

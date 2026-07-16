@@ -50,6 +50,7 @@ from .views import (
     AdminRelatorioView,
     AdminDownloadRelatorioView,
     AdminContasExclusaoView,
+    AdminEmailsView,
 )
 
 app_name = 'admin_panel'
@@ -122,4 +123,7 @@ urlpatterns = [
 
     # Contas em exclusão
     path('contas-exclusao/', AdminContasExclusaoView.as_view(), name='admin_contas_exclusao'),
+
+    # Emails registrados
+    path('emails/', AdminEmailsView.as_view(), name='admin_emails'),
 ]

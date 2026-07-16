@@ -131,6 +131,10 @@ class CadastroDetailView(AdminRequiredMixin, View):
 
     def get(self, request, perfil_id):
         from accounts.models import DocumentoAluno
+        from attendance.models import Chamada
+        from django.utils import timezone
+        from datetime import timedelta
+
         perfil = get_object_or_404(Perfil, pk=perfil_id)
 
         motivos_chips = [
@@ -143,10 +147,41 @@ class CadastroDetailView(AdminRequiredMixin, View):
         # Documentos dinâmicos
         documentos = DocumentoAluno.objects.filter(perfil=perfil).select_related('tipo_documento')
 
+        # Última viagem e recorrência
+        ultima_viagem = Chamada.objects.filter(
+            perfil=perfil, presente=True, consolidada=True
+        ).order_by('-timestamp').first()
+
+        total_viagens = Chamada.objects.filter(
+            perfil=perfil, presente=True, consolidada=True
+        ).count()
+
+        # Inativo = mais de 30 dias sem viagem
+        inativo = False
+        dias_sem_viagem = None
+        if ultima_viagem:
+            dias_sem_viagem = (timezone.now() - ultima_viagem.timestamp).days
+            inativo = dias_sem_viagem > 30
+        elif perfil.status_analise == 'aprovado':
+            # Aprovado mas nunca viajou
+            dias_sem_viagem = (timezone.now() - perfil.created_at).days
+            inativo = dias_sem_viagem > 30
+
+        # Viagens nos últimos 30 dias
+        trinta_dias = timezone.now() - timedelta(days=30)
+        viagens_recentes = Chamada.objects.filter(
+            perfil=perfil, presente=True, consolidada=True, timestamp__gte=trinta_dias
+        ).count()
+
         return render(request, 'admin_panel/cadastro_detail.html', {
             'perfil': perfil,
             'motivos_chips': motivos_chips,
             'documentos': documentos,
+            'ultima_viagem': ultima_viagem,
+            'total_viagens': total_viagens,
+            'inativo': inativo,
+            'dias_sem_viagem': dias_sem_viagem,
+            'viagens_recentes': viagens_recentes,
             'show_navbar': True,
             'active_tab': 'admin',
         })
@@ -2092,3 +2127,107 @@ class AdminContasExclusaoView(AdminRequiredMixin, View):
             messages.success(request, f'Conta de {nome} deletada permanentemente.')
 
         return redirect('admin_panel:admin_contas_exclusao')
+
+
+class AdminEmailsView(AdminRequiredMixin, View):
+    """GET: lista todos os emails registrados no sistema com status detalhado."""
+
+    def get(self, request):
+        from django.contrib.auth.models import User
+        from attendance.models import Chamada
+        from datetime import timedelta
+
+        query = request.GET.get('q', '').strip()
+        filtro = request.GET.get('filtro', 'todos')
+
+        users = User.objects.select_related('perfil').order_by('-date_joined')
+
+        if query:
+            users = users.filter(
+                Q(email__icontains=query) |
+                Q(perfil__nome_civil__icontains=query)
+            )
+
+        now = timezone.now()
+        trinta_dias = now - timedelta(days=30)
+
+        entries = []
+        for user in users[:200]:
+            perfil = getattr(user, 'perfil', None)
+
+            # Status detalhado
+            if not user.is_active:
+                if perfil and perfil.exclusao_solicitada_em:
+                    status = 'exclusao_pendente'
+                    status_label = 'Exclusão pendente'
+                    status_color = '#EF4444'
+                else:
+                    status = 'email_nao_confirmado'
+                    status_label = 'Email não confirmado'
+                    status_color = '#F59E0B'
+            elif not perfil:
+                status = 'sem_perfil'
+                status_label = 'Sem perfil'
+                status_color = '#71717A'
+            else:
+                status = perfil.status_analise
+                status_label = perfil.get_status_analise_display()
+                if status == 'aprovado':
+                    status_color = '#10B981'
+                elif status == 'pendente':
+                    status_color = '#FBBF24'
+                elif status == 'reprovado':
+                    status_color = '#EF4444'
+                elif status == 'aprovado_prov':
+                    status_color = '#06B6D4'
+                else:
+                    status_color = '#71717A'
+
+            # Última viagem
+            ultima_viagem = None
+            inativo = False
+            total_viagens = 0
+            viagens_recentes = 0
+            if perfil:
+                last = Chamada.objects.filter(
+                    perfil=perfil, presente=True, consolidada=True
+                ).order_by('-timestamp').values_list('timestamp', flat=True).first()
+                if last:
+                    ultima_viagem = last
+                    inativo = (now - last).days > 30
+                total_viagens = Chamada.objects.filter(
+                    perfil=perfil, presente=True, consolidada=True
+                ).count()
+                viagens_recentes = Chamada.objects.filter(
+                    perfil=perfil, presente=True, consolidada=True, timestamp__gte=trinta_dias
+                ).count()
+
+            # Filtro
+            if filtro == 'email_nao_confirmado' and status != 'email_nao_confirmado':
+                continue
+            elif filtro == 'inativos' and not inativo:
+                continue
+            elif filtro == 'aprovados' and status != 'aprovado':
+                continue
+            elif filtro == 'pendentes' and status != 'pendente':
+                continue
+
+            entries.append({
+                'user': user,
+                'perfil': perfil,
+                'status': status,
+                'status_label': status_label,
+                'status_color': status_color,
+                'ultima_viagem': ultima_viagem,
+                'inativo': inativo,
+                'total_viagens': total_viagens,
+                'viagens_recentes': viagens_recentes,
+            })
+
+        return render(request, 'admin_panel/emails.html', {
+            'entries': entries,
+            'query': query,
+            'filtro': filtro,
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })

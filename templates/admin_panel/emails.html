@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Emails — Admin{% endblock %}
+{% block content %}
+<div class="relative min-h-screen pb-28" style="background: #050506;">
+    <div class="relative z-10 px-5 pt-12">
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'admin_panel:admin_dashboard' %}" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            <div>
+                <h1 class="text-lg font-extrabold text-white">Emails Registrados</h1>
+                <p class="text-[10px]" style="color: #3F3F46;">Todos os usuários do sistema</p>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="flex gap-2 mb-4 overflow-x-auto">
+            <a href="?filtro=todos{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'todos' %}background: rgba(59,130,246,0.15); color: #3B82F6;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Todos</a>
+            <a href="?filtro=aprovados{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'aprovados' %}background: rgba(16,185,129,0.15); color: #10B981;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Aprovados</a>
+            <a href="?filtro=pendentes{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'pendentes' %}background: rgba(251,191,36,0.15); color: #FBBF24;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Pendentes</a>
+            <a href="?filtro=email_nao_confirmado{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'email_nao_confirmado' %}background: rgba(245,158,11,0.15); color: #F59E0B;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Sem confirmar email</a>
+            <a href="?filtro=inativos{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'inativos' %}background: rgba(239,68,68,0.15); color: #EF4444;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Inativos (30d+)</a>
+        </div>
+
+        <!-- Search -->
+        <form method="get" class="mb-5 relative">
+            <input type="hidden" name="filtro" value="{{ filtro }}">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" fill="none" stroke="#3F3F46" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" name="q" value="{{ query }}" placeholder="Buscar por email ou nome..."
+                   class="w-full rounded-xl pl-10 pr-4 py-3 text-xs outline-none"
+                   style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;">
+        </form>
+
+        <!-- List -->
+        <div class="space-y-1.5">
+            {% for e in entries %}
+            <div class="rounded-xl p-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);">
+                <div class="flex items-center gap-3">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[11px] font-semibold text-white truncate">{{ e.user.email }}</p>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded" style="background: {{ e.status_color }}20; color: {{ e.status_color }};">{{ e.status_label }}</span>
+                            {% if e.inativo %}
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded" style="background: rgba(239,68,68,0.1); color: #EF4444;">Inativo</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        {% if e.total_viagens > 0 %}
+                        <p class="text-[10px] font-bold text-white">{{ e.total_viagens }} viagen{{ e.total_viagens|pluralize:"s" }}</p>
+                        <p class="text-[8px]" style="color: #52525B;">{{ e.viagens_recentes }} últimos 30d</p>
+                        {% endif %}
+                        {% if e.ultima_viagem %}
+                        <p class="text-[8px] mt-0.5" style="color: #3F3F46;">Última: {{ e.ultima_viagem|date:"d/m" }}</p>
+                        {% endif %}
+                    </div>
+                    {% if e.perfil %}
+                    <a href="{% url 'admin_panel:admin_cadastro_detail' e.perfil.pk %}" class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(255,255,255,0.04);">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-16">
+                <p class="text-xs" style="color: #3F3F46;">Nenhum resultado</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
