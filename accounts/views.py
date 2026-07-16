@@ -496,8 +496,10 @@ class ServeDocumentView(LoginRequiredMixin, View):
         # Servir inline para visualização no browser (imagens e PDFs)
         response['Content-Disposition'] = f'inline; filename="{filename}"'
         response['X-Content-Type-Options'] = 'nosniff'
-        # Permitir exibição em iframe do próprio site (override do X-Frame-Options global)
+        # Permitir exibição em iframe do próprio site
         response['X-Frame-Options'] = 'SAMEORIGIN'
+        # Remover CSP que o middleware vai adicionar (frame-ancestors 'none' bloqueia iframe)
+        response._skip_csp = True
         return response
 
 

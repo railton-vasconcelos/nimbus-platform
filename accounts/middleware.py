@@ -295,7 +295,7 @@ class CSPNonceMiddleware:
 
         # Apenas em produção — em dev o Caddy não está presente
         from django.conf import settings
-        if not settings.DEBUG:
+        if not settings.DEBUG and not getattr(response, '_skip_csp', False):
             csp = (
                 f"default-src 'self'; "
                 f"script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net; "
