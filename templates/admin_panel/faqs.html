@@ -26,17 +26,19 @@
                    style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;">
             <!-- Toolbar -->
             <div class="flex gap-1 flex-wrap">
-                <button type="button" onclick="insertTag('new-ta','<b>','</b>')" class="px-2 py-1 rounded text-[10px] font-bold" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">B</button>
-                <button type="button" onclick="insertTag('new-ta','<i>','</i>')" class="px-2 py-1 rounded text-[10px] italic" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">I</button>
-                <button type="button" onclick="insertTag('new-ta','<u>','</u>')" class="px-2 py-1 rounded text-[10px] underline" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">U</button>
-                <button type="button" onclick="insertTag('new-ta','<h2>','</h2>')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">H2</button>
-                <button type="button" onclick="insertTag('new-ta','<li>','</li>')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">• Lista</button>
-                <button type="button" onclick="insertTag('new-ta','<a href=&quot;&quot;>','</a>')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">Link</button>
+                <button type="button" onclick="insertTag('new-ta','**','**')" class="px-2 py-1 rounded text-[10px] font-bold" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">B</button>
+                <button type="button" onclick="insertTag('new-ta','*','*')" class="px-2 py-1 rounded text-[10px] italic" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">I</button>
+                <button type="button" onclick="insertTag('new-ta','## ','')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">H2</button>
+                <button type="button" onclick="insertTag('new-ta','### ','')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">H3</button>
+                <button type="button" onclick="insertTag('new-ta','* ','')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">• Lista</button>
+                <button type="button" onclick="insertTag('new-ta','> ','')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">" Citação</button>
+                <button type="button" onclick="insertTag('new-ta','---','')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">— Linha</button>
+                <button type="button" onclick="insertTag('new-ta','[texto](url)','')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">Link</button>
             </div>
-            <textarea id="new-ta" name="conteudo" required rows="6" placeholder="Conteúdo (HTML simples: <b>, <i>, <h2>, <ul><li>, <a href>)"
+            <textarea id="new-ta" name="conteudo" required rows="8" placeholder="# Título&#10;&#10;Texto com **negrito** e *itálico*&#10;&#10;* Item da lista&#10;* Outro item&#10;&#10;> Citação importante&#10;&#10;---"
                       class="w-full rounded-xl px-4 py-3 text-xs outline-none resize-y font-mono"
-                      style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white; min-height: 100px;"></textarea>
-            <p class="text-[9px]" style="color: #3F3F46;">Use os botões acima ou escreva HTML. Quebras de linha viram parágrafos automaticamente.</p>
+                      style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white; min-height: 120px;"></textarea>
+            <p class="text-[9px]" style="color: #3F3F46;">Markdown: # título, **negrito**, *itálico*, * lista, > citação, --- linha, [link](url)</p>
             <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold" style="background: rgba(16,185,129,0.1); color: #10B981;">Adicionar</button>
         </form>
 

@@ -23,12 +23,14 @@
             <div>
                 <label class="text-[10px] font-bold block mb-1" style="color: #52525B;">Conteúdo</label>
                 <div class="flex gap-1 flex-wrap mb-2">
-                    <button type="button" onclick="insertTag('edit-ta','<b>','</b>')" class="px-2 py-1 rounded text-[10px] font-bold" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">B</button>
-                    <button type="button" onclick="insertTag('edit-ta','<i>','</i>')" class="px-2 py-1 rounded text-[10px] italic" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">I</button>
-                    <button type="button" onclick="insertTag('edit-ta','<u>','</u>')" class="px-2 py-1 rounded text-[10px] underline" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">U</button>
-                    <button type="button" onclick="insertTag('edit-ta','<h2>','</h2>')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">H2</button>
-                    <button type="button" onclick="insertTag('edit-ta','<li>','</li>')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">• Lista</button>
-                    <button type="button" onclick="insertTag('edit-ta','<a href=&quot;&quot;>','</a>')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">Link</button>
+                    <button type="button" onclick="insertTag('edit-ta','**','**')" class="px-2 py-1 rounded text-[10px] font-bold" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">B</button>
+                    <button type="button" onclick="insertTag('edit-ta','*','*')" class="px-2 py-1 rounded text-[10px] italic" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">I</button>
+                    <button type="button" onclick="insertTag('edit-ta','## ','')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">H2</button>
+                    <button type="button" onclick="insertTag('edit-ta','### ','')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">H3</button>
+                    <button type="button" onclick="insertTag('edit-ta','* ','')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">• Lista</button>
+                    <button type="button" onclick="insertTag('edit-ta','> ','')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">" Citação</button>
+                    <button type="button" onclick="insertTag('edit-ta','---','')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">— Linha</button>
+                    <button type="button" onclick="insertTag('edit-ta','[texto](url)','')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">Link</button>
                 </div>
                 <textarea id="edit-ta" name="conteudo" required rows="10" class="w-full rounded-xl px-4 py-3 text-xs outline-none resize-y font-mono" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white; min-height: 150px;">{{ faq.conteudo }}</textarea>
             </div>
