@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Excluir Conta — Nimbus{% endblock %}
+{% block content %}
+<div class="relative min-h-screen pb-28" style="background: #050506;">
+    <div class="relative z-10 px-5 pt-12 max-w-md mx-auto">
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'profile' %}" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            <h1 class="text-lg font-extrabold text-white">Excluir conta</h1>
+        </div>
+
+        <div class="rounded-2xl p-4 mb-5" style="background: rgba(239,68,68,0.04); border: 1px solid rgba(239,68,68,0.12);">
+            <div class="flex items-center gap-2 mb-2">
+                <svg class="w-4 h-4" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+                <span class="text-xs font-bold" style="color: #EF4444;">Atenção</span>
+            </div>
+            <p class="text-[11px]" style="color: #FCA5A5; line-height: 1.5;">
+                Sua conta será <strong>desativada imediatamente</strong> e excluída permanentemente após <strong>30 dias</strong>.
+                Durante esse período, você pode recuperar sua conta fazendo login normalmente.
+                Após 30 dias, todos os seus dados, documentos e histórico serão apagados sem possibilidade de recuperação.
+            </p>
+        </div>
+
+        {% if error %}
+        <div class="rounded-xl p-3 mb-4 text-xs font-medium" style="background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.15); color: #EF4444;">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="text-xs mb-1 block" style="color: #52525B;">Por que deseja excluir? (opcional)</label>
+                <textarea name="motivo" rows="3" placeholder="Conte o motivo..."
+                    class="w-full rounded-xl px-4 py-3 text-xs outline-none resize-none"
+                    style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;"></textarea>
+            </div>
+            <div>
+                <label class="text-xs mb-1 block" style="color: #52525B;">Confirme sua senha</label>
+                <input type="password" name="password" required placeholder="Digite sua senha"
+                    class="w-full rounded-xl px-4 py-3 text-xs outline-none"
+                    style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;">
+            </div>
+            <button type="submit" onclick="return confirm('Tem certeza que deseja excluir sua conta?')"
+                class="w-full py-3.5 rounded-2xl text-sm font-bold transition-all active:scale-[0.97]" style="background: #DC2626; color: white;">
+                Excluir minha conta
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

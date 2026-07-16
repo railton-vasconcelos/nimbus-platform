@@ -24,6 +24,8 @@ class ProfileCompletionMiddleware:
         '/conta/senha/',
         '/conta/confirmar-senha/',
         '/conta/verificar-email/',
+        '/conta/excluir-conta/',
+        '/conta/cancelar-exclusao/',
         '/static/',
         '/django-admin/',
         '/api/instituicoes/',

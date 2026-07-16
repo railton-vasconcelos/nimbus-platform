@@ -92,9 +92,17 @@ class LoginView(View):
             login(request, user)
             request.session['_auth_time'] = int(__import__('time').time())
 
+            # Se conta estava em processo de exclusão, cancelar
+            perfil = getattr(user, 'perfil', None)
+            if perfil and perfil.exclusao_solicitada_em:
+                perfil.exclusao_solicitada_em = None
+                perfil.exclusao_motivo = ''
+                perfil.save(update_fields=['exclusao_solicitada_em', 'exclusao_motivo', 'updated_at'])
+                from admin_panel.activity import log_activity
+                log_activity('admin_action', f'{perfil.nome_completo} recuperou conta (cancelou exclusão ao logar).', perfil=perfil)
+
             # Activity log
             from admin_panel.activity import log_activity
-            perfil = getattr(user, 'perfil', None)
             log_activity('login', f'{user.email} logou.', perfil=perfil, ip=self._get_client_ip(request))
 
             return redirect('/')
@@ -691,6 +699,64 @@ class ConfirmPasswordView(LoginRequiredMixin, View):
             'error': 'Senha incorreta.',
             'show_navbar': False,
         })
+
+
+class RequestAccountDeletionView(LoginRequiredMixin, View):
+    """Solicita exclusão da conta (desativa + agenda remoção em 30 dias)."""
+
+    def get(self, request):
+        perfil = request.user.perfil
+        return render(request, 'accounts/delete_account.html', {
+            'perfil': perfil,
+            'show_navbar': False,
+        })
+
+    def post(self, request):
+        from django.utils import timezone
+        perfil = request.user.perfil
+        motivo = request.POST.get('motivo', '').strip()[:300]
+        senha = request.POST.get('password', '')
+
+        if not request.user.check_password(senha):
+            return render(request, 'accounts/delete_account.html', {
+                'perfil': perfil,
+                'error': 'Senha incorreta.',
+                'show_navbar': False,
+            })
+
+        perfil.exclusao_solicitada_em = timezone.now()
+        perfil.exclusao_motivo = motivo
+        perfil.save(update_fields=['exclusao_solicitada_em', 'exclusao_motivo', 'updated_at'])
+
+        # Desativar conta
+        request.user.is_active = False
+        request.user.save(update_fields=['is_active'])
+
+        # Activity log
+        from admin_panel.activity import log_activity
+        log_activity('admin_action', f'{perfil.nome_completo} solicitou exclusão de conta. Motivo: {motivo}', perfil=perfil)
+
+        # Logout
+        from django.contrib.auth import logout
+        logout(request)
+
+        return redirect('login')
+
+
+class CancelAccountDeletionView(LoginRequiredMixin, View):
+    """Cancela solicitação de exclusão e reativa a conta."""
+
+    def post(self, request):
+        perfil = request.user.perfil
+        if perfil.exclusao_solicitada_em:
+            perfil.exclusao_solicitada_em = None
+            perfil.exclusao_motivo = ''
+            perfil.save(update_fields=['exclusao_solicitada_em', 'exclusao_motivo', 'updated_at'])
+
+            from admin_panel.activity import log_activity
+            log_activity('admin_action', f'{perfil.nome_completo} cancelou a exclusão de conta.', perfil=perfil)
+
+        return redirect('profile')
 
 
 class EmailVerificationSentView(View):

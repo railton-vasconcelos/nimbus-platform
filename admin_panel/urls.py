@@ -49,6 +49,7 @@ from .views import (
     AdminHistoricoViagensGlobalView,
     AdminRelatorioView,
     AdminDownloadRelatorioView,
+    AdminContasExclusaoView,
 )
 
 app_name = 'admin_panel'
@@ -118,4 +119,7 @@ urlpatterns = [
     # Relatórios
     path('relatorios/', AdminRelatorioView.as_view(), name='admin_relatorios'),
     path('relatorios/<int:relatorio_id>/download/', AdminDownloadRelatorioView.as_view(), name='admin_download_relatorio'),
+
+    # Contas em exclusão
+    path('contas-exclusao/', AdminContasExclusaoView.as_view(), name='admin_contas_exclusao'),
 ]

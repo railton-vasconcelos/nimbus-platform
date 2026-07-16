@@ -55,6 +55,10 @@ class Perfil(models.Model):
     # Controle de reset semestral
     ultimo_reset_at = models.DateTimeField(null=True, blank=True)
 
+    # Exclusão de conta
+    exclusao_solicitada_em = models.DateTimeField(null=True, blank=True, help_text="Data em que o aluno solicitou exclusão da conta")
+    exclusao_motivo = models.CharField(max_length=300, blank=True, default='')
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

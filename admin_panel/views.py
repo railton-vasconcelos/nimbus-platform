@@ -2012,3 +2012,83 @@ class AdminDownloadRelatorioView(AdminRequiredMixin, View):
             as_attachment=True,
             filename=f'{relatorio.titulo}.pdf',
         )
+
+
+class AdminContasExclusaoView(AdminRequiredMixin, View):
+    """GET: lista contas com exclusão pendente. POST: ações (deletar, recuperar)."""
+
+    def get(self, request):
+        from datetime import timedelta
+
+        pendentes = Perfil.objects.filter(
+            exclusao_solicitada_em__isnull=False
+        ).select_related('user').order_by('exclusao_solicitada_em')
+
+        now = timezone.now()
+        contas = []
+        for p in pendentes:
+            dias_restantes = 30 - (now - p.exclusao_solicitada_em).days
+            contas.append({
+                'perfil': p,
+                'dias_restantes': max(0, dias_restantes),
+                'solicitado_em': p.exclusao_solicitada_em,
+                'motivo': p.exclusao_motivo,
+                'email': p.user.email,
+                'expirado': dias_restantes <= 0,
+            })
+
+        return render(request, 'admin_panel/contas_exclusao.html', {
+            'contas': contas,
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })
+
+    def post(self, request):
+        action = request.POST.get('action', '')
+        perfil_id = request.POST.get('perfil_id', '')
+
+        if not perfil_id:
+            return redirect('admin_panel:admin_contas_exclusao')
+
+        perfil = get_object_or_404(Perfil, pk=perfil_id)
+
+        if action == 'recuperar':
+            perfil.exclusao_solicitada_em = None
+            perfil.exclusao_motivo = ''
+            perfil.save(update_fields=['exclusao_solicitada_em', 'exclusao_motivo', 'updated_at'])
+            perfil.user.is_active = True
+            perfil.user.save(update_fields=['is_active'])
+            AuditLog.objects.create(
+                executor=request.user.perfil,
+                acao=AuditLog.Acao.CONFIG_ALTERADA,
+                descricao=f'Conta de {perfil.nome_completo} ({perfil.user.email}) recuperada pelo admin.',
+                alvo_perfil=perfil,
+            )
+            messages.success(request, f'Conta de {perfil.nome_completo} recuperada.')
+
+        elif action == 'deletar':
+            nome = perfil.nome_completo
+            email = perfil.user.email
+            # Delete files
+            import os
+            if perfil.rg_url:
+                filepath = settings.UPLOAD_DIR / perfil.rg_url
+                if os.path.isfile(filepath):
+                    os.remove(filepath)
+            if perfil.matricula_url:
+                filepath = settings.UPLOAD_DIR / perfil.matricula_url
+                if os.path.isfile(filepath):
+                    os.remove(filepath)
+            # Delete inscricoes
+            Inscricao.objects.filter(perfil=perfil).delete()
+            # Log before delete
+            AuditLog.objects.create(
+                executor=request.user.perfil,
+                acao=AuditLog.Acao.CADASTRO_DELETADO,
+                descricao=f'Conta de {nome} ({email}) deletada permanentemente pelo admin (exclusão pendente).',
+                alvo_perfil=None,
+            )
+            perfil.user.delete()
+            messages.success(request, f'Conta de {nome} deletada permanentemente.')
+
+        return redirect('admin_panel:admin_contas_exclusao')

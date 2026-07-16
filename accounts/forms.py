@@ -101,9 +101,26 @@ class LoginForm(forms.Form):
         password = cleaned_data.get('password')
 
         if email and password:
+            # First try normal auth
             user = authenticate(username=email, password=password)
             if user is None:
-                raise forms.ValidationError('E-mail ou senha incorretos.')
+                # Check if it's a deactivated account pending deletion
+                from django.contrib.auth.models import User
+                try:
+                    inactive_user = User.objects.get(username=email, is_active=False)
+                    if inactive_user.check_password(password):
+                        perfil = getattr(inactive_user, 'perfil', None)
+                        if perfil and perfil.exclusao_solicitada_em:
+                            # Reactivate account
+                            inactive_user.is_active = True
+                            inactive_user.save(update_fields=['is_active'])
+                            user = inactive_user
+                        else:
+                            raise forms.ValidationError('E-mail ou senha incorretos.')
+                    else:
+                        raise forms.ValidationError('E-mail ou senha incorretos.')
+                except User.DoesNotExist:
+                    raise forms.ValidationError('E-mail ou senha incorretos.')
             cleaned_data['user'] = user
         return cleaned_data
 

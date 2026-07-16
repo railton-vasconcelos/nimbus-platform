@@ -26,6 +26,10 @@ urlpatterns = [
     # Re-autenticação para ações destrutivas
     path('confirmar-senha/', views.ConfirmPasswordView.as_view(), name='confirm_password'),
 
+    # Exclusão de conta
+    path('excluir-conta/', views.RequestAccountDeletionView.as_view(), name='delete_account'),
+    path('cancelar-exclusao/', views.CancelAccountDeletionView.as_view(), name='cancel_deletion'),
+
     # Verificação de e-mail
     path('verificar-email/<uuid:token>/', views.VerifyEmailView.as_view(), name='verify_email'),
     path('verificar-email/enviado/', views.EmailVerificationSentView.as_view(), name='email_verification_sent'),
