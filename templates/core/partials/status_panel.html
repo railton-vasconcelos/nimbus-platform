@@ -69,8 +69,12 @@
         </div>
 
         {% if pos_ida > 0 %}
-        <div class="mt-3 px-3 py-2 rounded-lg" style="background: rgba(0,0,0,0.3);">
-            <span class="text-[11px] font-semibold" style="color: {% if inscricao.status_ida == 'confirmado' %}#10B981{% else %}#FBBF24{% endif %};">Posição #{{ pos_ida }}</span>
+        <div class="mt-3 px-3 py-2 rounded-lg" style="background: rgba(251,191,36,0.06); border: 1px solid rgba(251,191,36,0.15);">
+            <span class="text-[11px] font-semibold" style="color: #FBBF24;">#{{ pos_ida }} na espera</span>
+        </div>
+        {% elif pos_geral_ida > 0 %}
+        <div class="mt-3 px-3 py-2 rounded-lg" style="background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.15);">
+            <span class="text-[11px] font-semibold" style="color: #10B981;">Posição #{{ pos_geral_ida }}</span>
         </div>
         {% endif %}
     </div>
@@ -122,8 +126,12 @@
         </div>
 
         {% if pos_volta > 0 %}
-        <div class="mt-3 px-3 py-2 rounded-lg" style="background: rgba(0,0,0,0.3);">
-            <span class="text-[11px] font-semibold" style="color: {% if inscricao.status_volta == 'confirmado' %}#10B981{% else %}#FBBF24{% endif %};">Posição #{{ pos_volta }}</span>
+        <div class="mt-3 px-3 py-2 rounded-lg" style="background: rgba(251,191,36,0.06); border: 1px solid rgba(251,191,36,0.15);">
+            <span class="text-[11px] font-semibold" style="color: #FBBF24;">#{{ pos_volta }} na espera</span>
+        </div>
+        {% elif pos_geral_volta > 0 %}
+        <div class="mt-3 px-3 py-2 rounded-lg" style="background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.15);">
+            <span class="text-[11px] font-semibold" style="color: #10B981;">Posição #{{ pos_geral_volta }}</span>
         </div>
         {% endif %}
     </div>

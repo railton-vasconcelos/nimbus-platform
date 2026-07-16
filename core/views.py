@@ -33,11 +33,22 @@ class DashboardView(LoginRequiredMixin, View):
 
         # Posição na fila
         pos_ida = pos_volta = 0
+        pos_geral_ida = pos_geral_volta = 0
         if inscricao:
             if inscricao.status_ida == 'lista_espera':
                 pos_ida = QueueService.get_wait_position(inscricao, 'ida')
+            elif inscricao.status_ida == 'confirmado' and inscricao.ordem_chegada_ida:
+                pos_geral_ida = Inscricao.objects.filter(
+                    status_ida='confirmado',
+                    ordem_chegada_ida__lt=inscricao.ordem_chegada_ida
+                ).count() + 1
             if inscricao.status_volta == 'lista_espera':
                 pos_volta = QueueService.get_wait_position(inscricao, 'volta')
+            elif inscricao.status_volta == 'confirmado' and inscricao.ordem_chegada_volta:
+                pos_geral_volta = Inscricao.objects.filter(
+                    status_volta='confirmado',
+                    ordem_chegada_volta__lt=inscricao.ordem_chegada_volta
+                ).count() + 1
 
         # Countdown
         seconds_until = TimeWindowEngine.seconds_until_next() if not janela_aberta else None
@@ -122,6 +133,8 @@ class DashboardView(LoginRequiredMixin, View):
             'espera_volta': espera_volta,
             'pos_ida': pos_ida,
             'pos_volta': pos_volta,
+            'pos_geral_ida': pos_geral_ida,
+            'pos_geral_volta': pos_geral_volta,
             'capacidade': config.capacidade if config else 0,
             'seconds_until': seconds_until,
             'seconds_until_display': seconds_until_display,
@@ -339,6 +352,8 @@ class StatusPanelFragment(LoginRequiredMixin, View):
             'capacidade': config.capacidade if config else 0,
             'pos_ida': QueueService.get_wait_position(inscricao, 'ida') if inscricao and inscricao.status_ida == 'lista_espera' else 0,
             'pos_volta': QueueService.get_wait_position(inscricao, 'volta') if inscricao and inscricao.status_volta == 'lista_espera' else 0,
+            'pos_geral_ida': Inscricao.objects.filter(status_ida='confirmado', ordem_chegada_ida__lt=inscricao.ordem_chegada_ida).count() + 1 if inscricao and inscricao.status_ida == 'confirmado' and inscricao.ordem_chegada_ida else 0,
+            'pos_geral_volta': Inscricao.objects.filter(status_volta='confirmado', ordem_chegada_volta__lt=inscricao.ordem_chegada_volta).count() + 1 if inscricao and inscricao.status_volta == 'confirmado' and inscricao.ordem_chegada_volta else 0,
             'seconds_until': seconds_until,
             'seconds_until_display': seconds_until_display,
             'current_time_display': current_time_display,
