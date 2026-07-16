@@ -128,19 +128,29 @@
                 <svg class="w-4 h-4" fill="none" stroke="#8B5CF6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 <span class="text-[11px] font-bold" style="color: #8B5CF6;">Documentos</span>
             </div>
+            <p class="text-[9px] mb-3" style="color: #52525B;">Ao reenviar qualquer documento, seu cadastro voltará para análise.</p>
             <div class="space-y-2">
-                {% if perfil.rg_url %}
-                <a href="/conta/documento/{{ perfil.rg_url }}/" class="flex items-center justify-between py-2 px-3 rounded-xl transition-all active:scale-[0.98]" style="background: rgba(139,92,246,0.04);">
-                    <span class="text-[11px] font-medium text-white">Identidade (RG)</span>
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="#8B5CF6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                </a>
-                {% endif %}
-                {% if perfil.matricula_url %}
-                <a href="/conta/documento/{{ perfil.matricula_url }}/" class="flex items-center justify-between py-2 px-3 rounded-xl transition-all active:scale-[0.98]" style="background: rgba(139,92,246,0.04);">
-                    <span class="text-[11px] font-medium text-white">Comprovante de Matrícula</span>
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="#8B5CF6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                </a>
-                {% endif %}
+                {% for doc in documentos %}
+                <div class="flex items-center justify-between py-2 px-3 rounded-xl" style="background: rgba(139,92,246,0.04);">
+                    <a href="/conta/documento/{{ doc.arquivo_url }}/" class="flex items-center gap-2 flex-1 min-w-0 transition-all active:scale-[0.98]">
+                        <span class="text-[11px] font-medium text-white truncate">{{ doc.tipo_documento.nome }}</span>
+                    </a>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a href="/conta/documento/{{ doc.arquivo_url }}/" class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(139,92,246,0.08);">
+                            <svg class="w-3 h-3" fill="none" stroke="#8B5CF6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </a>
+                        <form method="post" action="{% url 'document_reupload' doc.pk %}" enctype="multipart/form-data" class="inline">
+                            {% csrf_token %}
+                            <input type="file" name="arquivo" accept="{{ doc.tipo_documento.extensoes_aceitas }}" class="hidden" id="reupload-{{ doc.pk }}" onchange="if(confirm('Ao reenviar este documento, seu cadastro voltará para análise. Continuar?')) this.form.submit();">
+                            <button type="button" onclick="document.getElementById('reupload-{{ doc.pk }}').click()" class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(251,191,36,0.08);">
+                                <svg class="w-3 h-3" fill="none" stroke="#FBBF24" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-[10px] text-center py-3" style="color: #3F3F46;">Nenhum documento cadastrado</p>
+                {% endfor %}
             </div>
         </div>
 

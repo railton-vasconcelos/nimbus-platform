@@ -229,7 +229,7 @@ class ProfileForm(forms.Form):
     )
     whatsapp = forms.CharField(
         max_length=15,
-        required=False,
+        required=True,
         label='WhatsApp',
         widget=forms.TextInput(attrs={
             'placeholder': '(85) 99999-8888',
@@ -307,7 +307,7 @@ class ProfileForm(forms.Form):
     def clean_whatsapp(self):
         value = self.cleaned_data.get('whatsapp', '').strip()
         if not value:
-            return ''
+            raise forms.ValidationError('WhatsApp é obrigatório.')
         # Remove formatação
         digits = re.sub(r'[^0-9]', '', value)
         if len(digits) < 10 or len(digits) > 13:

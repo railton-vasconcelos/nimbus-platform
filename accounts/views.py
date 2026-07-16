@@ -396,16 +396,19 @@ class ProfileView(LoginRequiredMixin, View):
 
     def get(self, request):
         from attendance.models import Falta
+        from .models import DocumentoAluno
         perfil = request.user.perfil
         faltas_ativas = PunishmentEngine.get_faltas_ativas(perfil).count()
         punicao_ativa = PunishmentEngine.get_punicao_ativa(perfil)
         faltas_historico = Falta.objects.filter(perfil=perfil, removida=False).order_by('-created_at')[:20]
+        documentos = DocumentoAluno.objects.filter(perfil=perfil).select_related('tipo_documento')
 
         return render(request, 'accounts/profile.html', {
             'perfil': perfil,
             'faltas_ativas': faltas_ativas,
             'faltas_historico': faltas_historico,
             'punicao_ativa': punicao_ativa,
+            'documentos': documentos,
             'show_navbar': True,
             'active_tab': 'perfil',
         })
@@ -543,6 +546,60 @@ class ProfileEditView(LoginRequiredMixin, View):
         return render(request, 'accounts/partials/profile_edit_form.html', {
             'form': form,
         })
+
+
+class DocumentReuploadView(LoginRequiredMixin, View):
+    """Permite ao aluno aprovado reenviar um documento. Volta status para pendente."""
+
+    @transaction.atomic
+    def post(self, request, doc_id):
+        from .models import DocumentoAluno
+        from .services import save_upload
+        from .validators import validate_upload_dynamic
+
+        perfil = request.user.perfil
+        if perfil.status_analise not in ('aprovado', 'aprovado_prov'):
+            return HttpResponseForbidden('Apenas alunos aprovados podem reenviar documentos.')
+
+        doc = DocumentoAluno.objects.filter(pk=doc_id, perfil=perfil).first()
+        if not doc:
+            from django.http import Http404
+            raise Http404
+
+        uploaded_file = request.FILES.get('arquivo')
+        if not uploaded_file:
+            messages.error(request, 'Nenhum arquivo enviado.')
+            return redirect('profile')
+
+        # Validar formato
+        try:
+            validate_upload_dynamic(uploaded_file, doc.tipo_documento)
+        except Exception as e:
+            messages.error(request, f'Arquivo inválido: {e}')
+            return redirect('profile')
+
+        # Salvar novo arquivo
+        filename = save_upload(uploaded_file)
+        doc.arquivo_url = filename
+        doc.save(update_fields=['arquivo_url'])
+
+        # Atualizar campos legado se aplicável
+        if doc.tipo_documento.nome == 'Identidade (RG)':
+            perfil.rg_url = filename
+        elif doc.tipo_documento.nome == 'Comprovante de Matrícula':
+            perfil.matricula_url = filename
+
+        # Voltar para análise pendente
+        perfil.status_analise = 'pendente'
+        perfil.motivo_rejeicao = ''
+        perfil.save(update_fields=['status_analise', 'motivo_rejeicao', 'rg_url', 'matricula_url', 'updated_at'])
+
+        # Activity log
+        from admin_panel.activity import log_activity
+        log_activity('admin_action', f'{perfil.nome_completo} reenviou documento: {doc.tipo_documento.nome}', perfil=perfil)
+
+        messages.success(request, f'Documento "{doc.tipo_documento.nome}" reenviado. Seu cadastro voltou para análise.')
+        return redirect('awaiting_review')
 
 
 class SavePushSubscriptionView(LoginRequiredMixin, View):
