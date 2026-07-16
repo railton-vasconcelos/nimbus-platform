@@ -89,7 +89,7 @@
                         <select name="instituicao" id="id_instituicao" required
                                class="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all appearance-none"
                                style="background: rgba(255,255,255,0.03); border: 1.5px solid {% if form.instituicao.errors %}rgba(239,68,68,0.5){% else %}rgba(255,255,255,0.08){% endif %}; color: white;">
-                            <option value="" disabled {% if not form.instituicao.value %}selected{% endif %} style="color: #52525B;">Selecione a instituição...</option>
+                            <option value="" disabled {% if not form.instituicao.value %}selected{% endif %}>Selecione a instituição...</option>
                         </select>
                         {% if form.instituicao.errors %}<p class="text-[10px] mt-1 pl-1" style="color: #EF4444;">{{ form.instituicao.errors.0 }}</p>{% endif %}
                     </div>
@@ -98,7 +98,7 @@
                         <select name="curso" id="id_curso" required
                                class="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all appearance-none"
                                style="background: rgba(255,255,255,0.03); border: 1.5px solid {% if form.curso.errors %}rgba(239,68,68,0.5){% else %}rgba(255,255,255,0.08){% endif %}; color: white;">
-                            <option value="" disabled {% if not form.curso.value %}selected{% endif %} style="color: #52525B;">Selecione o curso...</option>
+                            <option value="" disabled {% if not form.curso.value %}selected{% endif %}>Selecione o curso...</option>
                         </select>
                         {% if form.curso.errors %}<p class="text-[10px] mt-1 pl-1" style="color: #EF4444;">{{ form.curso.errors.0 }}</p>{% endif %}
                     </div>
@@ -252,12 +252,15 @@ document.querySelectorAll('input[type="file"][id^="doc-input-"]').forEach(functi
         var opt = document.createElement('option');
         opt.value = 'Não está na lista';
         opt.textContent = 'Não está na lista';
+        opt.style.color = '#111';
         if (currentInst === 'Não está na lista') opt.selected = true;
         sel.appendChild(opt);
         d.instituicoes.forEach(function(i){
+            if (!i.nome || !i.nome.trim()) return;
             var o = document.createElement('option');
             o.value = i.nome;
             o.textContent = i.nome;
+            o.style.color = '#111';
             if (currentInst === i.nome) o.selected = true;
             sel.appendChild(o);
         });
@@ -267,12 +270,15 @@ document.querySelectorAll('input[type="file"][id^="doc-input-"]').forEach(functi
         var opt = document.createElement('option');
         opt.value = 'Não está na lista';
         opt.textContent = 'Não está na lista';
+        opt.style.color = '#111';
         if (currentCurso === 'Não está na lista') opt.selected = true;
         sel.appendChild(opt);
         d.cursos.forEach(function(nome){
+            if (!nome || !nome.trim()) return;
             var o = document.createElement('option');
             o.value = nome;
             o.textContent = nome;
+            o.style.color = '#111';
             if (currentCurso === nome) o.selected = true;
             sel.appendChild(o);
         });
@@ -284,4 +290,7 @@ document.getElementById('onboarding-form').addEventListener('invalid', function(
     e.target.style.borderColor = 'rgba(239,68,68,0.5)';
 }, true);
 </script>
+<style>
+select option { color: #111; background: #fff; }
+</style>
 {% endblock %}
