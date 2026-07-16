@@ -27,16 +27,18 @@ class CustomPasswordResetView(DjangoPasswordResetView):
     Usa settings.SITE_URL para montar o domínio do link em vez do Host
     header da requisição — evita links quebrados (ex: com porta :80)
     quando a requisição passa por proxies que reescrevem o Host.
+    Envio do email é feito em thread separada para não travar a resposta.
     """
 
     html_email_template_name = 'emails/password_reset.html'
 
     def form_valid(self, form):
+        import threading
         from django.conf import settings
         from urllib.parse import urlparse
 
         parsed = urlparse(settings.SITE_URL)
-        domain = parsed.netloc or parsed.path  # netloc vazio se SITE_URL sem protocolo
+        domain = parsed.netloc or parsed.path
         use_https = parsed.scheme == 'https'
 
         opts = {
@@ -50,7 +52,9 @@ class CustomPasswordResetView(DjangoPasswordResetView):
             'html_email_template_name': self.html_email_template_name,
             'extra_email_context': self.extra_email_context,
         }
-        form.save(**opts)
+
+        # Envia em thread separada para não bloquear a resposta
+        threading.Thread(target=form.save, kwargs=opts, daemon=True).start()
         return super(DjangoPasswordResetView, self).form_valid(form)
 
 
@@ -182,19 +186,19 @@ class RegisterView(View):
         )
 
     def _send_existing_account_email(self, user):
-        from django.core.mail import send_mail
+        from .services import send_html_email
 
-        send_mail(
+        send_html_email(
             subject='Nimbus — Tentativa de registro',
-            message=(
+            template_name='emails/verification.html',
+            context={'verify_url': '', 'user_email': user.email},
+            recipient_list=[user.email],
+            plain_text=(
                 f'Alguém tentou criar uma conta com este e-mail no Nimbus, '
                 f'mas você já possui cadastro.\n\n'
                 f'Se foi você, use "Esqueci minha senha" para recuperar o acesso.\n'
                 f'Se não foi você, ignore este e-mail.'
             ),
-            from_email=None,
-            recipient_list=[user.email],
-            fail_silently=True,
         )
 
 
