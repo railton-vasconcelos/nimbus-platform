@@ -301,12 +301,13 @@ class CSPNonceMiddleware:
                 f"script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net; "
                 f"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
                 f"img-src 'self' data: blob:; "
-                f"connect-src 'self'; "
+                f"connect-src 'self' https://cdn.jsdelivr.net; "
                 f"font-src 'self' https://fonts.gstatic.com; "
                 f"frame-src 'self' blob:; "
                 f"frame-ancestors 'none'; "
                 f"base-uri 'self'; "
-                f"form-action 'self'"
+                f"form-action 'self'; "
+                f"worker-src 'self' blob: https://cdn.jsdelivr.net"
             )
             response['Content-Security-Policy'] = csp
 
