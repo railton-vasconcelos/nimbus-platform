@@ -2,6 +2,7 @@ package com.nimbus.app;
 
 import android.os.Bundle;
 import android.webkit.CookieManager;
+import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -20,5 +21,15 @@ public class MainActivity extends BridgeActivity {
         super.onPause();
         // Força persistência dos cookies em disco antes do Android matar o processo
         CookieManager.getInstance().flush();
+    }
+
+    @Override
+    public void onBackPressed() {
+        WebView webView = this.getBridge().getWebView();
+        if (webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
     }
 }
