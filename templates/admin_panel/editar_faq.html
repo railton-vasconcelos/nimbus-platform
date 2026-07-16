@@ -14,7 +14,7 @@
         <div class="rounded-xl p-3 mb-4 text-xs font-medium" style="background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.15); color: #10B981;">{{ message }}</div>
         {% endfor %}{% endif %}
 
-        <form method="post" id="edit-form" class="space-y-4">
+        <form method="post" class="space-y-4">
             {% csrf_token %}
             <div>
                 <label class="text-[10px] font-bold block mb-1" style="color: #52525B;">Título</label>
@@ -22,8 +22,15 @@
             </div>
             <div>
                 <label class="text-[10px] font-bold block mb-1" style="color: #52525B;">Conteúdo</label>
-                <div id="edit-editor" class="rounded-xl overflow-hidden" style="border: 1px solid rgba(255,255,255,0.06);"></div>
-                <input type="hidden" name="conteudo" id="edit-conteudo">
+                <div class="flex gap-1 flex-wrap mb-2">
+                    <button type="button" onclick="insertTag('edit-ta','<b>','</b>')" class="px-2 py-1 rounded text-[10px] font-bold" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">B</button>
+                    <button type="button" onclick="insertTag('edit-ta','<i>','</i>')" class="px-2 py-1 rounded text-[10px] italic" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">I</button>
+                    <button type="button" onclick="insertTag('edit-ta','<u>','</u>')" class="px-2 py-1 rounded text-[10px] underline" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">U</button>
+                    <button type="button" onclick="insertTag('edit-ta','<h2>','</h2>')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">H2</button>
+                    <button type="button" onclick="insertTag('edit-ta','<li>','</li>')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">• Lista</button>
+                    <button type="button" onclick="insertTag('edit-ta','<a href=&quot;&quot;>','</a>')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">Link</button>
+                </div>
+                <textarea id="edit-ta" name="conteudo" required rows="10" class="w-full rounded-xl px-4 py-3 text-xs outline-none resize-y font-mono" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white; min-height: 150px;">{{ faq.conteudo }}</textarea>
             </div>
             <label class="flex items-center gap-2">
                 <input type="checkbox" name="ativo" {% if faq.ativo %}checked{% endif %} style="accent-color: #10B981;">
@@ -34,41 +41,15 @@
     </div>
 </div>
 
-<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
-<style>
-.ql-toolbar { background: #18181B !important; border-color: rgba(255,255,255,0.08) !important; border-radius: 12px 12px 0 0 !important; }
-.ql-toolbar .ql-stroke { stroke: #71717A !important; }
-.ql-toolbar .ql-fill { fill: #71717A !important; }
-.ql-toolbar .ql-picker-label { color: #71717A !important; }
-.ql-toolbar button:hover .ql-stroke { stroke: #10B981 !important; }
-.ql-toolbar button.ql-active .ql-stroke { stroke: #10B981 !important; }
-.ql-container { background: rgba(255,255,255,0.02) !important; border-color: rgba(255,255,255,0.08) !important; border-radius: 0 0 12px 12px !important; min-height: 200px; font-size: 12px; }
-.ql-editor { color: #e4e4e7 !important; min-height: 200px; }
-.ql-editor.ql-blank::before { color: #52525B !important; }
-.ql-snow .ql-picker-options { background: #27272A !important; border-color: #3F3F46 !important; }
-.ql-snow .ql-picker-item { color: #A1A1AA !important; }
-</style>
 <script>
-var quillEdit = new Quill('#edit-editor', {
-    theme: 'snow',
-    placeholder: 'Conteúdo do tópico...',
-    modules: {
-        toolbar: [
-            ['bold', 'italic', 'underline'],
-            [{'header': [1, 2, 3, false]}],
-            [{'list': 'ordered'}, {'list': 'bullet'}],
-            ['blockquote', 'link'],
-            ['clean']
-        ]
-    }
-});
-
-// Load existing content
-quillEdit.root.innerHTML = {{ faq.conteudo|safe|escapejs }};
-
-document.getElementById('edit-form').addEventListener('submit', function() {
-    document.getElementById('edit-conteudo').value = quillEdit.root.innerHTML;
-});
+function insertTag(taId, open, close) {
+    var ta = document.getElementById(taId);
+    var start = ta.selectionStart, end = ta.selectionEnd;
+    var text = ta.value;
+    var selected = text.substring(start, end);
+    ta.value = text.substring(0, start) + open + selected + close + text.substring(end);
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = start + open.length + selected.length + close.length;
+}
 </script>
 {% endblock %}

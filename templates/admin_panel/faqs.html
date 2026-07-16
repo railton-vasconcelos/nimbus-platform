@@ -21,9 +21,22 @@
         <form method="post" class="rounded-2xl p-4 mb-5 space-y-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
             {% csrf_token %}
             <p class="text-xs font-bold text-white">Novo tópico</p>
-            <input type="text" name="titulo" required placeholder="Título do tópico" class="w-full rounded-xl px-4 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;">
-            <div id="new-editor" class="rounded-xl overflow-hidden" style="border: 1px solid rgba(255,255,255,0.06);"></div>
-            <input type="hidden" name="conteudo" id="new-conteudo">
+            <input type="text" name="titulo" required placeholder="Título"
+                   class="w-full rounded-xl px-4 py-2.5 text-xs outline-none"
+                   style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;">
+            <!-- Toolbar -->
+            <div class="flex gap-1 flex-wrap">
+                <button type="button" onclick="insertTag('new-ta','<b>','</b>')" class="px-2 py-1 rounded text-[10px] font-bold" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">B</button>
+                <button type="button" onclick="insertTag('new-ta','<i>','</i>')" class="px-2 py-1 rounded text-[10px] italic" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">I</button>
+                <button type="button" onclick="insertTag('new-ta','<u>','</u>')" class="px-2 py-1 rounded text-[10px] underline" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">U</button>
+                <button type="button" onclick="insertTag('new-ta','<h2>','</h2>')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">H2</button>
+                <button type="button" onclick="insertTag('new-ta','<li>','</li>')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">• Lista</button>
+                <button type="button" onclick="insertTag('new-ta','<a href=&quot;&quot;>','</a>')" class="px-2 py-1 rounded text-[10px]" style="background: rgba(255,255,255,0.05); color: #A1A1AA;">Link</button>
+            </div>
+            <textarea id="new-ta" name="conteudo" required rows="6" placeholder="Conteúdo (HTML simples: <b>, <i>, <h2>, <ul><li>, <a href>)"
+                      class="w-full rounded-xl px-4 py-3 text-xs outline-none resize-y font-mono"
+                      style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white; min-height: 100px;"></textarea>
+            <p class="text-[9px]" style="color: #3F3F46;">Use os botões acima ou escreva HTML. Quebras de linha viram parágrafos automaticamente.</p>
             <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold" style="background: rgba(16,185,129,0.1); color: #10B981;">Adicionar</button>
         </form>
 
@@ -41,7 +54,7 @@
                 <a href="{% url 'admin_panel:admin_editar_faq' faq.pk %}" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(255,255,255,0.04);">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                 </a>
-                <form method="post" action="{% url 'admin_panel:admin_deletar_faq' faq.pk %}" onsubmit="return confirm('Excluir este tópico?')">
+                <form method="post" action="{% url 'admin_panel:admin_deletar_faq' faq.pk %}" onsubmit="return confirm('Excluir?')">
                     {% csrf_token %}
                     <button class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(239,68,68,0.06);">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
@@ -55,43 +68,18 @@
     </div>
 </div>
 
-<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-<style>
-.ql-toolbar { background: #18181B !important; border-color: rgba(255,255,255,0.08) !important; border-radius: 12px 12px 0 0 !important; }
-.ql-toolbar .ql-stroke { stroke: #71717A !important; }
-.ql-toolbar .ql-fill { fill: #71717A !important; }
-.ql-toolbar .ql-picker-label { color: #71717A !important; }
-.ql-toolbar button:hover .ql-stroke { stroke: #10B981 !important; }
-.ql-toolbar button.ql-active .ql-stroke { stroke: #10B981 !important; }
-.ql-container { background: rgba(255,255,255,0.02) !important; border-color: rgba(255,255,255,0.08) !important; border-radius: 0 0 12px 12px !important; min-height: 120px; font-size: 12px; }
-.ql-editor { color: #e4e4e7 !important; min-height: 120px; }
-.ql-editor.ql-blank::before { color: #52525B !important; }
-.ql-snow .ql-picker-options { background: #27272A !important; border-color: #3F3F46 !important; }
-.ql-snow .ql-picker-item { color: #A1A1AA !important; }
-</style>
 <script>
-var quillNew = new Quill('#new-editor', {
-    theme: 'snow',
-    placeholder: 'Escreva o conteúdo do tópico...',
-    modules: {
-        toolbar: [
-            ['bold', 'italic', 'underline'],
-            [{'header': [1, 2, 3, false]}],
-            [{'list': 'ordered'}, {'list': 'bullet'}],
-            ['blockquote', 'link'],
-            ['clean']
-        ]
-    }
-});
+function insertTag(taId, open, close) {
+    var ta = document.getElementById(taId);
+    var start = ta.selectionStart, end = ta.selectionEnd;
+    var text = ta.value;
+    var selected = text.substring(start, end);
+    ta.value = text.substring(0, start) + open + selected + close + text.substring(end);
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = start + open.length + selected.length + close.length;
+}
 
-// Antes de enviar, copiar HTML do editor pro hidden input
-document.querySelector('form').addEventListener('submit', function() {
-    document.getElementById('new-conteudo').value = quillNew.root.innerHTML;
-});
-</script>
-<script>
 var list = document.getElementById('faq-list');
 if (list && list.children.length > 1) {
     Sortable.create(list, {
