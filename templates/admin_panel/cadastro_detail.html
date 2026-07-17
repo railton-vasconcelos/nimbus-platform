@@ -15,7 +15,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </a>
             <div class="flex-1 min-w-0">
-                <h1 class="text-base font-bold text-white truncate">{{ perfil.nome_completo|default:"Sem nome" }}</h1>
+                <h1 class="text-base font-bold text-white truncate">{{ perfil.nome_civil|default:"Sem nome" }}</h1>
                 <p class="text-[10px]" style="color: #3F3F46;">{{ perfil.user.email }}</p>
             </div>
             <!-- Status -->
@@ -32,9 +32,15 @@
             </div>
             <div class="space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px]" style="color: #52525B;">Nome</span>
-                    <span class="text-xs font-medium text-white">{{ perfil.nome_completo|default:"—" }}</span>
+                    <span class="text-[11px]" style="color: #52525B;">Nome civil</span>
+                    <span class="text-xs font-medium text-white">{{ perfil.nome_civil|default:"—" }}</span>
                 </div>
+                {% if perfil.nome_social %}
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px]" style="color: #52525B;">Nome social</span>
+                    <span class="text-xs font-medium text-white">{{ perfil.nome_social }}</span>
+                </div>
+                {% endif %}
                 <div class="flex items-center justify-between">
                     <span class="text-[11px]" style="color: #52525B;">CPF</span>
                     <span class="text-xs font-medium text-white">{{ perfil.cpf_mascarado|default:"—" }}</span>
