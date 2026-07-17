@@ -37,6 +37,12 @@
         <form method="post" enctype="multipart/form-data" id="onboarding-form">
             {% csrf_token %}
 
+            {% if form.non_field_errors %}
+            <div class="rounded-xl p-3 mb-4 text-xs" style="background: rgba(239,68,68,0.04); border: 1px solid rgba(239,68,68,0.15); color: #EF4444;">
+                {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            {% endif %}
+
             <!-- Dados pessoais -->
             <div class="rounded-2xl p-4 mb-4" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
                 <div class="flex items-center gap-2 mb-4">
@@ -309,10 +315,18 @@ document.querySelectorAll('input[type="file"][id^="doc-input-"]').forEach(functi
     });
 })();
 
-// Client-side: highlight empty required fields on submit (non-blocking)
+// Client-side: highlight empty required fields on submit and scroll to first error
 document.getElementById('onboarding-form').addEventListener('invalid', function(e) {
     e.target.style.borderColor = 'rgba(239,68,68,0.5)';
+    // Scroll to first invalid field
+    if (!document.getElementById('onboarding-form').querySelector(':invalid.scrolled-to')) {
+        e.target.classList.add('scrolled-to');
+        e.target.scrollIntoView({behavior: 'smooth', block: 'center'});
+    }
 }, true);
+document.getElementById('onboarding-form').addEventListener('submit', function() {
+    this.querySelectorAll('.scrolled-to').forEach(function(el) { el.classList.remove('scrolled-to'); });
+});
 </script>
 <style>
 select option { color: #111; background: #fff; }
