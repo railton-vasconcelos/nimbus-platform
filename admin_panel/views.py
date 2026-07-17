@@ -217,15 +217,8 @@ class AprovarCadastroView(AdminRequiredMixin, View):
                     'dashboard_url': settings.SITE_URL + '/',
                 },
                 recipient_list=[perfil.user.email],
-                plain_text=f'Parabéns, {perfil.nome_completo}! Seu cadastro no Nimbus foi aprovado. Você já pode se inscrever nas viagens semanais. Acesse: {settings.SITE_URL}/',
+                plain_text=f'Parabéns, {perfil.nome_completo}! Seu cadastro no Nimbus foi aprovado. Você já pode acessar o sistema. Acesse: {settings.SITE_URL}/',
             )
-        except Exception:
-            pass
-
-        # Push notification
-        try:
-            from accounts.push import send_push_to_perfil
-            send_push_to_perfil(perfil, 'Cadastro aprovado!', 'Você já pode se inscrever nas viagens.')
         except Exception:
             pass
 
@@ -263,15 +256,8 @@ class AprovarProvisorioCadastroView(AdminRequiredMixin, View):
                     'provisorio': True,
                 },
                 recipient_list=[perfil.user.email],
-                plain_text=f'{perfil.nome_completo}, seu cadastro no Nimbus foi aprovado provisoriamente. Você já pode se inscrever nas viagens, mas ainda precisará regularizar documentos pendentes. Acesse: {settings.SITE_URL}/',
+                plain_text=f'{perfil.nome_completo}, seu cadastro no Nimbus foi aprovado provisoriamente. Você já pode acessar o sistema, mas ainda precisará regularizar documentos pendentes. Acesse: {settings.SITE_URL}/',
             )
-        except Exception:
-            pass
-
-        # Push notification
-        try:
-            from accounts.push import send_push_to_perfil
-            send_push_to_perfil(perfil, 'Cadastro aprovado!', 'Aprovação provisória — você já pode se inscrever.')
         except Exception:
             pass
 
