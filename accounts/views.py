@@ -600,22 +600,64 @@ class DocumentReuploadView(LoginRequiredMixin, View):
 
 
 class SubmitDocsForReviewView(LoginRequiredMixin, View):
-    """Aluno confirma que terminou de alterar documentos e envia para reanálise."""
+    """Aluno substitui documentos e envia para reanálise num único submit."""
 
+    @transaction.atomic
     def post(self, request):
+        from .models import DocumentoAluno
+        from .services import save_upload
+        from .validators import validate_upload_dynamic
+
         perfil = request.user.perfil
-        if perfil.role == 'admin':
+
+        # Processar arquivos enviados
+        documentos = DocumentoAluno.objects.filter(perfil=perfil).select_related('tipo_documento')
+        has_new_files = False
+
+        for doc in documentos:
+            file_key = f'doc_{doc.pk}'
+            uploaded_file = request.FILES.get(file_key)
+            if uploaded_file:
+                # Validar formato
+                try:
+                    validate_upload_dynamic(uploaded_file, doc.tipo_documento)
+                except Exception as e:
+                    messages.error(request, f'{doc.tipo_documento.nome}: {e}')
+                    return redirect('profile')
+
+                # Salvar novo arquivo
+                filename = save_upload(uploaded_file)
+                doc.arquivo_url = filename
+                doc.save(update_fields=['arquivo_url'])
+
+                # Atualizar campos legado
+                if doc.tipo_documento.nome == 'Identidade (RG)':
+                    perfil.rg_url = filename
+                elif doc.tipo_documento.nome == 'Comprovante de Matrícula':
+                    perfil.matricula_url = filename
+
+                has_new_files = True
+
+        if not has_new_files:
+            messages.error(request, 'Selecione pelo menos um documento para substituir.')
             return redirect('profile')
 
-        if perfil.status_analise in ('aprovado', 'aprovado_prov'):
+        # Admin não precisa voltar para análise
+        if perfil.role == 'admin':
+            perfil.save(update_fields=['rg_url', 'matricula_url', 'updated_at'])
+            messages.success(request, 'Documentos atualizados.')
+        else:
             perfil.status_analise = 'pendente'
             perfil.motivo_rejeicao = ''
-            perfil.save(update_fields=['status_analise', 'motivo_rejeicao', 'updated_at'])
+            perfil.save(update_fields=['status_analise', 'motivo_rejeicao', 'rg_url', 'matricula_url', 'updated_at'])
+            messages.success(request, 'Documentos enviados para análise.')
 
-            from admin_panel.activity import log_activity
-            log_activity('admin_action', f'{perfil.nome_completo} enviou documentos para reanálise.', perfil=perfil)
+        # Activity log
+        from admin_panel.activity import log_activity
+        log_activity('admin_action', f'{perfil.nome_completo} reenviou documentos para análise.', perfil=perfil)
 
-        messages.success(request, 'Documentos enviados para análise.')
+        if perfil.role == 'admin':
+            return redirect('profile')
         return redirect('awaiting_review')
 
 
