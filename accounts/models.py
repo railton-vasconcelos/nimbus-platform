@@ -59,6 +59,9 @@ class Perfil(models.Model):
     exclusao_solicitada_em = models.DateTimeField(null=True, blank=True, help_text="Data em que o aluno solicitou exclusão da conta")
     exclusao_motivo = models.CharField(max_length=300, blank=True, default='')
 
+    # Plataforma de acesso
+    ultima_plataforma = models.CharField(max_length=3, blank=True, default='', help_text="app ou web")
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

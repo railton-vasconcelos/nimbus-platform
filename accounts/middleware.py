@@ -41,6 +41,15 @@ class ProfileCompletionMiddleware:
         if not request.user.is_authenticated:
             return self.get_response(request)
 
+        # Track platform (app vs web)
+        perfil = getattr(request.user, 'perfil', None)
+        if perfil:
+            ua = request.META.get('HTTP_USER_AGENT', '')
+            plataforma = 'app' if 'NimbusApp' in ua else 'web'
+            if perfil.ultima_plataforma != plataforma:
+                perfil.ultima_plataforma = plataforma
+                perfil.save(update_fields=['ultima_plataforma'])
+
         # Pula URLs permitidas
         if any(request.path.startswith(prefix) for prefix in self.ALLOWED_PREFIXES):
             return self.get_response(request)

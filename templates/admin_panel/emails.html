@@ -47,7 +47,14 @@
             <div class="rounded-xl p-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);">
                 <div class="flex items-center gap-3">
                     <div class="flex-1 min-w-0">
-                        <p class="text-[11px] font-semibold text-white truncate">{{ e.user.email }}</p>
+                        <div class="flex items-center gap-1.5">
+                            <p class="text-[11px] font-semibold text-white truncate">{{ e.user.email }}</p>
+                            {% if e.perfil and e.perfil.ultima_plataforma == 'app' %}
+                            <span class="text-[8px] font-bold px-1.5 py-0.5 rounded" style="background: rgba(59,130,246,0.1); color: #3B82F6;">APP</span>
+                            {% elif e.perfil and e.perfil.ultima_plataforma == 'web' %}
+                            <span class="text-[8px] font-bold px-1.5 py-0.5 rounded" style="background: rgba(113,113,122,0.1); color: #71717A;">WEB</span>
+                            {% endif %}
+                        </div>
                         <div class="flex items-center gap-2 mt-0.5">
                             <span class="text-[9px] font-bold px-1.5 py-0.5 rounded" style="background: {{ e.status_color }}20; color: {{ e.status_color }};">{{ e.status_label }}</span>
                             {% if e.inativo %}

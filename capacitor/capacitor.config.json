@@ -1,0 +1,12 @@
+{
+  "appId": "com.nimbus.app",
+  "appName": "Nimbus",
+  "webDir": "www",
+  "server": {
+    "url": "https://nimbus.atlab.ufc.br",
+    "cleartext": false
+  },
+  "android": {
+    "appendUserAgent": "NimbusApp"
+  }
+}
