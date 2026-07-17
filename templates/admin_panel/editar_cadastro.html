@@ -22,13 +22,21 @@
             <!-- Dados pessoais -->
             <div class="rounded-2xl p-4 space-y-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
                 <div>
-                    <label class="block text-[10px] font-medium mb-1" style="color: #52525B;">Nome Completo</label>
-                    <input type="text" name="nome_completo" value="{{ perfil.nome_completo }}" required class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
+                    <label class="block text-[10px] font-medium mb-1" style="color: #52525B;">Nome Civil</label>
+                    <input type="text" name="nome_completo" value="{{ perfil.nome_civil }}" required class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-medium mb-1" style="color: #52525B;">Nome Social <span class="text-[8px]" style="color:#3F3F46;">(deixe vazio para remover)</span></label>
+                    <input type="text" name="nome_social" value="{{ perfil.nome_social|default:'' }}" maxlength="150" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
                 </div>
                 <div>
                     <label class="block text-[10px] font-medium mb-1" style="color: #52525B;">CPF (11 dígitos)</label>
                     <input type="text" name="cpf" value="{{ perfil.cpf_mascarado|default:'' }}" maxlength="14" inputmode="numeric" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
                     <p class="text-[9px] mt-0.5" style="color: #3F3F46;">Deixe em branco para manter o atual</p>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-medium mb-1" style="color: #52525B;">WhatsApp</label>
+                    <input type="text" name="whatsapp" value="{{ perfil.whatsapp|default:'' }}" maxlength="15" inputmode="tel" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
                 </div>
             </div>
 
@@ -85,12 +93,9 @@
         </form>
     </div>
 </div>
-{% endblock %}
 
-{% block head_extra %}
-<!-- Alpine.js for custom dropdowns -->
-<script nonce="{{ csp_nonce }}" src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-<script nonce="{{ csp_nonce }}">
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js" defer></script>
+<script>
     function dropdown(name, initial) {
         return {
             open: false,
