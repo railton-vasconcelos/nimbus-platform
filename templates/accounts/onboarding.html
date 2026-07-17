@@ -54,7 +54,7 @@
                         {% if form.nome_completo.errors %}<p class="text-[10px] mt-1 pl-1" style="color: #EF4444;">{{ form.nome_completo.errors.0 }}</p>{% endif %}
                     </div>
                     <div>
-                        <label class="block text-[10px] font-medium mb-1.5" style="color: #52525B;">Nome social <span class="text-[8px]" style="color: #3F3F46;">(opcional)</span></label>
+                        <label class="block text-[10px] font-medium mb-1.5" style="color: #52525B;">Nome social <span class="text-[8px]" style="color: #3F3F46;">(apenas para pessoas travestis, transexuais e transgênero)</span></label>
                         <input type="text" name="nome_social" value="{{ form.nome_social.value|default:'' }}" maxlength="150" placeholder="Como prefere ser chamado(a)"
                                class="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all"
                                style="background: rgba(255,255,255,0.03); border: 1.5px solid {% if form.nome_social.errors %}rgba(239,68,68,0.5){% else %}rgba(255,255,255,0.08){% endif %}; color: white;"

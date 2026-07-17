@@ -18,9 +18,19 @@
             <a href="?filtro=todos{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'todos' %}background: rgba(59,130,246,0.15); color: #3B82F6;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Todos</a>
             <a href="?filtro=aprovados{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'aprovados' %}background: rgba(16,185,129,0.15); color: #10B981;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Aprovados</a>
             <a href="?filtro=pendentes{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'pendentes' %}background: rgba(251,191,36,0.15); color: #FBBF24;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Pendentes</a>
+            <a href="?filtro=incompleto{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'incompleto' %}background: rgba(168,85,247,0.15); color: #A855F7;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Cadastro incompleto</a>
             <a href="?filtro=email_nao_confirmado{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'email_nao_confirmado' %}background: rgba(245,158,11,0.15); color: #F59E0B;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Sem confirmar email</a>
             <a href="?filtro=inativos{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'inativos' %}background: rgba(239,68,68,0.15); color: #EF4444;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Inativos (30d+)</a>
         </div>
+
+        {% if filtro == 'incompleto' %}
+        <form method="post" action="{% url 'admin_panel:admin_nudge_incomplete' %}" class="mb-4">
+            {% csrf_token %}
+            <button type="submit" onclick="return confirm('Enviar lembrete para TODOS os usuários com cadastro incompleto?')" class="w-full py-2.5 rounded-xl text-xs font-bold transition-all active:scale-[0.97]" style="background: rgba(168,85,247,0.08); color: #A855F7; border: 1px solid rgba(168,85,247,0.2);">
+                Enviar lembrete para todos com cadastro incompleto
+            </button>
+        </form>
+        {% endif %}
 
         <!-- Search -->
         <form method="get" class="mb-5 relative">
@@ -64,6 +74,14 @@
                         {% csrf_token %}
                         <button type="submit" title="Reenviar email de verificação" class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(245,158,11,0.08);">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="#F59E0B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </button>
+                    </form>
+                    {% elif e.status == 'incompleto' %}
+                    <form method="post" action="{% url 'admin_panel:admin_nudge_incomplete' %}" class="inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="user_id" value="{{ e.user.pk }}">
+                        <button type="submit" title="Enviar lembrete para completar cadastro" class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(168,85,247,0.08);">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="#A855F7" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                         </button>
                     </form>
                     {% endif %}

@@ -2230,6 +2230,8 @@ class AdminEmailsView(AdminRequiredMixin, View):
                 continue
             elif filtro == 'pendentes' and status != 'pendente':
                 continue
+            elif filtro == 'incompleto' and status != 'incompleto':
+                continue
 
             entries.append({
                 'user': user,
@@ -2290,6 +2292,63 @@ class AdminResendVerificationView(AdminRequiredMixin, View):
 
         messages.success(request, f'Email de verificação reenviado para {user.email}.')
         return redirect('admin_panel:admin_emails')
+
+
+class AdminNudgeIncompleteView(AdminRequiredMixin, View):
+    """POST: envia email lembrando usuários que confirmaram email mas não completaram o cadastro."""
+
+    def post(self, request):
+        from django.contrib.auth.models import User
+        from accounts.models import Perfil
+        from accounts.services import send_html_email
+        from django.conf import settings
+
+        user_id = request.POST.get('user_id')
+
+        if user_id:
+            # Individual
+            user = get_object_or_404(User, pk=user_id, is_active=True)
+            perfil = getattr(user, 'perfil', None)
+            if not perfil or perfil.status_analise != 'incompleto':
+                messages.error(request, 'Este usuário já completou o cadastro.')
+                return redirect('admin_panel:admin_emails')
+            self._send_nudge(user, settings)
+            messages.success(request, f'Lembrete enviado para {user.email}.')
+        else:
+            # Em massa — todos com perfil incompleto
+            users = User.objects.filter(
+                is_active=True,
+                perfil__status_analise='incompleto',
+            ).select_related('perfil')
+            count = 0
+            for user in users:
+                self._send_nudge(user, settings)
+                count += 1
+            messages.success(request, f'Lembrete enviado para {count} usuário(s).')
+
+        return redirect('admin_panel:admin_emails')
+
+    def _send_nudge(self, user, settings):
+        from accounts.services import send_html_email
+
+        login_url = f'{settings.SITE_URL}/conta/login/'
+        plain_text = (
+            f'Olá!\n\n'
+            f'Vimos que você confirmou seu e-mail no Nimbus, mas ainda não completou seu cadastro.\n\n'
+            f'Para utilizar o transporte universitário, é necessário preencher seus dados e enviar os documentos.\n\n'
+            f'Acesse o sistema e conclua seu cadastro: {login_url}\n\n'
+            f'Se tiver dúvidas, entre em contato com a Comissão Universitária.'
+        )
+        send_html_email(
+            subject='Nimbus — Complete seu cadastro',
+            template_name='emails/nudge_incomplete.html',
+            context={
+                'login_url': login_url,
+                'user_email': user.email,
+            },
+            recipient_list=[user.email],
+            plain_text=plain_text,
+        )
 
 
 class AdminFAQView(AdminRequiredMixin, View):

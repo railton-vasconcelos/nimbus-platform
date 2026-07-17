@@ -163,6 +163,8 @@ class ProfileForm(forms.Form):
         formatted = format_person_name(nome)
         if not formatted or len(formatted) < 3:
             raise forms.ValidationError('Nome deve ter pelo menos 3 caracteres.')
+        if len(formatted.split()) < 2:
+            raise forms.ValidationError('Informe o nome completo (nome e sobrenome).')
         return formatted
 
     def clean_nome_social(self):
