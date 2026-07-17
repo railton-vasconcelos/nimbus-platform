@@ -188,7 +188,7 @@ class CadastroDetailView(AdminRequiredMixin, View):
 
 
 class AprovarCadastroView(AdminRequiredMixin, View):
-    """POST: atualiza status para aprovado + AuditLog."""
+    """POST: atualiza status para aprovado + AuditLog + notifica aluno."""
 
     def post(self, request, perfil_id):
         perfil = get_object_or_404(Perfil, pk=perfil_id)
@@ -205,11 +205,35 @@ class AprovarCadastroView(AdminRequiredMixin, View):
                 alvo_perfil=perfil,
             )
 
+        # Notificar aluno por email
+        try:
+            from accounts.services import send_html_email
+            from django.conf import settings
+            send_html_email(
+                subject='Nimbus — Cadastro aprovado!',
+                template_name='emails/cadastro_aprovado.html',
+                context={
+                    'nome': perfil.nome_completo or '',
+                    'dashboard_url': settings.SITE_URL + '/',
+                },
+                recipient_list=[perfil.user.email],
+                plain_text=f'Parabéns, {perfil.nome_completo}! Seu cadastro no Nimbus foi aprovado. Você já pode se inscrever nas viagens semanais. Acesse: {settings.SITE_URL}/',
+            )
+        except Exception:
+            pass
+
+        # Push notification
+        try:
+            from accounts.push import send_push_to_perfil
+            send_push_to_perfil(perfil, 'Cadastro aprovado!', 'Você já pode se inscrever nas viagens.')
+        except Exception:
+            pass
+
         return redirect('admin_panel:admin_cadastros')
 
 
 class AprovarProvisorioCadastroView(AdminRequiredMixin, View):
-    """POST: atualiza status para aprovado_prov + AuditLog."""
+    """POST: atualiza status para aprovado_prov + AuditLog + notifica aluno."""
 
     def post(self, request, perfil_id):
         perfil = get_object_or_404(Perfil, pk=perfil_id)
@@ -225,6 +249,31 @@ class AprovarProvisorioCadastroView(AdminRequiredMixin, View):
                 descricao=f'Cadastro de {perfil.nome_completo} aprovado provisoriamente.',
                 alvo_perfil=perfil,
             )
+
+        # Notificar aluno por email
+        try:
+            from accounts.services import send_html_email
+            from django.conf import settings
+            send_html_email(
+                subject='Nimbus — Cadastro aprovado (provisório)',
+                template_name='emails/cadastro_aprovado.html',
+                context={
+                    'nome': perfil.nome_completo or '',
+                    'dashboard_url': settings.SITE_URL + '/',
+                    'provisorio': True,
+                },
+                recipient_list=[perfil.user.email],
+                plain_text=f'{perfil.nome_completo}, seu cadastro no Nimbus foi aprovado provisoriamente. Você já pode se inscrever nas viagens, mas ainda precisará regularizar documentos pendentes. Acesse: {settings.SITE_URL}/',
+            )
+        except Exception:
+            pass
+
+        # Push notification
+        try:
+            from accounts.push import send_push_to_perfil
+            send_push_to_perfil(perfil, 'Cadastro aprovado!', 'Aprovação provisória — você já pode se inscrever.')
+        except Exception:
+            pass
 
         return redirect('admin_panel:admin_cadastros')
 
