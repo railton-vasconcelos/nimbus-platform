@@ -948,7 +948,11 @@ class AdminEditarCadastroView(AdminRequiredMixin, View):
         errors = []
         if not nome_completo:
             errors.append('Nome completo é obrigatório.')
-        if cpf and len(cpf) != 11:
+
+        # CPF: extrair dígitos, ignorar se contém * (mascarado = não alterou)
+        cpf_digits = re.sub(r'[^0-9]', '', cpf)
+        cpf_has_mask = '*' in cpf
+        if cpf and not cpf_has_mask and len(cpf_digits) != 11:
             errors.append('CPF deve ter 11 dígitos.')
 
         # Validar formato AAAA.S
@@ -985,8 +989,8 @@ class AdminEditarCadastroView(AdminRequiredMixin, View):
             perfil.nome_completo = nome_completo
             perfil.nome_social = nome_social
             # Só atualiza CPF se fornecido como 11 dígitos puros (ignora mascarado)
-            if cpf and len(cpf) == 11 and cpf.isdigit():
-                perfil.cpf = cpf
+            if cpf_digits and len(cpf_digits) == 11 and not cpf_has_mask:
+                perfil.cpf = cpf_digits
             # WhatsApp: limpar formatação
             whatsapp_digits = re.sub(r'[^0-9]', '', whatsapp)
             perfil.whatsapp = whatsapp_digits
