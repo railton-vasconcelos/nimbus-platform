@@ -138,7 +138,7 @@
                 <p class="text-[10px] text-center py-3" style="color: #3F3F46;">Nenhum documento cadastrado</p>
                 {% endfor %}
             </div>
-            {% if perfil.role != 'admin' and documentos %}
+            {% if documentos %}
             <button type="button" onclick="document.getElementById('docs-modal').classList.remove('hidden')" class="w-full mt-3 py-2.5 rounded-xl text-xs font-medium transition-all active:scale-[0.97]" style="background: rgba(139,92,246,0.06); color: #8B5CF6; border: 1px solid rgba(139,92,246,0.15);">
                 Alterar documentos
             </button>
@@ -164,7 +164,7 @@
 </div>
 
 <!-- Modal de Documentos -->
-{% if perfil.role != 'admin' and documentos %}
+{% if documentos %}
 <div id="docs-modal" class="hidden fixed inset-0 z-[200]">
     <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="document.getElementById('docs-modal').classList.add('hidden')"></div>
     <div class="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-[28px]" style="background: #111113; padding-bottom: 80px;">
@@ -194,12 +194,14 @@
             </div>
             {% endfor %}
 
+            {% if perfil.role != 'admin' %}
             <form method="post" action="{% url 'submit_docs_review' %}" class="mt-4">
                 {% csrf_token %}
                 <button type="submit" onclick="return confirm('Seu cadastro voltará para análise e você ficará bloqueado até a aprovação. Continuar?')" class="w-full py-3.5 rounded-xl text-sm font-bold transition-all active:scale-[0.97]" style="background: linear-gradient(135deg, rgba(251,191,36,0.15), rgba(251,191,36,0.05)); color: #FBBF24; border: 1px solid rgba(251,191,36,0.3);">
                     Enviar para reanálise
                 </button>
             </form>
+            {% endif %}
         </div>
     </div>
 </div>
