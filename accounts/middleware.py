@@ -45,7 +45,9 @@ class ProfileCompletionMiddleware:
         perfil = getattr(request.user, 'perfil', None)
         if perfil:
             ua = request.META.get('HTTP_USER_AGENT', '')
-            plataforma = 'app' if 'NimbusApp' in ua else 'web'
+            # Detecta WebView Android (Capacitor) pelo indicador 'wv' ou 'NimbusApp'
+            is_app = 'NimbusApp' in ua or '; wv)' in ua
+            plataforma = 'app' if is_app else 'web'
             if perfil.ultima_plataforma != plataforma:
                 perfil.ultima_plataforma = plataforma
                 perfil.save(update_fields=['ultima_plataforma'])
