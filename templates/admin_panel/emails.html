@@ -23,7 +23,7 @@
             <a href="?filtro=inativos{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="{% if filtro == 'inativos' %}background: rgba(239,68,68,0.15); color: #EF4444;{% else %}background: rgba(255,255,255,0.04); color: #71717A;{% endif %}">Inativos (30d+)</a>
         </div>
 
-        {% if filtro == 'incompleto' %}
+        {% if filtro == 'incompleto' or filtro == 'todos' %}
         <form method="post" action="{% url 'admin_panel:admin_nudge_incomplete' %}" class="mb-4">
             {% csrf_token %}
             <button type="submit" onclick="return confirm('Enviar lembrete para TODOS os usuários com cadastro incompleto?')" class="w-full py-2.5 rounded-xl text-xs font-bold transition-all active:scale-[0.97]" style="background: rgba(168,85,247,0.08); color: #A855F7; border: 1px solid rgba(168,85,247,0.2);">
