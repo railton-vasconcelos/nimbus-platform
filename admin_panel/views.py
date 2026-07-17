@@ -2252,6 +2252,46 @@ class AdminEmailsView(AdminRequiredMixin, View):
         })
 
 
+class AdminResendVerificationView(AdminRequiredMixin, View):
+    """POST: reenvia email de verificação para um usuário com email não confirmado."""
+
+    def post(self, request, user_id):
+        from django.contrib.auth.models import User
+        from accounts.models import EmailVerificationToken
+        from accounts.services import send_html_email
+        from django.conf import settings
+
+        user = get_object_or_404(User, pk=user_id)
+
+        if user.is_active:
+            messages.error(request, 'Este usuário já tem email confirmado.')
+            return redirect('admin_panel:admin_emails')
+
+        # Invalidar tokens anteriores
+        EmailVerificationToken.objects.filter(user=user, used=False).update(used=True)
+
+        # Criar novo token e enviar
+        token = EmailVerificationToken.objects.create(user=user)
+        verify_url = f'{settings.SITE_URL}/conta/verificar-email/{token.token}/'
+
+        plain_text = (
+            f'Olá! Confirme seu cadastro no Nimbus clicando no link abaixo:\n\n'
+            f'{verify_url}\n\n'
+            f'Este link expira em 24 horas.\n\n'
+            f'Se você não criou esta conta, ignore este e-mail.'
+        )
+        send_html_email(
+            subject='Nimbus — Verifique seu e-mail',
+            template_name='emails/verification.html',
+            context={'verify_url': verify_url, 'user_email': user.email},
+            recipient_list=[user.email],
+            plain_text=plain_text,
+        )
+
+        messages.success(request, f'Email de verificação reenviado para {user.email}.')
+        return redirect('admin_panel:admin_emails')
+
+
 class AdminFAQView(AdminRequiredMixin, View):
     """GET: lista FAQs. POST: cria novo tópico."""
 

@@ -59,6 +59,14 @@
                         <svg class="w-3.5 h-3.5" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                     </a>
                     {% endif %}
+                    {% if e.status == 'email_nao_confirmado' %}
+                    <form method="post" action="{% url 'admin_panel:admin_resend_verification' e.user.pk %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" title="Reenviar email de verificação" class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(245,158,11,0.08);">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="#F59E0B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </button>
+                    </form>
+                    {% endif %}
                 </div>
             </div>
             {% empty %}

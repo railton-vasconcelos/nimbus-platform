@@ -55,6 +55,7 @@ from .views import (
     AdminEditarFAQView,
     AdminDeletarFAQView,
     AdminReordenarFAQsView,
+    AdminResendVerificationView,
 )
 
 app_name = 'admin_panel'
@@ -130,6 +131,7 @@ urlpatterns = [
 
     # Emails registrados
     path('emails/', AdminEmailsView.as_view(), name='admin_emails'),
+    path('emails/<int:user_id>/reenviar-verificacao/', AdminResendVerificationView.as_view(), name='admin_resend_verification'),
 
     # FAQs
     path('faqs/', AdminFAQView.as_view(), name='admin_faqs'),

@@ -17,6 +17,7 @@ urlpatterns = [
     path('perfil/', views.ProfileView.as_view(), name='profile'),
     path('perfil/editar/', views.ProfileEditView.as_view(), name='profile_edit'),
     path('perfil/documento/<int:doc_id>/reenviar/', views.DocumentReuploadView.as_view(), name='document_reupload'),
+    path('perfil/enviar-para-analise/', views.SubmitDocsForReviewView.as_view(), name='submit_docs_review'),
     path('perfil/conquistas/', views.ConquistasView.as_view(), name='conquistas'),
     path('perfil/historico/', views.HistoricoViagensView.as_view(), name='historico_viagens'),
     path('documento/<str:filename>/', views.ServeDocumentView.as_view(), name='serve_document'),

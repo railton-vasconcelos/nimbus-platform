@@ -549,7 +549,7 @@ class ProfileEditView(LoginRequiredMixin, View):
 
 
 class DocumentReuploadView(LoginRequiredMixin, View):
-    """Permite ao aluno aprovado reenviar um documento. Volta status para pendente (exceto admin)."""
+    """Permite ao aluno aprovado reenviar um documento. Não bloqueia imediatamente."""
 
     @transaction.atomic
     def post(self, request, doc_id):
@@ -558,7 +558,7 @@ class DocumentReuploadView(LoginRequiredMixin, View):
         from .validators import validate_upload_dynamic
 
         perfil = request.user.perfil
-        if perfil.status_analise not in ('aprovado', 'aprovado_prov') and perfil.role != 'admin':
+        if perfil.status_analise not in ('aprovado', 'aprovado_prov', 'pendente') and perfil.role != 'admin':
             return HttpResponseForbidden('Apenas alunos aprovados podem reenviar documentos.')
 
         doc = DocumentoAluno.objects.filter(pk=doc_id, perfil=perfil).first()
@@ -589,21 +589,34 @@ class DocumentReuploadView(LoginRequiredMixin, View):
         elif doc.tipo_documento.nome == 'Comprovante de Matrícula':
             perfil.matricula_url = filename
 
-        # Admin não precisa voltar para análise
-        if perfil.role == 'admin':
-            perfil.save(update_fields=['rg_url', 'matricula_url', 'updated_at'])
-            messages.success(request, f'Documento "{doc.tipo_documento.nome}" atualizado.')
-        else:
-            perfil.status_analise = 'pendente'
-            perfil.motivo_rejeicao = ''
-            perfil.save(update_fields=['status_analise', 'motivo_rejeicao', 'rg_url', 'matricula_url', 'updated_at'])
-            messages.success(request, f'Documento "{doc.tipo_documento.nome}" reenviado. Seu cadastro voltará para análise quando você finalizar.')
+        perfil.save(update_fields=['rg_url', 'matricula_url', 'updated_at'])
+        messages.success(request, f'Documento "{doc.tipo_documento.nome}" atualizado.')
 
         # Activity log
         from admin_panel.activity import log_activity
         log_activity('admin_action', f'{perfil.nome_completo} reenviou documento: {doc.tipo_documento.nome}', perfil=perfil)
 
         return redirect('profile')
+
+
+class SubmitDocsForReviewView(LoginRequiredMixin, View):
+    """Aluno confirma que terminou de alterar documentos e envia para reanálise."""
+
+    def post(self, request):
+        perfil = request.user.perfil
+        if perfil.role == 'admin':
+            return redirect('profile')
+
+        if perfil.status_analise in ('aprovado', 'aprovado_prov'):
+            perfil.status_analise = 'pendente'
+            perfil.motivo_rejeicao = ''
+            perfil.save(update_fields=['status_analise', 'motivo_rejeicao', 'updated_at'])
+
+            from admin_panel.activity import log_activity
+            log_activity('admin_action', f'{perfil.nome_completo} enviou documentos para reanálise.', perfil=perfil)
+
+        messages.success(request, 'Documentos enviados para análise.')
+        return redirect('awaiting_review')
 
 
 class SavePushSubscriptionView(LoginRequiredMixin, View):
