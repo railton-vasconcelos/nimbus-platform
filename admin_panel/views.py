@@ -901,7 +901,9 @@ class AdminEditarCadastroView(AdminRequiredMixin, View):
         perfil = get_object_or_404(Perfil, pk=perfil_id)
 
         nome_completo = request.POST.get('nome_completo', '').strip()
+        nome_social = request.POST.get('nome_social', '').strip()
         cpf = request.POST.get('cpf', '').strip()
+        whatsapp = request.POST.get('whatsapp', '').strip()
         instituicao = request.POST.get('instituicao', '').strip()
         curso = request.POST.get('curso', '').strip()
         ano_ingresso = request.POST.get('ano_ingresso', '').strip()
@@ -946,15 +948,19 @@ class AdminEditarCadastroView(AdminRequiredMixin, View):
 
         with transaction.atomic():
             perfil.nome_completo = nome_completo
+            perfil.nome_social = nome_social
             # Só atualiza CPF se fornecido como 11 dígitos puros (ignora mascarado)
             if cpf and len(cpf) == 11 and cpf.isdigit():
                 perfil.cpf = cpf
+            # WhatsApp: limpar formatação
+            whatsapp_digits = re.sub(r'[^0-9]', '', whatsapp)
+            perfil.whatsapp = whatsapp_digits
             perfil.instituicao = instituicao
             perfil.curso = curso
             perfil.ano_ingresso = ano_ingresso
             perfil.ano_formatura = ano_formatura
             perfil.save(update_fields=[
-                'nome_civil', 'cpf', 'instituicao', 'curso',
+                'nome_civil', 'nome_social', 'cpf', 'whatsapp', 'instituicao', 'curso',
                 'ano_ingresso', 'ano_formatura', 'updated_at'
             ])
 
@@ -2230,7 +2236,7 @@ class AdminEmailsView(AdminRequiredMixin, View):
                 continue
             elif filtro == 'pendentes' and status != 'pendente':
                 continue
-            elif filtro == 'incompleto' and status != 'incompleto':
+            elif filtro == 'incompleto' and status not in ('incompleto', 'sem_perfil'):
                 continue
 
             entries.append({
@@ -2309,16 +2315,18 @@ class AdminNudgeIncompleteView(AdminRequiredMixin, View):
             # Individual
             user = get_object_or_404(User, pk=user_id, is_active=True)
             perfil = getattr(user, 'perfil', None)
-            if not perfil or perfil.status_analise != 'incompleto':
+            if perfil and perfil.status_analise not in ('incompleto',):
                 messages.error(request, 'Este usuário já completou o cadastro.')
                 return redirect('admin_panel:admin_emails')
             self._send_nudge(user, settings)
             messages.success(request, f'Lembrete enviado para {user.email}.')
         else:
-            # Em massa — todos com perfil incompleto
+            # Em massa — todos com perfil incompleto ou sem perfil
+            from django.db.models import Q
             users = User.objects.filter(
                 is_active=True,
-                perfil__status_analise='incompleto',
+            ).filter(
+                Q(perfil__status_analise='incompleto') | Q(perfil__isnull=True)
             ).select_related('perfil')
             count = 0
             for user in users:
