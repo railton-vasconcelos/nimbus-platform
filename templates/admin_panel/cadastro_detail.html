@@ -165,12 +165,9 @@
             </form>
             <!-- Secondary row -->
             <div class="flex gap-2">
-                <form method="post" action="{% url 'admin_panel:admin_aprovar_prov' perfil.pk %}" class="flex-1">
-                    {% csrf_token %}
-                    <button type="submit" class="w-full py-3 rounded-xl text-[11px] font-bold transition-all active:scale-[0.97]" style="background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2); color: #FBBF24;">
-                        Aprovar provisório
-                    </button>
-                </form>
+                <button type="button" onclick="document.getElementById('prov-modal').classList.remove('hidden')" class="flex-1 py-3 rounded-xl text-[11px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2); color: #FBBF24;">
+                    Aprovar provisório
+                </button>
                 <button onclick="document.getElementById('reject-modal').classList.remove('hidden')" class="flex-1 py-3 rounded-xl text-[11px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: #EF4444;">
                     Reprovar
                 </button>
@@ -201,6 +198,31 @@
             <button onclick="document.getElementById('delete-modal').classList.add('hidden')" class="w-full py-3 mt-2 rounded-xl text-sm text-zinc-400 text-center">
                 Cancelar
             </button>
+        </div>
+    </div>
+
+    <!-- Provisional approve modal -->
+    <div id="prov-modal" class="hidden fixed inset-0 z-[200]">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="document.getElementById('prov-modal').classList.add('hidden')"></div>
+        <div class="absolute inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto rounded-t-[28px]" style="background: #111113; padding-bottom: 100px;">
+            <div class="sticky top-0 z-10 pt-3 pb-4 px-6" style="background: #111113;">
+                <div class="w-10 h-1 rounded-full mx-auto mb-4" style="background: #3F3F46;"></div>
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-white">Aprovar provisoriamente</h3>
+                    <button onclick="document.getElementById('prov-modal').classList.add('hidden')" class="w-8 h-8 rounded-full flex items-center justify-center" style="background: rgba(255,255,255,0.05);">
+                        <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+            <form method="post" action="{% url 'admin_panel:admin_aprovar_prov' perfil.pk %}" class="px-6 pb-6">
+                {% csrf_token %}
+                <p class="text-xs mb-4" style="color: #A1A1AA;">O aluno poderá acessar o sistema, mas verá um aviso com a pendência até ser aprovado definitivamente.</p>
+                <label class="block text-[10px] font-medium mb-2" style="color: #52525B;">O que a pessoa precisa resolver?</label>
+                <textarea name="motivo_provisorio" required rows="3" placeholder="Ex: Enviar comprovante de matrícula atualizado" class="w-full rounded-xl px-4 py-3 text-xs outline-none resize-y" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white; min-height: 80px;"></textarea>
+                <button type="submit" class="w-full mt-4 py-3.5 rounded-xl text-sm font-bold transition-all active:scale-[0.97]" style="background: rgba(251,191,36,0.1); color: #FBBF24; border: 1px solid rgba(251,191,36,0.25);">
+                    Confirmar aprovação provisória
+                </button>
+            </form>
         </div>
     </div>
 

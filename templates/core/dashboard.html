@@ -63,6 +63,20 @@
         </div>
         {% endfor %}
 
+        {% if perfil.status_analise == 'aprovado_prov' and perfil.motivo_rejeicao %}
+        <!-- Pendência provisória -->
+        <div class="rounded-2xl p-4 mb-4" style="background: rgba(251,191,36,0.04); border: 1px solid rgba(251,191,36,0.15);">
+            <div class="flex items-center gap-2 mb-2">
+                <svg class="w-4 h-4" fill="none" stroke="#FBBF24" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <span class="text-xs font-bold" style="color: #FBBF24;">Pendência no cadastro</span>
+            </div>
+            <p class="text-[11px] leading-relaxed" style="color: #A1A1AA;">{{ perfil.motivo_rejeicao }}</p>
+            <a href="{% url 'profile' %}" class="inline-block mt-3 text-[10px] font-bold px-3 py-1.5 rounded-lg transition-all active:scale-95" style="background: rgba(251,191,36,0.08); color: #FBBF24; border: 1px solid rgba(251,191,36,0.2);">
+                Resolver pendência
+            </a>
+        </div>
+        {% endif %}
+
         {% if pendentes_count > 0 %}
         <!-- Admin badge -->
         <a href="/admin-painel/cadastros/" class="group flex items-center gap-3 rounded-2xl px-4 py-3.5 mb-6 transition-all duration-200 active:scale-[0.97]" style="background: linear-gradient(135deg, rgba(251,191,36,0.06) 0%, transparent 100%); border: 1px solid rgba(251,191,36,0.15);">

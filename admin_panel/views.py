@@ -230,16 +230,17 @@ class AprovarProvisorioCadastroView(AdminRequiredMixin, View):
 
     def post(self, request, perfil_id):
         perfil = get_object_or_404(Perfil, pk=perfil_id)
+        motivo = request.POST.get('motivo_provisorio', '').strip() or 'Documentação pendente'
 
         with transaction.atomic():
             perfil.status_analise = 'aprovado_prov'
-            perfil.motivo_rejeicao = ''
+            perfil.motivo_rejeicao = motivo
             perfil.save(update_fields=['status_analise', 'motivo_rejeicao', 'updated_at'])
 
             AuditLog.objects.create(
                 executor=request.user.perfil,
                 acao=AuditLog.Acao.CADASTRO_APROVADO,
-                descricao=f'Cadastro de {perfil.nome_completo} aprovado provisoriamente.',
+                descricao=f'Cadastro de {perfil.nome_completo} aprovado provisoriamente. Pendência: {motivo}',
                 alvo_perfil=perfil,
             )
 
