@@ -9,11 +9,16 @@
     </p>
     <p style="font-size: 14px; line-height: 1.7; color: #a1a1aa; margin-bottom: 20px;">
         {% if provisorio %}
-        Seu cadastro no Nimbus foi <strong style="color: #F59E0B;">aprovado provisoriamente</strong>. Você já pode acessar o sistema, mas ainda precisará regularizar documentos pendentes futuramente.
+        Seu cadastro no Nimbus foi <strong style="color: #F59E0B;">aprovado provisoriamente</strong>. Você pode usar o sistema normalmente, mas deve regularizar a pendência abaixo assim que possível:
         {% else %}
         Seu cadastro no Nimbus foi <strong style="color: #10B981;">aprovado</strong>. Você já pode acessar o sistema normalmente.
         {% endif %}
     </p>
+    {% if provisorio and motivo %}
+    <p style="font-size: 14px; line-height: 1.7; color: #FBBF24; margin-bottom: 20px; padding: 12px 16px; background: rgba(251,191,36,0.06); border-left: 3px solid #FBBF24; border-radius: 0 8px 8px 0;">
+        {{ motivo }}
+    </p>
+    {% endif %}
     <p style="font-size: 14px; line-height: 1.7; color: #a1a1aa; margin-bottom: 28px;">
         Acesse o sistema:
     </p>

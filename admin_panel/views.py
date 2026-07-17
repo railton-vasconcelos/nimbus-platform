@@ -255,9 +255,10 @@ class AprovarProvisorioCadastroView(AdminRequiredMixin, View):
                     'nome': perfil.nome_completo or '',
                     'dashboard_url': settings.SITE_URL + '/',
                     'provisorio': True,
+                    'motivo': motivo,
                 },
                 recipient_list=[perfil.user.email],
-                plain_text=f'{perfil.nome_completo}, seu cadastro no Nimbus foi aprovado provisoriamente. Você já pode acessar o sistema, mas ainda precisará regularizar documentos pendentes. Acesse: {settings.SITE_URL}/',
+                plain_text=f'{perfil.nome_completo}, seu cadastro no Nimbus foi aprovado provisoriamente. Você pode usar o sistema normalmente, mas deve regularizar assim que possível: {motivo}. Acesse: {settings.SITE_URL}/',
             )
         except Exception:
             pass
