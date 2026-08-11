@@ -170,7 +170,7 @@
     {% endif %}
 </div>
 
-<!-- Manage button -->
+<!-- Manage button — only show if at least one active trecho can be managed -->
 {% if can_manage %}
 <div class="mt-5 ">
     <a href="#" onclick="document.getElementById('manage-modal').classList.remove('hidden'); return false;"
