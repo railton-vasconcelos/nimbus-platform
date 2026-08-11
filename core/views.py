@@ -64,8 +64,10 @@ class DashboardView(LoginRequiredMixin, View):
             now = timezone.localtime()
             current_time_display = now.strftime('%H:%M')
 
-        # Management window (can change point / cancel)
-        can_manage = ManagementWindowEngine.can_manage() if inscricao else False
+        # Management window (can change point / cancel) — per-trecho
+        can_manage_ida = ManagementWindowEngine.can_manage_ida() if inscricao and inscricao.status_ida in ('confirmado', 'lista_espera') else False
+        can_manage_volta = ManagementWindowEngine.can_manage_volta() if inscricao and inscricao.status_volta in ('confirmado', 'lista_espera') else False
+        can_manage = can_manage_ida or can_manage_volta
 
         # Admin: count pending registrations
         pendentes_count = 0
@@ -124,6 +126,8 @@ class DashboardView(LoginRequiredMixin, View):
             'inscricao': inscricao,
             'janela_aberta': janela_aberta,
             'can_manage': can_manage,
+            'can_manage_ida': can_manage_ida,
+            'can_manage_volta': can_manage_volta,
             'is_punido': is_punido,
             'punicao': punicao,
             'pendentes_count': pendentes_count,
@@ -191,11 +195,23 @@ class InscricaoView(LoginRequiredMixin, View):
 
         # Allow if inscription window is open OR if management window allows changes
         inscricao_existente = Inscricao.objects.filter(perfil=perfil).exists()
-        if not TimeWindowEngine.is_open() and not (inscricao_existente and ManagementWindowEngine.can_manage()):
+        janela_aberta = TimeWindowEngine.is_open()
+        if not janela_aberta and not (inscricao_existente and (ManagementWindowEngine.can_manage_ida() or ManagementWindowEngine.can_manage_volta())):
             return HttpResponseForbidden('Inscrições fechadas.')
 
         ponto_ida_id = request.POST.get('ponto_ida') or None
         ponto_volta_id = request.POST.get('ponto_volta') or None
+
+        # Block per-trecho changes during blackout (only when window is closed)
+        if not janela_aberta and inscricao_existente:
+            old_inscricao = Inscricao.objects.filter(perfil=perfil).first()
+            if old_inscricao:
+                if not ManagementWindowEngine.can_manage_ida():
+                    # Can't change IDA — force keep current
+                    ponto_ida_id = str(old_inscricao.ponto_ida_id) if old_inscricao.ponto_ida_id else None
+                if not ManagementWindowEngine.can_manage_volta():
+                    # Can't change VOLTA — force keep current
+                    ponto_volta_id = str(old_inscricao.ponto_volta_id) if old_inscricao.ponto_volta_id else None
 
         # Se ambos vazios: cancelar tudo (manter registro com status cancelado)
         if not ponto_ida_id and not ponto_volta_id:
@@ -359,7 +375,9 @@ class StatusPanelFragment(LoginRequiredMixin, View):
             'current_time_display': current_time_display,
             'pontos_ida': PontoEmbarque.ativos_ida(),
             'pontos_volta': PontoEmbarque.ativos_volta(),
-            'can_manage': ManagementWindowEngine.can_manage() if inscricao else False,
+            'can_manage': (ManagementWindowEngine.can_manage_ida() if inscricao and inscricao.status_ida in ('confirmado', 'lista_espera') else False) or (ManagementWindowEngine.can_manage_volta() if inscricao and inscricao.status_volta in ('confirmado', 'lista_espera') else False),
+            'can_manage_ida': ManagementWindowEngine.can_manage_ida() if inscricao and inscricao.status_ida in ('confirmado', 'lista_espera') else False,
+            'can_manage_volta': ManagementWindowEngine.can_manage_volta() if inscricao and inscricao.status_volta in ('confirmado', 'lista_espera') else False,
         }
         return render(request, 'core/partials/status_panel_with_modals.html', context)
 

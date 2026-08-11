@@ -31,7 +31,14 @@
                         <span class="text-xs font-bold" style="color: #10B981;">IDA</span>
                     </div>
 
-                    {% if inscricao.status_ida == 'cancelado' or not inscricao.ponto_ida %}
+                    {% if not can_manage_ida %}
+                    <!-- Blackout IDA ativo -->
+                    <div class="rounded-xl p-4 text-center" style="background: rgba(234,179,8,0.04); border: 1px solid rgba(234,179,8,0.15);">
+                        <svg class="w-5 h-5 mx-auto mb-1.5" fill="none" stroke="#EAB308" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m0 0v2m0-2h2m-2 0H10m5-7V7a5 5 0 00-10 0v4a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2z"/></svg>
+                        <p class="text-[11px] font-medium" style="color: #EAB308;">Bloqueado temporariamente</p>
+                        <p class="text-[10px] mt-1" style="color: #52525B;">Não é possível alterar próximo do horário da viagem.</p>
+                    </div>
+                    {% elif inscricao.status_ida == 'cancelado' or not inscricao.ponto_ida %}
                     <!-- Cancelado — bloqueado -->
                     <div class="rounded-xl p-4 text-center" style="background: rgba(113,113,122,0.04); border: 1px solid rgba(113,113,122,0.12);">
                         <svg class="w-5 h-5 mx-auto mb-1.5" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
@@ -64,7 +71,14 @@
                         <span class="text-xs font-bold" style="color: #3B82F6;">VOLTA</span>
                     </div>
 
-                    {% if inscricao.status_volta == 'cancelado' or not inscricao.ponto_volta %}
+                    {% if not can_manage_volta %}
+                    <!-- Blackout VOLTA ativo -->
+                    <div class="rounded-xl p-4 text-center" style="background: rgba(234,179,8,0.04); border: 1px solid rgba(234,179,8,0.15);">
+                        <svg class="w-5 h-5 mx-auto mb-1.5" fill="none" stroke="#EAB308" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m0 0v2m0-2h2m-2 0H10m5-7V7a5 5 0 00-10 0v4a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2z"/></svg>
+                        <p class="text-[11px] font-medium" style="color: #EAB308;">Bloqueado temporariamente</p>
+                        <p class="text-[10px] mt-1" style="color: #52525B;">Não é possível alterar próximo do horário da viagem.</p>
+                    </div>
+                    {% elif inscricao.status_volta == 'cancelado' or not inscricao.ponto_volta %}
                     <!-- Cancelado — bloqueado -->
                     <div class="rounded-xl p-4 text-center" style="background: rgba(113,113,122,0.04); border: 1px solid rgba(113,113,122,0.12);">
                         <svg class="w-5 h-5 mx-auto mb-1.5" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>

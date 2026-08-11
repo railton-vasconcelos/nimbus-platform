@@ -14,6 +14,19 @@ services:
              python manage.py collectstatic --noinput &&
              gunicorn nimbus.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120 --access-logfile - --error-logfile -"
 
+  scheduler:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+    command: >
+      sh -c "while true; do
+        python manage.py reset_inscricoes;
+        python manage.py notify_window_open;
+        sleep 60;
+      done"
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
