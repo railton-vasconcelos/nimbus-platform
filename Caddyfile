@@ -27,6 +27,16 @@
         reverse_proxy web:8000 {
             header_up X-Forwarded-Proto https
             header_up X-Forwarded-For {remote_host}
+            header_up X-Real-IP {remote_host}
+            transport http {
+                response_header_timeout 120s
+                dial_timeout 10s
+            }
         }
+    }
+
+    # Allow up to 15MB request bodies (documents upload)
+    request_body {
+        max_size 15MB
     }
 }
