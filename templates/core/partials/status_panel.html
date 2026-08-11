@@ -20,9 +20,30 @@
 
     {% if inscricao.ponto_ida %}
     <!-- CARD IDA -->
-    <div class="relative overflow-hidden rounded-[20px] p-5" style="background: linear-gradient(145deg, {% if inscricao.status_ida == 'cancelado' %}#1A1A1A 0%, #0D0D0D{% else %}#0C1F17 0%, #0A0F0D{% endif %} 100%); border: 1px solid {% if inscricao.status_ida == 'cancelado' %}rgba(255,255,255,0.05){% else %}rgba(16,185,129,0.15){% endif %}; {% if inscricao.status_ida == 'cancelado' %}opacity: 0.6;{% endif %}">
+    {% if inscricao.status_ida == 'cancelado' %}
+    <!-- IDA Cancelada -->
+    <div class="relative overflow-hidden rounded-[20px] p-5" style="background: linear-gradient(145deg, #111113 0%, #0A0A0B 100%); border: 1px solid rgba(255,255,255,0.04);">
+        <div class="absolute inset-0 opacity-[0.03]" style="background: repeating-linear-gradient(135deg, transparent, transparent 10px, rgba(255,255,255,0.03) 10px, rgba(255,255,255,0.03) 11px);"></div>
+        <div class="relative flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: rgba(113,113,122,0.08); border: 1px solid rgba(113,113,122,0.1);">
+                    <svg class="w-4 h-4" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-[2px]" style="color: #52525B;">IDA</p>
+                    <p class="text-sm font-bold mt-0.5" style="color: #71717A; text-decoration: line-through; text-decoration-color: rgba(113,113,122,0.4);">{{ inscricao.ponto_ida.nome }}</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg" style="background: rgba(113,113,122,0.06); border: 1px solid rgba(113,113,122,0.1);">
+                <svg class="w-3 h-3" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                <span class="text-[9px] font-bold" style="color: #52525B;">CANCELADO</span>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="relative overflow-hidden rounded-[20px] p-5" style="background: linear-gradient(145deg, #0C1F17 0%, #0A0F0D 100%); border: 1px solid rgba(16,185,129,0.15);">
         <!-- Decorative circle -->
-        <div class="absolute -top-8 -right-8 w-32 h-32 rounded-full opacity-[0.04]" style="background: {% if inscricao.status_ida == 'cancelado' %}#71717A{% else %}#10B981{% endif %};"></div>
+        <div class="absolute -top-8 -right-8 w-32 h-32 rounded-full opacity-[0.04]" style="background: #10B981;"></div>
 
         <div class="flex items-start justify-between mb-4">
             <div class="flex items-center gap-2.5">
@@ -35,8 +56,8 @@
                 </div>
             </div>
             <!-- Status badge -->
-            <div class="px-2.5 py-1 rounded-lg" style="background: {% if inscricao.status_ida == 'confirmado' %}rgba(16,185,129,0.12){% elif inscricao.status_ida == 'cancelado' %}rgba(113,113,122,0.12){% else %}rgba(251,191,36,0.12){% endif %};">
-                <span class="text-[10px] font-bold" style="color: {% if inscricao.status_ida == 'confirmado' %}#10B981{% elif inscricao.status_ida == 'cancelado' %}#71717A{% else %}#FBBF24{% endif %};">{% if inscricao.status_ida == 'confirmado' %}✓ CONFIRMADO{% elif inscricao.status_ida == 'cancelado' %}CANCELADO{% else %}⏳ ESPERA{% endif %}</span>
+            <div class="px-2.5 py-1 rounded-lg" style="background: {% if inscricao.status_ida == 'confirmado' %}rgba(16,185,129,0.12){% else %}rgba(251,191,36,0.12){% endif %};">
+                <span class="text-[10px] font-bold" style="color: {% if inscricao.status_ida == 'confirmado' %}#10B981{% else %}#FBBF24{% endif %};">{% if inscricao.status_ida == 'confirmado' %}✓ CONFIRMADO{% else %}⏳ ESPERA{% endif %}</span>
             </div>
         </div>
 
@@ -79,11 +100,33 @@
         {% endif %}
     </div>
     {% endif %}
+    {% endif %}
 
     {% if inscricao.ponto_volta %}
     <!-- CARD VOLTA -->
-    <div class="relative overflow-hidden rounded-[20px] p-5" style="background: linear-gradient(145deg, {% if inscricao.status_volta == 'cancelado' %}#1A1A1A 0%, #0D0D0D{% else %}#0C1526 0%, #080B12{% endif %} 100%); border: 1px solid {% if inscricao.status_volta == 'cancelado' %}rgba(255,255,255,0.05){% else %}rgba(59,130,246,0.15){% endif %}; {% if inscricao.status_volta == 'cancelado' %}opacity: 0.6;{% endif %}">
-        <div class="absolute -top-8 -right-8 w-32 h-32 rounded-full opacity-[0.04]" style="background: {% if inscricao.status_volta == 'cancelado' %}#71717A{% else %}#3B82F6{% endif %};"></div>
+    {% if inscricao.status_volta == 'cancelado' %}
+    <!-- VOLTA Cancelada -->
+    <div class="relative overflow-hidden rounded-[20px] p-5" style="background: linear-gradient(145deg, #111113 0%, #0A0A0B 100%); border: 1px solid rgba(255,255,255,0.04);">
+        <div class="absolute inset-0 opacity-[0.03]" style="background: repeating-linear-gradient(135deg, transparent, transparent 10px, rgba(255,255,255,0.03) 10px, rgba(255,255,255,0.03) 11px);"></div>
+        <div class="relative flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: rgba(113,113,122,0.08); border: 1px solid rgba(113,113,122,0.1);">
+                    <svg class="w-4 h-4" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-[2px]" style="color: #52525B;">VOLTA</p>
+                    <p class="text-sm font-bold mt-0.5" style="color: #71717A; text-decoration: line-through; text-decoration-color: rgba(113,113,122,0.4);">{{ inscricao.ponto_volta.nome }}</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg" style="background: rgba(113,113,122,0.06); border: 1px solid rgba(113,113,122,0.1);">
+                <svg class="w-3 h-3" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                <span class="text-[9px] font-bold" style="color: #52525B;">CANCELADO</span>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="relative overflow-hidden rounded-[20px] p-5" style="background: linear-gradient(145deg, #0C1526 0%, #080B12 100%); border: 1px solid rgba(59,130,246,0.15);">
+        <div class="absolute -top-8 -right-8 w-32 h-32 rounded-full opacity-[0.04]" style="background: #3B82F6;"></div>
 
         <div class="flex items-start justify-between mb-4">
             <div class="flex items-center gap-2.5">
@@ -95,8 +138,8 @@
                     <p class="text-white text-sm font-bold mt-0.5">{{ inscricao.ponto_volta.nome }}</p>
                 </div>
             </div>
-            <div class="px-2.5 py-1 rounded-lg" style="background: {% if inscricao.status_volta == 'confirmado' %}rgba(16,185,129,0.12){% elif inscricao.status_volta == 'cancelado' %}rgba(113,113,122,0.12){% else %}rgba(251,191,36,0.12){% endif %};">
-                <span class="text-[10px] font-bold" style="color: {% if inscricao.status_volta == 'confirmado' %}#10B981{% elif inscricao.status_volta == 'cancelado' %}#71717A{% else %}#FBBF24{% endif %};">{% if inscricao.status_volta == 'confirmado' %}✓ CONFIRMADO{% elif inscricao.status_volta == 'cancelado' %}CANCELADO{% else %}⏳ ESPERA{% endif %}</span>
+            <div class="px-2.5 py-1 rounded-lg" style="background: {% if inscricao.status_volta == 'confirmado' %}rgba(16,185,129,0.12){% else %}rgba(251,191,36,0.12){% endif %};">
+                <span class="text-[10px] font-bold" style="color: {% if inscricao.status_volta == 'confirmado' %}#10B981{% else %}#FBBF24{% endif %};">{% if inscricao.status_volta == 'confirmado' %}✓ CONFIRMADO{% else %}⏳ ESPERA{% endif %}</span>
             </div>
         </div>
 
@@ -135,6 +178,7 @@
         </div>
         {% endif %}
     </div>
+    {% endif %}
     {% endif %}
 </div>
 
