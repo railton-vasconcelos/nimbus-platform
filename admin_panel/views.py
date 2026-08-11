@@ -900,10 +900,15 @@ class AdminDeletarInscricaoView(AdminRequiredMixin, View):
         return redirect(f'/passageiros/?trecho={trecho}' if trecho else '/passageiros/')
 
 
-class AdminZerarInscricoesView(AdminRequiredMixin, RecentAuthRequiredMixin, View):
-    """POST: zera TODAS as inscrições (reset da lista semanal)."""
+class AdminZerarInscricoesView(AdminRequiredMixin, View):
+    """POST: zera TODAS as inscrições (reset da lista semanal). Requer senha."""
 
     def post(self, request):
+        password = request.POST.get('password', '')
+        if not request.user.check_password(password):
+            messages.error(request, 'Senha incorreta.')
+            return redirect('admin_panel:admin_config')
+
         count = Inscricao.objects.count()
         Inscricao.objects.all().delete()
 
@@ -914,7 +919,7 @@ class AdminZerarInscricoesView(AdminRequiredMixin, RecentAuthRequiredMixin, View
         )
 
         messages.success(request, f'Lista zerada! {count} inscrições removidas.')
-        return redirect('admin_panel:admin_inscricoes')
+        return redirect('admin_panel:admin_config')
 
 
 class AdminEditarCadastroView(AdminRequiredMixin, View):

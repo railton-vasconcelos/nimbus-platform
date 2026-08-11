@@ -258,6 +258,24 @@
                 </div>
             </section>
 
+            <!-- Zerar Lista Manualmente -->
+            <section class="rounded-2xl p-5" style="background: rgba(239,68,68,0.02); border: 1px solid rgba(239,68,68,0.1);">
+                <div class="flex items-center gap-2.5 mb-3">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(239,68,68,0.1);">
+                        <svg class="w-4 h-4" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-white">Zerar Lista Agora</h2>
+                        <p class="text-[10px]" style="color: #52525B;">Remove todas as inscrições imediatamente</p>
+                    </div>
+                </div>
+                <button type="button" onclick="document.getElementById('modal-zerar-lista').classList.remove('hidden')"
+                        class="w-full py-3 rounded-xl text-xs font-bold transition-all active:scale-[0.97]"
+                        style="background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: #EF4444;">
+                    Zerar todas as inscrições
+                </button>
+            </section>
+
             <!-- Identidade Visual -->
             <section class="rounded-2xl p-5" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);">
                 <div class="flex items-center gap-2.5 mb-4">
@@ -315,6 +333,43 @@
             <button type="submit" class="w-full py-4 rounded-2xl text-sm font-bold text-white transition-all active:scale-[0.97]" style="background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 4px 20px rgba(16,185,129,0.2);">
                 Salvar configurações
             </button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Zerar Lista -->
+<div id="modal-zerar-lista" class="hidden fixed inset-0 z-[300]">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="document.getElementById('modal-zerar-lista').classList.add('hidden')"></div>
+    <div class="absolute inset-x-4 top-1/2 -translate-y-1/2 max-w-sm mx-auto rounded-2xl p-6" style="background: #111113; border: 1px solid rgba(239,68,68,0.15);">
+        <div class="text-center mb-5">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3" style="background: rgba(239,68,68,0.1);">
+                <svg class="w-6 h-6" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <h3 class="text-base font-bold text-white">Zerar todas as inscrições?</h3>
+            <p class="text-xs mt-2" style="color: #71717A;">Isso removerá TODAS as inscrições da lista (ida e volta). Não pode ser desfeito.</p>
+        </div>
+
+        <form method="post" action="{% url 'admin_panel:admin_zerar_inscricoes' %}" id="form-zerar-lista">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-[11px] font-medium mb-1.5" style="color: #71717A;">Confirme sua senha</label>
+                <input type="password" name="password" required autocomplete="current-password" placeholder="Senha do admin"
+                       class="w-full rounded-xl px-4 py-3 text-sm outline-none"
+                       style="background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.1); color: white;">
+                <p id="zerar-error" class="hidden text-[10px] mt-1.5" style="color: #EF4444;">Senha incorreta.</p>
+            </div>
+            <div class="flex gap-3">
+                <button type="button" onclick="document.getElementById('modal-zerar-lista').classList.add('hidden')"
+                        class="flex-1 py-3 rounded-xl text-xs font-bold transition-all active:scale-[0.97]"
+                        style="background: rgba(255,255,255,0.05); color: #71717A;">
+                    Cancelar
+                </button>
+                <button type="submit"
+                        class="flex-1 py-3 rounded-xl text-xs font-bold transition-all active:scale-[0.97]"
+                        style="background: rgba(239,68,68,0.15); color: #EF4444; border: 1px solid rgba(239,68,68,0.3);">
+                    Zerar tudo
+                </button>
+            </div>
         </form>
     </div>
 </div>
