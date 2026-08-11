@@ -5,10 +5,10 @@
 {% block content %}
 <div class="relative min-h-screen pb-28" style="background: #050506;">
 
-    <div class="relative z-10 px-5 pt-12">
+    <div class="relative z-10 px-5 pt-12" id="admin-menu">
 
         <!-- Header -->
-        <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center justify-between mb-8 animate-fade-in">
             <div>
                 <p class="text-xs" style="color: #71717A;">Painel</p>
                 <h1 class="text-2xl font-black text-white">Admin</h1>
@@ -222,4 +222,55 @@
 
     </div>
 </div>
+
+<style>
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(-6px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+.animate-fade-in { animation: fadeIn 0.3s ease-out both; }
+#admin-menu > div:nth-child(2) { animation: slideIn 0.25s ease-out 0.05s both; }
+#admin-menu > div:nth-child(3) { animation: slideIn 0.25s ease-out 0.1s both; }
+#admin-menu > div:nth-child(4) { animation: slideIn 0.25s ease-out 0.15s both; }
+#admin-menu > div:nth-child(5) { animation: slideIn 0.25s ease-out 0.2s both; }
+#admin-menu > div:nth-child(6) { animation: slideIn 0.25s ease-out 0.25s both; }
+#admin-menu a.group {
+    transition: transform 0.15s ease, opacity 0.15s ease, background 0.2s ease;
+}
+#admin-menu a.group:active {
+    transform: scale(0.97);
+    opacity: 0.8;
+}
+</style>
+
+<script>
+// Persist scroll position across navigation
+(function() {
+    var STORAGE_KEY = 'admin_dashboard_scroll';
+
+    // Disable browser's default scroll restoration (we handle it)
+    if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+    }
+
+    // Restore scroll on page load
+    var saved = sessionStorage.getItem(STORAGE_KEY);
+    if (saved) {
+        requestAnimationFrame(function() {
+            window.scrollTo(0, parseInt(saved, 10));
+        });
+    }
+
+    // Save scroll position before leaving via menu links
+    document.querySelectorAll('#admin-menu a').forEach(function(link) {
+        link.addEventListener('click', function() {
+            sessionStorage.setItem(STORAGE_KEY, window.scrollY.toString());
+        });
+    });
+})();
+</script>
 {% endblock %}

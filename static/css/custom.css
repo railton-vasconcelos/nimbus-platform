@@ -61,3 +61,19 @@ input[type="checkbox"] {
     opacity: 0.5;
     transition: opacity 0.1s ease-out;
 }
+
+/* Page transitions — admin panel */
+@keyframes page-fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes page-slide-in {
+    from { opacity: 0; transform: translateX(8px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+.page-enter {
+    animation: page-fade-in 0.25s ease-out both;
+}
+.page-slide-enter {
+    animation: page-slide-in 0.2s ease-out both;
+}
