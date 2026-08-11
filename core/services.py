@@ -8,8 +8,9 @@ class TimeWindowEngine:
     """Avalia janela de inscrição — server-authoritative."""
 
     @classmethod
-    def is_open(cls) -> bool:
-        config = ConfiguracaoOnibus.load()
+    def is_open(cls, config=None) -> bool:
+        if config is None:
+            config = ConfiguracaoOnibus.load()
         if not config:
             return False
 
@@ -44,8 +45,9 @@ class TimeWindowEngine:
             return after_open or before_close
 
     @classmethod
-    def next_opening(cls):
-        config = ConfiguracaoOnibus.load()
+    def next_opening(cls, config=None):
+        if config is None:
+            config = ConfiguracaoOnibus.load()
         if not config:
             return None
 
@@ -65,8 +67,8 @@ class TimeWindowEngine:
         return next_open
 
     @classmethod
-    def seconds_until_next(cls):
-        nxt = cls.next_opening()
+    def seconds_until_next(cls, config=None):
+        nxt = cls.next_opening(config=config)
         if not nxt:
             return None
         diff = nxt - timezone.localtime()
@@ -85,8 +87,9 @@ class ManagementWindowEngine:
     """
 
     @classmethod
-    def can_manage_ida(cls) -> bool:
-        config = ConfiguracaoOnibus.load()
+    def can_manage_ida(cls, config=None) -> bool:
+        if config is None:
+            config = ConfiguracaoOnibus.load()
         if not config:
             return False
         return cls._is_outside_blackout(
@@ -97,8 +100,9 @@ class ManagementWindowEngine:
         )
 
     @classmethod
-    def can_manage_volta(cls) -> bool:
-        config = ConfiguracaoOnibus.load()
+    def can_manage_volta(cls, config=None) -> bool:
+        if config is None:
+            config = ConfiguracaoOnibus.load()
         if not config:
             return False
         return cls._is_outside_blackout(
@@ -247,3 +251,20 @@ class QueueService:
         for insc in to_demote:
             setattr(insc, field_status, 'lista_espera')
             insc.save(update_fields=[field_status])
+            # Notify demoted student
+            try:
+                from accounts.services import send_html_email
+                from django.conf import settings as django_settings
+                send_html_email(
+                    subject='Nimbus — Alteração na sua vaga',
+                    template_name='emails/queue_demotion.html',
+                    context={
+                        'trecho': trecho,
+                        'nome': insc.perfil.nome_completo or '',
+                        'dashboard_url': django_settings.SITE_URL + '/',
+                    },
+                    recipient_list=[insc.perfil.user.email],
+                    plain_text=f'Houve uma redução de capacidade e sua vaga de {trecho.upper()} foi movida para lista de espera. Acesse o Nimbus para mais detalhes.',
+                )
+            except Exception:
+                pass

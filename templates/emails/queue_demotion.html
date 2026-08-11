@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="font-family: -apple-system, sans-serif; background: #f4f4f5; padding: 40px 20px;">
+<div style="max-width: 400px; margin: 0 auto; background: white; border-radius: 16px; padding: 32px; box-shadow: 0 4px 24px rgba(0,0,0,0.08);">
+    <h2 style="margin: 0 0 12px; font-size: 18px; color: #18181b;">Alteração na sua vaga</h2>
+    <p style="color: #52525b; font-size: 14px; line-height: 1.6;">
+        Olá{{ nome|default:"" }}! Houve uma alteração na capacidade do ônibus e sua vaga de <strong>{{ trecho|upper }}</strong> foi movida para a <strong>lista de espera</strong>.
+    </p>
+    <p style="color: #52525b; font-size: 14px; line-height: 1.6;">
+        Você será promovido automaticamente caso uma vaga abra. Fique de olho no app!
+    </p>
+    <a href="{{ dashboard_url }}" style="display: inline-block; margin-top: 16px; padding: 12px 24px; background: #10B981; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px;">Ver minha situação</a>
+</div>
+</body>
+</html>

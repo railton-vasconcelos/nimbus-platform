@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib import messages
 from django.http import HttpResponseForbidden, JsonResponse
 from django.views import View
 from django.utils import timezone
@@ -19,7 +20,7 @@ class DashboardView(LoginRequiredMixin, View):
         perfil = request.user.perfil
         config = ConfiguracaoOnibus.load()
         inscricao = Inscricao.objects.filter(perfil=perfil).first()
-        janela_aberta = TimeWindowEngine.is_open()
+        janela_aberta = TimeWindowEngine.is_open(config=config)
 
         # Punishment check
         is_punido = PunishmentEngine.is_punido(perfil)
@@ -51,7 +52,7 @@ class DashboardView(LoginRequiredMixin, View):
                 ).count() + 1
 
         # Countdown
-        seconds_until = TimeWindowEngine.seconds_until_next() if not janela_aberta else None
+        seconds_until = TimeWindowEngine.seconds_until_next(config=config) if not janela_aberta else None
 
         # Pre-format countdown for server-side rendering
         seconds_until_display = ''
@@ -65,8 +66,8 @@ class DashboardView(LoginRequiredMixin, View):
             current_time_display = now.strftime('%H:%M')
 
         # Management window (can change point / cancel) — per-trecho
-        can_manage_ida = ManagementWindowEngine.can_manage_ida() if inscricao and inscricao.status_ida in ('confirmado', 'lista_espera') else False
-        can_manage_volta = ManagementWindowEngine.can_manage_volta() if inscricao and inscricao.status_volta in ('confirmado', 'lista_espera') else False
+        can_manage_ida = ManagementWindowEngine.can_manage_ida(config=config) if inscricao and inscricao.status_ida in ('confirmado', 'lista_espera') else False
+        can_manage_volta = ManagementWindowEngine.can_manage_volta(config=config) if inscricao and inscricao.status_volta in ('confirmado', 'lista_espera') else False
         can_manage = can_manage_ida or can_manage_volta
 
         # Admin: count pending registrations
@@ -183,21 +184,25 @@ class InscricaoView(LoginRequiredMixin, View):
 
         # Defense in depth: only approved students can subscribe
         if perfil.status_analise not in ('aprovado', 'aprovado_prov'):
-            return HttpResponseForbidden('Apenas alunos com cadastro aprovado podem se inscrever.')
+            messages.error(request, 'Apenas alunos com cadastro aprovado podem se inscrever.')
+            return redirect('dashboard')
 
         # Role 'chamada' (só chamada) não pode se inscrever
         if perfil.role == 'chamada':
-            return HttpResponseForbidden('Seu papel é apenas fazer chamada. Você não pode se inscrever na viagem.')
+            messages.error(request, 'Seu papel é apenas fazer chamada. Você não pode se inscrever na viagem.')
+            return redirect('dashboard')
 
         # Punishment check — block inscriptions for punished students
         if PunishmentEngine.is_punido(perfil):
-            return HttpResponseForbidden('Você está temporariamente bloqueado por faltas.')
+            messages.error(request, 'Você está temporariamente bloqueado por faltas.')
+            return redirect('dashboard')
 
         # Allow if inscription window is open OR if management window allows changes
         inscricao_existente = Inscricao.objects.filter(perfil=perfil).exists()
         janela_aberta = TimeWindowEngine.is_open()
         if not janela_aberta and not (inscricao_existente and (ManagementWindowEngine.can_manage_ida() or ManagementWindowEngine.can_manage_volta())):
-            return HttpResponseForbidden('Inscrições fechadas.')
+            messages.error(request, 'Inscrições fechadas.')
+            return redirect('dashboard')
 
         ponto_ida_id = request.POST.get('ponto_ida') or None
         ponto_volta_id = request.POST.get('ponto_volta') or None
@@ -410,11 +415,14 @@ class PassageirosView(LoginRequiredMixin, View):
             # Posição do usuário
             user_insc = Inscricao.objects.filter(perfil=perfil, status_volta__in=['confirmado', 'lista_espera']).first()
             if user_insc:
-                pos_geral = list(
-                    Inscricao.objects.filter(status_volta__in=['confirmado', 'lista_espera'])
-                    .order_by('ordem_chegada_volta', 'id')
-                    .values_list('perfil_id', flat=True)
-                ).index(perfil.pk) + 1
+                user_ordem = user_insc.ordem_chegada_volta
+                if user_ordem:
+                    pos_geral = Inscricao.objects.filter(
+                        status_volta__in=['confirmado', 'lista_espera'],
+                        ordem_chegada_volta__lt=user_ordem
+                    ).count() + 1
+                else:
+                    pos_geral = 0
                 pos_espera = 0
                 if user_insc.status_volta == 'lista_espera':
                     pos_espera = QueueService.get_wait_position(user_insc, 'volta')
@@ -439,11 +447,14 @@ class PassageirosView(LoginRequiredMixin, View):
             # Posição do usuário
             user_insc = Inscricao.objects.filter(perfil=perfil, status_ida__in=['confirmado', 'lista_espera']).first()
             if user_insc:
-                pos_geral = list(
-                    Inscricao.objects.filter(status_ida__in=['confirmado', 'lista_espera'])
-                    .order_by('ordem_chegada_ida', 'id')
-                    .values_list('perfil_id', flat=True)
-                ).index(perfil.pk) + 1
+                user_ordem = user_insc.ordem_chegada_ida
+                if user_ordem:
+                    pos_geral = Inscricao.objects.filter(
+                        status_ida__in=['confirmado', 'lista_espera'],
+                        ordem_chegada_ida__lt=user_ordem
+                    ).count() + 1
+                else:
+                    pos_geral = 0
                 pos_espera = 0
                 if user_insc.status_ida == 'lista_espera':
                     pos_espera = QueueService.get_wait_position(user_insc, 'ida')

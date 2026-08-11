@@ -55,8 +55,8 @@ class ChamadaView(LoginRequiredMixin, View):
 
         passageiros = _get_chamada_queryset(trecho, ponto_filter, busca)
 
-        # Status de presença existente
-        chamadas_existentes = {c.perfil_id: c for c in Chamada.objects.filter(trecho=trecho)}
+        # Status de presença existente (only non-consolidated records for current session)
+        chamadas_existentes = {c.perfil_id: c for c in Chamada.objects.filter(trecho=trecho, consolidada=False)}
 
         # Verificar se já foi consolidada
         consolidada = Chamada.objects.filter(trecho=trecho, consolidada=True).exists()
@@ -206,7 +206,7 @@ class ChamadaListFragment(LoginRequiredMixin, View):
         busca = request.GET.get('q', '')
 
         passageiros = _get_chamada_queryset(trecho, ponto_filter, busca)
-        chamadas_existentes = {c.perfil_id: c for c in Chamada.objects.filter(trecho=trecho)}
+        chamadas_existentes = {c.perfil_id: c for c in Chamada.objects.filter(trecho=trecho, consolidada=False)}
         consolidada = Chamada.objects.filter(trecho=trecho, consolidada=True).exists()
 
         return render(request, 'attendance/partials/chamada_list.html', {
@@ -234,7 +234,7 @@ class ChamadaCountersFragment(LoginRequiredMixin, View):
         busca = request.GET.get('q', '')
 
         passageiros = _get_chamada_queryset(trecho, ponto_filter, busca)
-        chamadas_existentes = {c.perfil_id: c for c in Chamada.objects.filter(trecho=trecho)}
+        chamadas_existentes = {c.perfil_id: c for c in Chamada.objects.filter(trecho=trecho, consolidada=False)}
         total, presentes, ausentes = _get_chamada_counters(passageiros, chamadas_existentes)
 
         return render(request, 'attendance/partials/counters.html', {
