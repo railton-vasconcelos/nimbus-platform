@@ -318,78 +318,110 @@ document.querySelectorAll('input[type="file"][id^="doc-input-"]').forEach(functi
 // Client-side: highlight empty required fields on submit and scroll to first error
 document.getElementById('onboarding-form').addEventListener('invalid', function(e) {
     e.target.style.borderColor = 'rgba(239,68,68,0.5)';
-    // Scroll to first invalid field
     if (!document.getElementById('onboarding-form').querySelector(':invalid.scrolled-to')) {
         e.target.classList.add('scrolled-to');
         e.target.scrollIntoView({behavior: 'smooth', block: 'center'});
     }
 }, true);
 
-// Validate files are still readable before submit (prevents ERR_UPLOAD_FILE_CHANGED)
+// Chrome Android ERR_UPLOAD_FILE_CHANGED fix:
+// Chrome validates file mtime at upload time. On Android, the Gallery/Drive can
+// change the file's mtime after selection (thumbnail generation, cache, etc).
+// Fix: read ALL files fully into memory as Blobs BEFORE submitting, then send
+// via fetch/XHR with FormData — the file is never re-read from disk by the browser.
 document.getElementById('onboarding-form').addEventListener('submit', function(e) {
     this.querySelectorAll('.scrolled-to').forEach(function(el) { el.classList.remove('scrolled-to'); });
 
     var form = this;
-    var fileInputs = form.querySelectorAll('input[type="file"]');
-    var filesToCheck = [];
-
-    fileInputs.forEach(function(input) {
-        if (input.files && input.files.length > 0) {
-            filesToCheck.push(input);
-        }
+    var fileInputs = Array.from(form.querySelectorAll('input[type="file"]')).filter(function(i) {
+        return i.files && i.files.length > 0;
     });
 
-    // No files selected — let the form submit normally (server will validate)
-    if (filesToCheck.length === 0) return;
+    if (fileInputs.length === 0) return; // no files — let native submit handle it
 
-    // Prevent default submission — we'll resubmit after validation
     e.preventDefault();
 
-    var checksRemaining = filesToCheck.length;
-    var invalidInputs = [];
+    var btn = document.getElementById('submit-btn');
+    var loadingHTML = '<span class="flex items-center justify-center gap-2"><svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>Enviando...</span>';
 
-    filesToCheck.forEach(function(input) {
-        var file = input.files[0];
-        var reader = new FileReader();
-
-        reader.onload = function() {
-            checksRemaining--;
-            if (checksRemaining === 0) finalizeSubmit();
-        };
-
-        reader.onerror = function() {
-            invalidInputs.push(input);
-            checksRemaining--;
-            if (checksRemaining === 0) finalizeSubmit();
-        };
-
-        // Read just the first byte — enough to verify the file is still accessible
-        var slice = file.slice(0, 4);
-        reader.readAsArrayBuffer(slice);
+    // Read each file fully into an ArrayBuffer (locks content in memory)
+    var readPromises = fileInputs.map(function(input) {
+        return new Promise(function(resolve, reject) {
+            var file = input.files[0];
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                resolve({ input: input, buffer: ev.target.result, name: file.name, type: file.type });
+            };
+            reader.onerror = function() {
+                reject(input);
+            };
+            reader.readAsArrayBuffer(file);
+        });
     });
 
-    function finalizeSubmit() {
-        if (invalidInputs.length > 0) {
-            invalidInputs.forEach(function(input) {
-                var id = input.id.replace('doc-input-', '');
-                var preview = document.getElementById('doc-preview-' + id);
-                if (preview) {
-                    preview.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg><p class="text-[10px] font-medium" style="color:#EF4444;">Arquivo inacessível — selecione novamente</p><p class="text-[9px]" style="color:#3F3F46;">O arquivo pode ter sido movido ou apagado pelo sistema.</p>';
-                }
-                input.value = '';
-            });
-            invalidInputs[0].parentElement.scrollIntoView({behavior: 'smooth', block: 'center'});
-        } else {
-            // All files are readable — show loading and submit
-            var btn = document.getElementById('submit-btn');
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = '<span class="flex items-center justify-center gap-2"><svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>Enviando...</span>';
-                btn.style.opacity = '0.7';
-            }
-            form.submit();
+    Promise.all(readPromises).then(function(results) {
+        // Build FormData from form text fields + in-memory Blobs (no disk re-read)
+        var fd = new FormData();
+
+        // Copy all non-file fields
+        var data = new FormData(form);
+        data.forEach(function(value, key) {
+            if (typeof value === 'string') fd.append(key, value);
+        });
+
+        // Append Blobs instead of File references
+        results.forEach(function(r) {
+            var blob = new Blob([r.buffer], { type: r.type });
+            fd.append(r.input.name, blob, r.name);
+        });
+
+        // Show loading state
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = loadingHTML;
+            btn.style.opacity = '0.7';
         }
-    }
+
+        // Submit via fetch — response is HTML, navigate to it
+        fetch(form.action || window.location.pathname, {
+            method: 'POST',
+            body: fd,
+            credentials: 'same-origin',
+        }).then(function(resp) {
+            // If redirect (Django will return 200 with the final page after redirect chain)
+            return resp.text().then(function(html) {
+                // Check if response URL changed (redirect happened)
+                if (resp.url && resp.url !== window.location.href) {
+                    window.location.href = resp.url;
+                } else if (resp.redirected) {
+                    window.location.href = resp.url;
+                } else {
+                    // Server returned form errors — replace page content
+                    document.open();
+                    document.write(html);
+                    document.close();
+                    history.pushState({}, '', resp.url || window.location.pathname);
+                }
+            });
+        }).catch(function() {
+            // Network error — re-enable button
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '{% if is_resubmit %}Reenviar para análise{% else %}Enviar para análise{% endif %}';
+                btn.style.opacity = '1';
+            }
+        });
+
+    }).catch(function(failedInput) {
+        // File unreadable — show error
+        var id = failedInput.id.replace('doc-input-', '');
+        var preview = document.getElementById('doc-preview-' + id);
+        if (preview) {
+            preview.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg><p class="text-[10px] font-medium" style="color:#EF4444;">Arquivo inacessível — selecione novamente</p><p class="text-[9px]" style="color:#3F3F46;">O arquivo pode ter sido movido ou apagado pelo sistema.</p>';
+        }
+        failedInput.value = '';
+        failedInput.parentElement.scrollIntoView({behavior: 'smooth', block: 'center'});
+    });
 });
 </script>
 <style>
