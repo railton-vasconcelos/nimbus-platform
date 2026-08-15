@@ -5,57 +5,93 @@
     <title>Lista de Passageiros — {{ trecho|upper }}</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 24px; color: #1a1a1a; }
-        .header { text-align: center; margin-bottom: 24px; border-bottom: 2px solid #10B981; padding-bottom: 16px; }
-        .header h1 { font-size: 20px; font-weight: 800; }
-        .header p { font-size: 12px; color: #666; margin-top: 4px; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th { background: #f3f4f6; padding: 10px 12px; text-align: left; font-weight: 700; border-bottom: 2px solid #e5e7eb; }
-        td { padding: 8px 12px; border-bottom: 1px solid #f3f4f6; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; padding: 32px; color: #18181b; background: #fff; }
+        .header { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 3px solid #10B981; }
+        .header h1 { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+        .header .subtitle { font-size: 12px; color: #71717a; margin-top: 6px; }
+        .stats { display: flex; gap: 16px; margin-bottom: 24px; }
+        .stat-box { padding: 12px 20px; border-radius: 12px; background: #f4f4f5; text-align: center; }
+        .stat-box .number { font-size: 20px; font-weight: 900; color: #18181b; }
+        .stat-box .label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #71717a; margin-top: 2px; }
+        .stat-box.confirmed { background: #ecfdf5; }
+        .stat-box.confirmed .number { color: #059669; }
+        .stat-box.waiting { background: #fefce8; }
+        .stat-box.waiting .number { color: #d97706; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th { padding: 12px 14px; text-align: left; font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #71717a; border-bottom: 2px solid #e4e4e7; }
+        td { padding: 10px 14px; border-bottom: 1px solid #f4f4f5; }
         tr:nth-child(even) td { background: #fafafa; }
-        .footer { margin-top: 24px; text-align: center; font-size: 11px; color: #999; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-confirmed { background: #d1fae5; color: #065f46; }
+        .badge-waiting { background: #fef3c7; color: #92400e; }
+        .footer { margin-top: 28px; text-align: center; font-size: 10px; color: #a1a1aa; border-top: 1px solid #e4e4e7; padding-top: 16px; }
         @media print {
-            body { padding: 12px; }
-            .no-print { display: none; }
+            body { padding: 16px; }
+            .no-print { display: none !important; }
+            .stat-box { border: 1px solid #e4e4e7; }
         }
+        .btn { padding: 10px 24px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; transition: transform 0.1s; }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: #10B981; color: white; }
+        .btn-secondary { background: #f4f4f5; color: #3f3f46; margin-left: 8px; }
     </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="no-print" style="text-align: center; margin-bottom: 16px;">
-        <button onclick="window.print()" style="padding: 10px 24px; background: #10B981; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px;">
-            Imprimir
-        </button>
-        <button onclick="window.close()" style="padding: 10px 24px; background: #e5e7eb; color: #333; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; margin-left: 8px;">
-            Fechar
-        </button>
+    <div class="no-print" style="text-align: center; margin-bottom: 20px;">
+        <button onclick="window.print()" class="btn btn-primary">Imprimir</button>
+        <button onclick="window.close()" class="btn btn-secondary">Fechar</button>
     </div>
 
     <div class="header">
         <h1>NIMBUS — Lista de {{ trecho|upper }}</h1>
-        <p>Gerado em {{ data }} · {{ total }} passageiro{{ total|pluralize:"s" }} confirmado{{ total|pluralize:"s" }}</p>
+        <p class="subtitle">Gerado em {{ data }} · {{ total }} passageiro{{ total|pluralize:"s" }}</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-box confirmed">
+            <div class="number">{{ total_confirmados }}</div>
+            <div class="label">Confirmados</div>
+        </div>
+        <div class="stat-box waiting">
+            <div class="number">{{ total_espera }}</div>
+            <div class="label">Lista de Espera</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ total }}</div>
+            <div class="label">Total</div>
+        </div>
     </div>
 
     <table>
         <thead>
             <tr>
-                <th style="width: 40px;">N</th>
+                <th style="width: 36px;">#</th>
                 <th>Nome</th>
-                <th>Ponto de Embarque</th>
+                <th>Ponto</th>
+                <th style="width: 90px;">Status</th>
             </tr>
         </thead>
         <tbody>
             {% for insc in inscricoes %}
             <tr>
-                <td>{{ forloop.counter }}</td>
-                <td>{{ insc.perfil.nome_completo }}</td>
+                <td style="font-weight: 700; color: #a1a1aa;">{{ forloop.counter }}</td>
+                <td style="font-weight: 600;">{{ insc.perfil.nome_completo }}</td>
                 <td>{% if trecho == 'ida' %}{{ insc.ponto_ida.nome }}{% else %}{{ insc.ponto_volta.nome }}{% endif %}</td>
+                <td>
+                    {% if trecho == 'ida' %}
+                        {% if insc.status_ida == 'confirmado' %}<span class="badge badge-confirmed">Confirmado</span>{% else %}<span class="badge badge-waiting">Espera</span>{% endif %}
+                    {% else %}
+                        {% if insc.status_volta == 'confirmado' %}<span class="badge badge-confirmed">Confirmado</span>{% else %}<span class="badge badge-waiting">Espera</span>{% endif %}
+                    {% endif %}
+                </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 
     <div class="footer">
-        <p>Nimbus — Transporte Universitario</p>
+        <p>Nimbus — Transporte Universitário</p>
     </div>
 </body>
 </html>

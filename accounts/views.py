@@ -332,9 +332,12 @@ class OnboardingView(LoginRequiredMixin, View):
 
             for tipo in tipos_exigidos:
                 file_key = f'doc_{tipo.pk}'
-                uploaded_file = request.FILES.get(file_key)
+                uploaded_files = request.FILES.getlist(file_key)
 
-                if uploaded_file:
+                if uploaded_files:
+                    # Take the first file only (model stores one per type)
+                    uploaded_file = uploaded_files[0]
+
                     # Validar formato
                     try:
                         validate_upload_dynamic(uploaded_file, tipo)

@@ -178,7 +178,7 @@
                                 <p class="text-[9px]" style="color: #3F3F46;">{{ tipo.extensoes_aceitas|upper }} — máx. 10MB</p>
                                 {% endif %}
                             </div>
-                            <input type="file" name="doc_{{ tipo.pk }}" id="doc-input-{{ tipo.pk }}" accept="{{ tipo.extensoes_aceitas }}" class="hidden">
+                            <input type="file" name="doc_{{ tipo.pk }}" id="doc-input-{{ tipo.pk }}" accept="{{ tipo.extensoes_aceitas }}" {% if tipo.formato_aceito != 'pdf' %}multiple{% endif %} class="hidden">
                         </div>
                     </div>
                     {% endfor %}
@@ -212,10 +212,17 @@ function setupPreview(inputId, previewId) {
     if (!input) return;
     input.addEventListener('change', function() {
         var preview = document.getElementById(previewId);
-        if (this.files && this.files[0]) {
-            var f = this.files[0];
-            var mb = (f.size / 1048576).toFixed(1);
-            preview.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><p class="text-[10px] font-medium" style="color:#10B981;">'+f.name+'</p><p class="text-[9px]" style="color:#3F3F46;">'+mb+' MB</p>';
+        if (this.files && this.files.length > 0) {
+            if (this.files.length === 1) {
+                var f = this.files[0];
+                var mb = (f.size / 1048576).toFixed(1);
+                preview.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><p class="text-[10px] font-medium" style="color:#10B981;">'+f.name+'</p><p class="text-[9px]" style="color:#3F3F46;">'+mb+' MB</p>';
+            } else {
+                var totalSize = 0;
+                for (var i = 0; i < this.files.length; i++) totalSize += this.files[i].size;
+                var mb = (totalSize / 1048576).toFixed(1);
+                preview.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><p class="text-[10px] font-medium" style="color:#10B981;">'+this.files.length+' arquivos selecionados</p><p class="text-[9px]" style="color:#3F3F46;">'+mb+' MB total</p>';
+            }
         }
     });
 }
@@ -345,18 +352,22 @@ document.getElementById('onboarding-form').addEventListener('submit', function(e
     var loadingHTML = '<span class="flex items-center justify-center gap-2"><svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>Enviando...</span>';
 
     // Read each file fully into an ArrayBuffer (locks content in memory)
-    var readPromises = fileInputs.map(function(input) {
-        return new Promise(function(resolve, reject) {
-            var file = input.files[0];
-            var reader = new FileReader();
-            reader.onload = function(ev) {
-                resolve({ input: input, buffer: ev.target.result, name: file.name, type: file.type });
-            };
-            reader.onerror = function() {
-                reject(input);
-            };
-            reader.readAsArrayBuffer(file);
-        });
+    var readPromises = [];
+    fileInputs.forEach(function(input) {
+        for (var fi = 0; fi < input.files.length; fi++) {
+            (function(file, inputEl) {
+                readPromises.push(new Promise(function(resolve, reject) {
+                    var reader = new FileReader();
+                    reader.onload = function(ev) {
+                        resolve({ input: inputEl, buffer: ev.target.result, name: file.name, type: file.type });
+                    };
+                    reader.onerror = function() {
+                        reject(inputEl);
+                    };
+                    reader.readAsArrayBuffer(file);
+                }));
+            })(input.files[fi], input);
+        }
     });
 
     Promise.all(readPromises).then(function(results) {

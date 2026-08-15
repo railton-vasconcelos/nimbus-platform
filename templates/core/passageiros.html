@@ -68,6 +68,17 @@
             {% endfor %}
         </div>
         {% endif %}
+
+        <!-- Search bar -->
+        <div class="mb-3">
+            <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" id="search-input" placeholder="Buscar por nome..." value="{{ busca }}"
+                       class="w-full rounded-xl pl-10 pr-4 py-2.5 text-xs outline-none"
+                       style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;"
+                       oninput="debounceSearch()">
+            </div>
+        </div>
     </div>
 
     <!-- Scrollable list ONLY (auto-updates every 5s) -->
@@ -82,6 +93,12 @@
 </div>
 
 <script nonce="{{ csp_nonce }}">
+var searchTimeout = null;
+function debounceSearch() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(fetchFiltered, 300);
+}
+
 var selectedPontos = [{% for p in ponto_filter %}'{{ p }}',{% endfor %}];
 var currentTrecho = '{{ trecho }}';
 
@@ -128,14 +145,15 @@ function updatePillStyles() {
 function fetchFiltered() {
     var params = 'trecho=' + currentTrecho;
     selectedPontos.forEach(function(p) { params += '&ponto=' + p; });
+    var q = document.getElementById('search-input').value.trim();
+    if (q) params += '&q=' + encodeURIComponent(q);
     var url = '/passageiros/?' + params;
 
     // Update the polling URL so the auto-refresh also uses the filter
     var container = document.getElementById('passageiros-content');
     container.setAttribute('hx-get', url);
-    htmx.process(container); // re-register the updated hx-get for polling
+    htmx.process(container);
 
-    // Also update stats polling URL
     var stats = document.getElementById('stats-section');
     if (stats) {
         stats.setAttribute('hx-get', url + '&stats_only=1');

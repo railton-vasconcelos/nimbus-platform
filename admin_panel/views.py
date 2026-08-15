@@ -1259,18 +1259,22 @@ class ExportarListaPDFView(AdminRequiredMixin, View):
 
         if trecho == 'volta':
             inscricoes = Inscricao.objects.filter(
-                status_volta='confirmado'
-            ).select_related('perfil', 'ponto_volta').order_by('ponto_volta__ordem', 'perfil__nome_civil')
+                status_volta__in=['confirmado', 'lista_espera']
+            ).select_related('perfil', 'ponto_volta').order_by('ordem_chegada_volta', 'id')
         else:
             inscricoes = Inscricao.objects.filter(
-                status_ida='confirmado'
-            ).select_related('perfil', 'ponto_ida').order_by('ponto_ida__ordem', 'perfil__nome_civil')
+                status_ida__in=['confirmado', 'lista_espera']
+            ).select_related('perfil', 'ponto_ida').order_by('ordem_chegada_ida', 'id')
 
         if formato == 'print':
+            total_confirmados = inscricoes.filter(**{f'status_{trecho}': 'confirmado'}).count()
+            total_espera = inscricoes.filter(**{f'status_{trecho}': 'lista_espera'}).count()
             return render(request, 'admin_panel/lista_print.html', {
                 'inscricoes': inscricoes,
                 'trecho': trecho,
                 'total': inscricoes.count(),
+                'total_confirmados': total_confirmados,
+                'total_espera': total_espera,
                 'data': timezone.localtime().strftime("%d/%m/%Y %H:%M"),
             })
 
@@ -1278,13 +1282,15 @@ class ExportarListaPDFView(AdminRequiredMixin, View):
         lines = []
         lines.append(f'LISTA DE PASSAGEIROS — {trecho.upper()}')
         lines.append(f'Gerado em: {timezone.localtime().strftime("%d/%m/%Y %H:%M")}')
-        lines.append(f'Total: {inscricoes.count()} confirmados')
+        lines.append(f'Total: {inscricoes.count()} passageiros')
         lines.append('')
-        lines.append('Nº,Nome,Ponto de Embarque')
+        lines.append('Nº,Nome,Ponto de Embarque,Status')
 
         for i, insc in enumerate(inscricoes, 1):
             ponto = insc.ponto_ida.nome if trecho == 'ida' else insc.ponto_volta.nome
-            lines.append(f'{i},{insc.perfil.nome_completo},{ponto}')
+            status = getattr(insc, f'status_{trecho}', '')
+            status_label = 'Confirmado' if status == 'confirmado' else 'Lista de Espera'
+            lines.append(f'{i},{insc.perfil.nome_completo},{ponto},{status_label}')
 
         content = '\n'.join(lines)
         response = HttpResponse(content, content_type='text/csv; charset=utf-8')
