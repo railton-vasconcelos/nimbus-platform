@@ -129,6 +129,19 @@ function fetchFiltered() {
     var params = 'trecho=' + currentTrecho;
     selectedPontos.forEach(function(p) { params += '&ponto=' + p; });
     var url = '/passageiros/?' + params;
+
+    // Update the polling URL so the auto-refresh also uses the filter
+    var container = document.getElementById('passageiros-content');
+    container.setAttribute('hx-get', url);
+    htmx.process(container); // re-register the updated hx-get for polling
+
+    // Also update stats polling URL
+    var stats = document.getElementById('stats-section');
+    if (stats) {
+        stats.setAttribute('hx-get', url + '&stats_only=1');
+        htmx.process(stats);
+    }
+
     htmx.ajax('GET', url, {target: '#passageiros-content', swap: 'innerHTML'});
 }
 </script>
