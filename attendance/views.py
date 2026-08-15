@@ -157,8 +157,7 @@ class ConsolidarChamadaView(LoginRequiredMixin, View):
         for insc in confirmados:
             presente = insc.perfil_id in chamadas_presentes
             update_streak(insc.perfil, presente)
-            if presente:
-                check_achievements_after_chamada(insc.perfil)
+            check_achievements_after_chamada(insc.perfil)
 
         # Marca todas as chamadas como consolidadas
         Chamada.objects.filter(trecho=trecho).update(

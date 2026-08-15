@@ -288,6 +288,10 @@ class InscricaoView(LoginRequiredMixin, View):
         from admin_panel.activity import log_activity
         log_activity('inscricao', f'{perfil.nome_completo} se inscreveu (IDA: {inscricao.status_ida}, VOLTA: {inscricao.status_volta})', perfil=perfil)
 
+        # Gamificação: madrugador (inscreveu nos primeiros segundos da abertura)
+        from accounts.gamification import check_early_bird
+        check_early_bird(perfil, inscricao)
+
         # Alerta 90% lotação para admins via push
         config = ConfiguracaoOnibus.load()
         if config and config.capacidade:
