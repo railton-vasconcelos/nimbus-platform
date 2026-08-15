@@ -120,46 +120,34 @@ class ManagementWindowEngine:
     @classmethod
     def _is_outside_blackout(cls, dia_viagem, horario_viagem, minutos_antes, minutos_apos) -> bool:
         """
-        Pode gerenciar SOMENTE se a viagem desta semana ainda não atingiu
-        o horário de bloqueio (horario_viagem - minutos_antes).
-        
-        Após esse momento, fica bloqueado permanentemente até a lista ser
-        resetada (próxima semana).
+        Verifica se agora está FORA do blackout semanal.
+        Calcula a viagem mais próxima (esta semana ou próxima) e checa.
         """
         now = timezone.localtime()
         current_weekday = now.isoweekday()
 
-        # Calcular quando é/foi a viagem DESTA semana
-        # (dias até o dia da viagem, podendo ser 0 se é hoje)
+        # Dias até o dia da viagem (pode ser 0 se é hoje)
         days_until = (dia_viagem - current_weekday) % 7
 
-        # Se days_until == 0, pode ser hoje (futuro ou passado)
-        # Se days_until > 0, a viagem é em days_until dias (futuro)
-        # Mas se a viagem foi ONTEM, days_until = 6 (apontando pra próxima semana)
-        # Precisamos checar se a viagem já ocorreu RECENTEMENTE (0-6 dias atrás)
-
-        # Abordagem: calcular o datetime da viagem mais recente E da próxima
-        # A mais recente: quantos dias DESDE a última viagem
-        days_since = (current_weekday - dia_viagem) % 7
-        # Se days_since == 0: viagem é hoje
-        # Se days_since > 0: viagem foi há X dias
-
-        if days_since == 0:
-            # Viagem é hoje
-            viagem_dt = datetime.combine(now.date(), horario_viagem)
-        else:
-            # Viagem foi há days_since dias
-            viagem_dt = datetime.combine(now.date() - timedelta(days=days_since), horario_viagem)
-
+        # Data da viagem esta semana
+        viagem_date = now.date() + timedelta(days=days_until)
+        viagem_dt = datetime.combine(viagem_date, horario_viagem)
         viagem_dt = timezone.make_aware(viagem_dt, timezone.get_current_timezone())
+
         blackout_start = viagem_dt - timedelta(minutes=minutos_antes)
+        blackout_end = viagem_dt + timedelta(minutes=minutos_apos)
 
-        # Se agora é ANTES do blackout da viagem mais recente/hoje, pode gerenciar
-        if now < blackout_start:
-            return True
+        # Checa blackout desta semana
+        if blackout_start <= now <= blackout_end:
+            return False
 
-        # Se agora é APÓS o blackout, está bloqueado
-        return False
+        # Também checar a viagem da semana passada (caso o blackout_end ainda não passou)
+        viagem_dt_prev = viagem_dt - timedelta(days=7)
+        blackout_end_prev = viagem_dt_prev + timedelta(minutes=minutos_apos)
+        if viagem_dt_prev - timedelta(minutes=minutos_antes) <= now <= blackout_end_prev:
+            return False
+
+        return True
 
 
 class QueueService:
