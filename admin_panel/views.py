@@ -324,7 +324,7 @@ class RolesView(AdminRequiredMixin, View):
 
     def get(self, request):
         perfis = Perfil.objects.filter(
-            status_analise='aprovado'
+            status_analise__in=['aprovado', 'aprovado_prov']
         ).select_related('user').order_by('nome_civil')
 
         return render(request, 'admin_panel/roles.html', {
@@ -341,7 +341,7 @@ class RolesSearchFragment(AdminRequiredMixin, View):
         query = request.GET.get('q', '').strip()
 
         perfis = Perfil.objects.filter(
-            status_analise='aprovado'
+            status_analise__in=['aprovado', 'aprovado_prov']
         ).select_related('user').order_by('nome_civil')
 
         if query:
@@ -604,7 +604,7 @@ class ResetSemestreView(AdminRequiredMixin, RecentAuthRequiredMixin, View):
 
         # Agrupa instituições distintas de perfis aprovados com contagem
         instituicoes = (
-            Perfil.objects.filter(status_analise='aprovado')
+            Perfil.objects.filter(status_analise__in=['aprovado', 'aprovado_prov'])
             .exclude(instituicao='')
             .values('instituicao')
             .annotate(total=Count('id'))
@@ -637,7 +637,7 @@ class ResetSemestreView(AdminRequiredMixin, RecentAuthRequiredMixin, View):
 
         with transaction.atomic():
             perfis = Perfil.objects.filter(
-                status_analise='aprovado',
+                status_analise__in=['aprovado', 'aprovado_prov'],
                 instituicao__in=instituicoes_selecionadas,
             )
 
@@ -728,7 +728,7 @@ class AdminInscricoesView(AdminRequiredMixin, View):
         filtro = request.GET.get('filtro', 'todos')  # todos, inscritos, cancelados, sem_inscricao
 
         perfis = Perfil.objects.filter(
-            status_analise='aprovado'
+            status_analise__in=['aprovado', 'aprovado_prov']
         ).select_related('user').order_by('nome_civil')
 
         if query:
@@ -776,7 +776,7 @@ class AdminEditarInscricaoView(AdminRequiredMixin, View):
     """GET: form para editar inscrição. POST: salva alterações usando QueueService."""
 
     def get(self, request, perfil_id):
-        perfil = get_object_or_404(Perfil, pk=perfil_id, status_analise='aprovado')
+        perfil = get_object_or_404(Perfil, pk=perfil_id, status_analise__in=['aprovado', 'aprovado_prov'])
         inscricao = Inscricao.objects.filter(perfil=perfil).first()
 
         pontos_ida = PontoEmbarque.ativos_ida()
@@ -792,7 +792,7 @@ class AdminEditarInscricaoView(AdminRequiredMixin, View):
         })
 
     def post(self, request, perfil_id):
-        perfil = get_object_or_404(Perfil, pk=perfil_id, status_analise='aprovado')
+        perfil = get_object_or_404(Perfil, pk=perfil_id, status_analise__in=['aprovado', 'aprovado_prov'])
         inscricao = Inscricao.objects.filter(perfil=perfil).first()
 
         ponto_ida_id = request.POST.get('ponto_ida', '').strip()
@@ -1690,7 +1690,7 @@ class AdminZerarInscricaoIndividualView(AdminRequiredMixin, View):
     """POST: zera inscrição de um perfil específico + promote next."""
 
     def post(self, request, perfil_id):
-        perfil = get_object_or_404(Perfil, pk=perfil_id, status_analise='aprovado')
+        perfil = get_object_or_404(Perfil, pk=perfil_id, status_analise__in=['aprovado', 'aprovado_prov'])
         inscricao = Inscricao.objects.filter(perfil=perfil).first()
 
         if not inscricao:
@@ -1722,7 +1722,7 @@ class AdminReinserirInscricaoView(AdminRequiredMixin, View):
     """POST: reinsere aluno na fila de um trecho (vai pro final da lista)."""
 
     def post(self, request, perfil_id):
-        perfil = get_object_or_404(Perfil, pk=perfil_id, status_analise='aprovado')
+        perfil = get_object_or_404(Perfil, pk=perfil_id, status_analise__in=['aprovado', 'aprovado_prov'])
         trecho = request.POST.get('trecho', '').strip()
 
         if trecho not in ('ida', 'volta'):
