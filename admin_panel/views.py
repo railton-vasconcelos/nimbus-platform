@@ -1802,11 +1802,11 @@ class ExportarListaXLSXView(AdminRequiredMixin, View):
         # Imprimir ambos
         if formato == 'print':
             inscricoes_ida = Inscricao.objects.filter(
-                status_ida='confirmado'
-            ).select_related('perfil', 'ponto_ida').order_by('ponto_ida__ordem', 'perfil__nome_civil')
+                status_ida__in=['confirmado', 'lista_espera']
+            ).select_related('perfil', 'ponto_ida').order_by('ordem_chegada_ida', 'id')
             inscricoes_volta = Inscricao.objects.filter(
-                status_volta='confirmado'
-            ).select_related('perfil', 'ponto_volta').order_by('ponto_volta__ordem', 'perfil__nome_civil')
+                status_volta__in=['confirmado', 'lista_espera']
+            ).select_related('perfil', 'ponto_volta').order_by('ordem_chegada_volta', 'id')
 
             context = {
                 'trecho': trecho,
@@ -1815,9 +1815,13 @@ class ExportarListaXLSXView(AdminRequiredMixin, View):
             if trecho == 'ida':
                 context['inscricoes'] = inscricoes_ida
                 context['total'] = inscricoes_ida.count()
+                context['total_confirmados'] = inscricoes_ida.filter(status_ida='confirmado').count()
+                context['total_espera'] = inscricoes_ida.filter(status_ida='lista_espera').count()
             elif trecho == 'volta':
                 context['inscricoes'] = inscricoes_volta
                 context['total'] = inscricoes_volta.count()
+                context['total_confirmados'] = inscricoes_volta.filter(status_volta='confirmado').count()
+                context['total_espera'] = inscricoes_volta.filter(status_volta='lista_espera').count()
             else:
                 context['inscricoes_ida'] = inscricoes_ida
                 context['inscricoes_volta'] = inscricoes_volta
@@ -1843,15 +1847,15 @@ class ExportarListaXLSXView(AdminRequiredMixin, View):
             ws.title = f'{sheet_trecho.upper()}'
             if sheet_trecho == 'ida':
                 inscricoes = Inscricao.objects.filter(
-                    status_ida='confirmado'
+                    status_ida__in=['confirmado', 'lista_espera']
                 ).select_related('perfil', 'ponto_ida').order_by('ponto_ida__ordem', 'perfil__nome_civil')
             else:
                 inscricoes = Inscricao.objects.filter(
-                    status_volta='confirmado'
+                    status_volta__in=['confirmado', 'lista_espera']
                 ).select_related('perfil', 'ponto_volta').order_by('ponto_volta__ordem', 'perfil__nome_civil')
 
             # Header
-            headers = ['Nº', 'Nome', 'Ponto de Embarque', 'Instituição']
+            headers = ['Nº', 'Nome', 'Ponto de Embarque', 'Instituição', 'Status']
             for col, header in enumerate(headers, 1):
                 cell = ws.cell(row=1, column=col, value=header)
                 cell.font = header_font_white
@@ -1862,10 +1866,18 @@ class ExportarListaXLSXView(AdminRequiredMixin, View):
             # Data
             for i, insc in enumerate(inscricoes, 1):
                 ponto = insc.ponto_ida.nome if sheet_trecho == 'ida' else insc.ponto_volta.nome
+                status = getattr(insc, f'status_{sheet_trecho}', '')
+                status_label = 'Confirmado' if status == 'confirmado' else 'Lista de Espera'
                 ws.cell(row=i+1, column=1, value=i).border = thin_border
                 ws.cell(row=i+1, column=2, value=insc.perfil.nome_completo).border = thin_border
                 ws.cell(row=i+1, column=3, value=ponto).border = thin_border
                 ws.cell(row=i+1, column=4, value=insc.perfil.instituicao).border = thin_border
+                status_cell = ws.cell(row=i+1, column=5, value=status_label)
+                status_cell.border = thin_border
+                if status == 'lista_espera':
+                    status_cell.font = Font(italic=True, color='D97706')
+                else:
+                    status_cell.font = Font(color='059669')
 
             # Auto-width
             for col in ws.columns:

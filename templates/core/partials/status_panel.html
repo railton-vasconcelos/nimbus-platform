@@ -57,7 +57,7 @@
                 </div>
             </div>
             <div class="px-2.5 py-1 rounded-lg" style="background: {% if inscricao.status_ida == 'confirmado' %}rgba(16,185,129,0.12){% else %}rgba(251,191,36,0.12){% endif %};">
-                <span class="text-[10px] font-bold" style="color: {% if inscricao.status_ida == 'confirmado' %}#10B981{% else %}#FBBF24{% endif %};">{% if inscricao.status_ida == 'confirmado' %}✓ CONFIRMADO{% else %}⏳ ESPERA{% endif %}</span>
+                <span class="text-[10px] font-bold" style="color: {% if inscricao.status_ida == 'confirmado' %}#10B981{% else %}#FBBF24{% endif %};">{% if inscricao.status_ida == 'confirmado' %}✓ CONFIRMADO{% else %}<svg class="w-3 h-3 inline-block -mt-px mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 6v6l4 2"/></svg>ESPERA{% endif %}</span>
             </div>
         </div>
 
@@ -132,7 +132,7 @@
                 </div>
             </div>
             <div class="px-2.5 py-1 rounded-lg" style="background: {% if inscricao.status_volta == 'confirmado' %}rgba(16,185,129,0.12){% else %}rgba(251,191,36,0.12){% endif %};">
-                <span class="text-[10px] font-bold" style="color: {% if inscricao.status_volta == 'confirmado' %}#10B981{% else %}#FBBF24{% endif %};">{% if inscricao.status_volta == 'confirmado' %}✓ CONFIRMADO{% else %}⏳ ESPERA{% endif %}</span>
+                <span class="text-[10px] font-bold" style="color: {% if inscricao.status_volta == 'confirmado' %}#10B981{% else %}#FBBF24{% endif %};">{% if inscricao.status_volta == 'confirmado' %}✓ CONFIRMADO{% else %}<svg class="w-3 h-3 inline-block -mt-px mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 6v6l4 2"/></svg>ESPERA{% endif %}</span>
             </div>
         </div>
 

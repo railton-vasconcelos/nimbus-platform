@@ -1,74 +1,215 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Lista de Passageiros — {{ trecho|upper }}</title>
+    <title>Lista de Passageiros — {% if trecho == 'ambos' %}IDA e VOLTA{% else %}{{ trecho|upper }}{% endif %}</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', sans-serif; font-size: 11px; color: #111; padding: 20px; }
-        h1 { font-size: 16px; margin-bottom: 4px; }
-        .meta { color: #666; margin-bottom: 16px; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
-        th, td { border: 1px solid #ccc; padding: 5px 8px; text-align: left; }
-        th { background: #10B981; color: white; font-weight: bold; }
-        tr:nth-child(even) { background: #f9f9f9; }
-        .section-title { font-size: 14px; font-weight: bold; margin: 16px 0 8px; padding: 4px 8px; background: #f0f0f0; }
-        @media print { body { padding: 0; } .no-print { display: none; } }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; padding: 32px; color: #18181b; background: #fff; }
+        .header { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 3px solid #10B981; }
+        .header h1 { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+        .header .subtitle { font-size: 12px; color: #71717a; margin-top: 6px; }
+        .stats { display: flex; gap: 12px; margin-bottom: 24px; }
+        .stat-box { padding: 10px 18px; border-radius: 10px; background: #f4f4f5; text-align: center; }
+        .stat-box .number { font-size: 18px; font-weight: 900; color: #18181b; }
+        .stat-box .label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #71717a; margin-top: 2px; }
+        .stat-box.confirmed { background: #ecfdf5; }
+        .stat-box.confirmed .number { color: #059669; }
+        .stat-box.waiting { background: #fefce8; }
+        .stat-box.waiting .number { color: #d97706; }
+        table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 32px; }
+        th { padding: 10px 12px; text-align: left; font-weight: 700; font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: #71717a; border-bottom: 2px solid #e4e4e7; }
+        td { padding: 8px 12px; border-bottom: 1px solid #f4f4f5; }
+        tr:nth-child(even) td { background: #fafafa; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-confirmed { background: #d1fae5; color: #065f46; }
+        .badge-waiting { background: #fef3c7; color: #92400e; }
+        .section-title { font-size: 16px; font-weight: 800; margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 2px solid #e4e4e7; }
+        .section-title span { color: #10B981; }
+        .footer { margin-top: 28px; text-align: center; font-size: 10px; color: #a1a1aa; border-top: 1px solid #e4e4e7; padding-top: 16px; }
+        @media print {
+            body { padding: 16px; }
+            .no-print { display: none !important; }
+            .page-break { page-break-before: always; }
+        }
+        .btn { padding: 10px 24px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; transition: transform 0.1s; }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: #10B981; color: white; }
+        .btn-secondary { background: #f4f4f5; color: #3f3f46; margin-left: 8px; }
     </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
-    <button onclick="window.print()" class="no-print" style="margin-bottom: 12px; padding: 8px 16px; background: #10B981; color: white; border: none; border-radius: 6px; cursor: pointer;">Imprimir</button>
+    <div class="no-print" style="text-align: center; margin-bottom: 20px;">
+        <button onclick="window.print()" class="btn btn-primary">Imprimir</button>
+        <button onclick="window.close()" class="btn btn-secondary">Fechar</button>
+    </div>
 
     {% if trecho == 'ambos' %}
-        <h1>Lista de Passageiros — IDA</h1>
-        <p class="meta">Gerado em: {{ data }} | Total: {{ total_ida }} confirmados</p>
-        <table>
-            <thead><tr><th>Nº</th><th>Nome</th><th>Ponto</th></tr></thead>
-            <tbody>
+    <!-- IDA -->
+    <div class="header">
+        <h1>NIMBUS — Lista de IDA</h1>
+        <p class="subtitle">Gerado em {{ data }} · {{ total_ida }} passageiro{{ total_ida|pluralize:"s" }}</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-box confirmed">
+            <div class="number">{{ inscricoes_ida|length }}</div>
+            <div class="label">Total</div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 32px;">#</th>
+                <th>Nome</th>
+                <th>Ponto</th>
+                <th style="width: 100px;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
             {% for insc in inscricoes_ida %}
-            <tr><td>{{ forloop.counter }}</td><td>{{ insc.perfil.nome_completo }}</td><td>{{ insc.ponto_ida.nome }}</td></tr>
+            <tr>
+                <td style="font-weight: 700; color: #a1a1aa;">{{ forloop.counter }}</td>
+                <td style="font-weight: 600;">{{ insc.perfil.nome_completo }}</td>
+                <td>{{ insc.ponto_ida.nome }}</td>
+                <td>
+                    {% if insc.status_ida == 'confirmado' %}<span class="badge badge-confirmed">Confirmado</span>{% else %}<span class="badge badge-waiting">Espera</span>{% endif %}
+                </td>
+            </tr>
             {% endfor %}
-            </tbody>
-        </table>
+        </tbody>
+    </table>
 
-        <div style="page-break-before: always;"></div>
+    <!-- VOLTA -->
+    <div class="page-break"></div>
+    <div class="header">
+        <h1>NIMBUS — Lista de VOLTA</h1>
+        <p class="subtitle">Gerado em {{ data }} · {{ total_volta }} passageiro{{ total_volta|pluralize:"s" }}</p>
+    </div>
 
-        <h1>Lista de Passageiros — VOLTA</h1>
-        <p class="meta">Gerado em: {{ data }} | Total: {{ total_volta }} confirmados</p>
-        <table>
-            <thead><tr><th>Nº</th><th>Nome</th><th>Ponto</th></tr></thead>
-            <tbody>
+    <div class="stats">
+        <div class="stat-box confirmed">
+            <div class="number">{{ inscricoes_volta|length }}</div>
+            <div class="label">Total</div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 32px;">#</th>
+                <th>Nome</th>
+                <th>Ponto</th>
+                <th style="width: 100px;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
             {% for insc in inscricoes_volta %}
-            <tr><td>{{ forloop.counter }}</td><td>{{ insc.perfil.nome_completo }}</td><td>{{ insc.ponto_volta.nome }}</td></tr>
+            <tr>
+                <td style="font-weight: 700; color: #a1a1aa;">{{ forloop.counter }}</td>
+                <td style="font-weight: 600;">{{ insc.perfil.nome_completo }}</td>
+                <td>{{ insc.ponto_volta.nome }}</td>
+                <td>
+                    {% if insc.status_volta == 'confirmado' %}<span class="badge badge-confirmed">Confirmado</span>{% else %}<span class="badge badge-waiting">Espera</span>{% endif %}
+                </td>
+            </tr>
             {% endfor %}
-            </tbody>
-        </table>
+        </tbody>
+    </table>
 
     {% elif trecho == 'ida' %}
-        <h1>Lista de Passageiros — IDA</h1>
-        <p class="meta">Gerado em: {{ data }} | Total: {{ total }} confirmados</p>
-        <table>
-            <thead><tr><th>Nº</th><th>Nome</th><th>Ponto</th></tr></thead>
-            <tbody>
+    <div class="header">
+        <h1>NIMBUS — Lista de IDA</h1>
+        <p class="subtitle">Gerado em {{ data }} · {{ total }} passageiro{{ total|pluralize:"s" }}</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-box confirmed">
+            <div class="number">{{ total_confirmados }}</div>
+            <div class="label">Confirmados</div>
+        </div>
+        <div class="stat-box waiting">
+            <div class="number">{{ total_espera }}</div>
+            <div class="label">Lista de Espera</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ total }}</div>
+            <div class="label">Total</div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 32px;">#</th>
+                <th>Nome</th>
+                <th>Ponto</th>
+                <th style="width: 100px;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
             {% for insc in inscricoes %}
-            <tr><td>{{ forloop.counter }}</td><td>{{ insc.perfil.nome_completo }}</td><td>{{ insc.ponto_ida.nome }}</td></tr>
+            <tr>
+                <td style="font-weight: 700; color: #a1a1aa;">{{ forloop.counter }}</td>
+                <td style="font-weight: 600;">{{ insc.perfil.nome_completo }}</td>
+                <td>{{ insc.ponto_ida.nome }}</td>
+                <td>
+                    {% if insc.status_ida == 'confirmado' %}<span class="badge badge-confirmed">Confirmado</span>{% else %}<span class="badge badge-waiting">Espera</span>{% endif %}
+                </td>
+            </tr>
             {% endfor %}
-            </tbody>
-        </table>
+        </tbody>
+    </table>
 
     {% else %}
-        <h1>Lista de Passageiros — VOLTA</h1>
-        <p class="meta">Gerado em: {{ data }} | Total: {{ total }} confirmados</p>
-        <table>
-            <thead><tr><th>Nº</th><th>Nome</th><th>Ponto</th></tr></thead>
-            <tbody>
+    <div class="header">
+        <h1>NIMBUS — Lista de VOLTA</h1>
+        <p class="subtitle">Gerado em {{ data }} · {{ total }} passageiro{{ total|pluralize:"s" }}</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-box confirmed">
+            <div class="number">{{ total_confirmados }}</div>
+            <div class="label">Confirmados</div>
+        </div>
+        <div class="stat-box waiting">
+            <div class="number">{{ total_espera }}</div>
+            <div class="label">Lista de Espera</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ total }}</div>
+            <div class="label">Total</div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 32px;">#</th>
+                <th>Nome</th>
+                <th>Ponto</th>
+                <th style="width: 100px;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
             {% for insc in inscricoes %}
-            <tr><td>{{ forloop.counter }}</td><td>{{ insc.perfil.nome_completo }}</td><td>{{ insc.ponto_volta.nome }}</td></tr>
+            <tr>
+                <td style="font-weight: 700; color: #a1a1aa;">{{ forloop.counter }}</td>
+                <td style="font-weight: 600;">{{ insc.perfil.nome_completo }}</td>
+                <td>{{ insc.ponto_volta.nome }}</td>
+                <td>
+                    {% if insc.status_volta == 'confirmado' %}<span class="badge badge-confirmed">Confirmado</span>{% else %}<span class="badge badge-waiting">Espera</span>{% endif %}
+                </td>
+            </tr>
             {% endfor %}
-            </tbody>
-        </table>
+        </tbody>
+    </table>
     {% endif %}
 
-    <script>window.onload = function() { window.print(); }</script>
+    <div class="footer">
+        <p>Nimbus — Transporte Universitario</p>
+    </div>
 </body>
 </html>
