@@ -67,6 +67,9 @@ class Perfil(models.Model):
     class Meta:
         verbose_name = 'Perfil'
         verbose_name_plural = 'Perfis'
+        indexes = [
+            models.Index(fields=['status_analise'], name='idx_perfil_status_analise'),
+        ]
 
     def __str__(self):
         return self.display_name or self.user.email

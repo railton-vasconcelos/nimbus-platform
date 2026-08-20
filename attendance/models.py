@@ -53,6 +53,9 @@ class Falta(models.Model):
     class Meta:
         verbose_name = 'Falta'
         verbose_name_plural = 'Faltas'
+        indexes = [
+            models.Index(fields=['perfil', 'data_expiracao'], name='idx_falta_perfil_expiracao'),
+        ]
 
     def save(self, *args, **kwargs):
         if not self.data_expiracao:

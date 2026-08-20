@@ -205,6 +205,10 @@ class Inscricao(models.Model):
         constraints = [
             models.UniqueConstraint(fields=['perfil'], name='unique_inscricao_por_perfil')
         ]
+        indexes = [
+            models.Index(fields=['status_ida'], name='idx_inscricao_status_ida'),
+            models.Index(fields=['status_volta'], name='idx_inscricao_status_volta'),
+        ]
 
     def __str__(self):
         return f'{self.perfil} - IDA:{self.status_ida} VOLTA:{self.status_volta}'
