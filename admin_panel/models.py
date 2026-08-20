@@ -102,6 +102,23 @@ class ViagemSemanal(models.Model):
         return f'{self.data} {self.trecho.upper()} — {self.total_presentes}/{self.total_confirmados}'
 
 
+class MotivoRejeicao(models.Model):
+    """Motivo de rejeição pré-cadastrado para uso rápido ao reprovar cadastros."""
+
+    texto = models.CharField(max_length=200)
+    ativo = models.BooleanField(default=True)
+    ordem = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Motivo de Rejeição'
+        verbose_name_plural = 'Motivos de Rejeição'
+        ordering = ['ordem', 'texto']
+
+    def __str__(self):
+        return self.texto
+
+
 class RelatorioGerado(models.Model):
     """Relatório PDF gerado e salvo no sistema."""
 

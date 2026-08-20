@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Motivos de Rejeição — Nimbus{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-6 page-slide-enter">
+    <!-- Header -->
+    <div class="flex items-center gap-3 mb-6">
+        <a href="{% url 'admin_panel:admin_dashboard' %}" class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: rgba(255,255,255,0.05);">
+            <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </a>
+        <div>
+            <h1 class="text-lg font-extrabold text-white">Motivos de Rejeição</h1>
+            <p class="text-[10px]" style="color: #52525B;">Gerencie motivos pré-definidos para reprovar cadastros</p>
+        </div>
+    </div>
+
+    {% include 'components/toast.html' %}
+
+    <!-- Criar novo motivo -->
+    <form method="post" class="mb-6">
+        {% csrf_token %}
+        <div class="flex gap-2">
+            <input type="text" name="texto" required maxlength="200" placeholder="Novo motivo de rejeição..."
+                   class="flex-1 rounded-xl px-4 py-3 text-xs outline-none"
+                   style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;"
+                   onfocus="this.style.borderColor='rgba(16,185,129,0.4)'"
+                   onblur="this.style.borderColor='rgba(255,255,255,0.08)'">
+            <button type="submit" class="px-5 py-3 rounded-xl text-xs font-bold transition-all active:scale-[0.95]" style="background: #10B981; color: white;">
+                Adicionar
+            </button>
+        </div>
+    </form>
+
+    <!-- Lista de motivos -->
+    <div class="space-y-2">
+        {% for motivo in motivos %}
+        <div class="rounded-xl p-4 flex items-center justify-between gap-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,{% if motivo.ativo %}0.06{% else %}0.03{% endif %});">
+            <div class="flex-1 {% if not motivo.ativo %}opacity-40{% endif %}">
+                <p class="text-xs font-medium text-white">{{ motivo.texto }}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <!-- Editar (inline) -->
+                <button onclick="editMotivo({{ motivo.pk }}, '{{ motivo.texto|escapejs }}')" class="w-8 h-8 rounded-lg flex items-center justify-center transition-all active:scale-90" style="background: rgba(255,255,255,0.05);">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+                <!-- Toggle ativo -->
+                <form method="post" action="{% url 'admin_panel:admin_toggle_motivo' motivo.pk %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="w-8 h-8 rounded-lg flex items-center justify-center transition-all active:scale-90" style="background: rgba({% if motivo.ativo %}16,185,129{% else %}113,113,122{% endif %},0.1);">
+                        {% if motivo.ativo %}
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        {% else %}
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                        {% endif %}
+                    </button>
+                </form>
+                <!-- Deletar -->
+                <form method="post" action="{% url 'admin_panel:admin_deletar_motivo' motivo.pk %}" class="inline" onsubmit="return confirm('Remover este motivo?')">
+                    {% csrf_token %}
+                    <button type="submit" class="w-8 h-8 rounded-lg flex items-center justify-center transition-all active:scale-90" style="background: rgba(239,68,68,0.08);">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-12">
+            <svg class="w-8 h-8 mx-auto mb-3" fill="none" stroke="#27272A" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <p class="text-xs" style="color: #3F3F46;">Nenhum motivo cadastrado. Adicione acima.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Modal de edição -->
+<div id="edit-modal" class="hidden fixed inset-0 z-[200]">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="document.getElementById('edit-modal').classList.add('hidden')"></div>
+    <div class="absolute inset-x-0 bottom-0 rounded-t-[28px] p-6" style="background: #111113; padding-bottom: 100px;">
+        <div class="w-10 h-1 rounded-full mx-auto mb-4" style="background: #3F3F46;"></div>
+        <h3 class="text-base font-bold text-white mb-4">Editar motivo</h3>
+        <form id="edit-form" method="post">
+            {% csrf_token %}
+            <input type="text" name="texto" id="edit-texto" required maxlength="200"
+                   class="w-full rounded-xl px-4 py-3 text-sm outline-none mb-4"
+                   style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
+            <button type="submit" class="w-full py-3.5 rounded-xl text-sm font-bold transition-all active:scale-[0.97]" style="background: #10B981; color: white;">
+                Salvar
+            </button>
+        </form>
+        <button onclick="document.getElementById('edit-modal').classList.add('hidden')" class="w-full py-3 mt-2 rounded-xl text-sm text-center" style="color: #71717A;">
+            Cancelar
+        </button>
+    </div>
+</div>
+
+<script>
+function editMotivo(id, texto) {
+    document.getElementById('edit-texto').value = texto;
+    document.getElementById('edit-form').action = '/admin-painel/motivos-rejeicao/' + id + '/editar/';
+    document.getElementById('edit-modal').classList.remove('hidden');
+}
+</script>
+{% endblock %}

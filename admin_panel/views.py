@@ -69,6 +69,12 @@ class AdminDashboardView(AdminRequiredMixin, View):
                 'url': 'admin_panel:semester_reset',
                 'icon': 'refresh-cw',
             },
+            {
+                'title': 'Motivos de Rejeição',
+                'description': 'Gerenciar motivos pré-definidos de reprovação',
+                'url': 'admin_panel:admin_motivos_rejeicao',
+                'icon': 'clipboard-x',
+            },
         ]
 
         return render(request, 'admin_panel/dashboard.html', {
@@ -137,12 +143,11 @@ class CadastroDetailView(AdminRequiredMixin, View):
 
         perfil = get_object_or_404(Perfil, pk=perfil_id)
 
-        motivos_chips = [
-            'Documento ilegível',
-            'Documento cortado',
-            'Comprovante desatualizado',
-            'Dados inconsistentes',
-        ]
+        # Motivos de rejeição pré-cadastrados (gerenciáveis via painel)
+        from .models import MotivoRejeicao
+        motivos_chips = list(
+            MotivoRejeicao.objects.filter(ativo=True).values_list('texto', flat=True)
+        )
 
         # Documentos dinâmicos
         documentos = DocumentoAluno.objects.filter(perfil=perfil).select_related('tipo_documento')
@@ -2519,3 +2524,74 @@ class AdminReordenarFAQsView(AdminRequiredMixin, View):
         except (json.JSONDecodeError, TypeError):
             pass
         return JsonResponse({'ok': True})
+
+
+class MotivosRejeicaoView(AdminRequiredMixin, View):
+    """GET: lista motivos de rejeição. POST: cria novo motivo."""
+
+    def get(self, request):
+        from .models import MotivoRejeicao
+        motivos = MotivoRejeicao.objects.all()
+        return render(request, 'admin_panel/motivos_rejeicao.html', {
+            'motivos': motivos,
+            'show_navbar': True,
+            'active_tab': 'admin',
+        })
+
+    def post(self, request):
+        from .models import MotivoRejeicao
+        texto = request.POST.get('texto', '').strip()
+
+        if not texto:
+            messages.error(request, 'O texto do motivo é obrigatório.')
+            return redirect('admin_panel:admin_motivos_rejeicao')
+
+        MotivoRejeicao.objects.create(
+            texto=texto,
+            ordem=MotivoRejeicao.objects.count(),
+        )
+        messages.success(request, f'Motivo "{texto}" criado.')
+        return redirect('admin_panel:admin_motivos_rejeicao')
+
+
+class EditarMotivoRejeicaoView(AdminRequiredMixin, View):
+    """POST: edita texto do motivo."""
+
+    def post(self, request, motivo_id):
+        from .models import MotivoRejeicao
+        motivo = get_object_or_404(MotivoRejeicao, pk=motivo_id)
+        texto = request.POST.get('texto', '').strip()
+
+        if not texto:
+            messages.error(request, 'O texto não pode estar vazio.')
+            return redirect('admin_panel:admin_motivos_rejeicao')
+
+        motivo.texto = texto
+        motivo.save(update_fields=['texto'])
+        messages.success(request, f'Motivo atualizado.')
+        return redirect('admin_panel:admin_motivos_rejeicao')
+
+
+class ToggleMotivoRejeicaoView(AdminRequiredMixin, View):
+    """POST: ativa/desativa motivo."""
+
+    def post(self, request, motivo_id):
+        from .models import MotivoRejeicao
+        motivo = get_object_or_404(MotivoRejeicao, pk=motivo_id)
+        motivo.ativo = not motivo.ativo
+        motivo.save(update_fields=['ativo'])
+        status = 'ativado' if motivo.ativo else 'desativado'
+        messages.success(request, f'Motivo "{motivo.texto}" {status}.')
+        return redirect('admin_panel:admin_motivos_rejeicao')
+
+
+class DeletarMotivoRejeicaoView(AdminRequiredMixin, View):
+    """POST: deleta motivo permanentemente."""
+
+    def post(self, request, motivo_id):
+        from .models import MotivoRejeicao
+        motivo = get_object_or_404(MotivoRejeicao, pk=motivo_id)
+        texto = motivo.texto
+        motivo.delete()
+        messages.success(request, f'Motivo "{texto}" removido.')
+        return redirect('admin_panel:admin_motivos_rejeicao')

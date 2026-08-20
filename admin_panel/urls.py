@@ -57,6 +57,10 @@ from .views import (
     AdminReordenarFAQsView,
     AdminResendVerificationView,
     AdminNudgeIncompleteView,
+    MotivosRejeicaoView,
+    EditarMotivoRejeicaoView,
+    ToggleMotivoRejeicaoView,
+    DeletarMotivoRejeicaoView,
 )
 
 app_name = 'admin_panel'
@@ -140,4 +144,10 @@ urlpatterns = [
     path('faqs/<int:faq_id>/editar/', AdminEditarFAQView.as_view(), name='admin_editar_faq'),
     path('faqs/<int:faq_id>/deletar/', AdminDeletarFAQView.as_view(), name='admin_deletar_faq'),
     path('faqs/reordenar/', AdminReordenarFAQsView.as_view(), name='admin_reordenar_faqs'),
+
+    # Motivos de Rejeição
+    path('motivos-rejeicao/', MotivosRejeicaoView.as_view(), name='admin_motivos_rejeicao'),
+    path('motivos-rejeicao/<int:motivo_id>/editar/', EditarMotivoRejeicaoView.as_view(), name='admin_editar_motivo'),
+    path('motivos-rejeicao/<int:motivo_id>/toggle/', ToggleMotivoRejeicaoView.as_view(), name='admin_toggle_motivo'),
+    path('motivos-rejeicao/<int:motivo_id>/deletar/', DeletarMotivoRejeicaoView.as_view(), name='admin_deletar_motivo'),
 ]
