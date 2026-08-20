@@ -54,13 +54,17 @@ class Command(BaseCommand):
             count = Inscricao.objects.count()
             Inscricao.objects.all().delete()
 
-            # Limpar registros de chamada NÃO consolidados (marcações da semana em andamento).
-            # Chamadas consolidadas são preservadas como histórico de viagens do aluno.
+            # ╔══════════════════════════════════════════════════════════════╗
+            # ║  IMPORTANTE: NUNCA deletar Chamada com consolidada=True!    ║
+            # ║  Esses registros são o HISTÓRICO de viagens do aluno.       ║
+            # ║  Perdê-los = perder conquistas, streaks e histórico.        ║
+            # ╚══════════════════════════════════════════════════════════════╝
             chamada_count = Chamada.objects.filter(consolidada=False).count()
             Chamada.objects.filter(consolidada=False).delete()
 
             self.stdout.write(self.style.SUCCESS(
-                f'Reset executado! {count} inscrições e {chamada_count} chamadas não-consolidadas removidas.'
+                f'Reset executado! {count} inscrições e {chamada_count} chamadas não-consolidadas removidas. '
+                f'({Chamada.objects.filter(consolidada=True).count()} registros de histórico preservados)'
             ))
         else:
             self.stdout.write('Não é hora de resetar.')

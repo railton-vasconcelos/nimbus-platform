@@ -214,6 +214,9 @@ class QueueService:
             setattr(next_in_line, field_status, 'confirmado')
             next_in_line.promovido_em = timezone.now()
             next_in_line.save(update_fields=[field_status, 'promovido_em'])
+            # Gamificação: promovido da fila
+            from accounts.gamification import check_promotion
+            check_promotion(next_in_line.perfil)
             # Push notification
             from accounts.push import send_push_to_perfil
             send_push_to_perfil(

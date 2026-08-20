@@ -236,6 +236,8 @@ class InscricaoView(LoginRequiredMixin, View):
             return redirect('dashboard')
 
         now = timezone.now()
+        _was_cancelled_ida = False
+        _was_cancelled_volta = False
         inscricao, created = Inscricao.objects.select_for_update().get_or_create(
             perfil=perfil,
             defaults={
@@ -248,6 +250,10 @@ class InscricaoView(LoginRequiredMixin, View):
 
         if not created:
             # Modificação de inscrição existente
+            # Detectar se está voltando de um cancelamento (conquista 'Indeciso')
+            _was_cancelled_ida = inscricao.status_ida == 'cancelado'
+            _was_cancelled_volta = inscricao.status_volta == 'cancelado'
+
             # IDA
             if ponto_ida_id:
                 if inscricao.status_ida == 'cancelado' or not inscricao.ponto_ida_id:
@@ -290,9 +296,14 @@ class InscricaoView(LoginRequiredMixin, View):
         from admin_panel.activity import log_activity
         log_activity('inscricao', f'{perfil.nome_completo} se inscreveu (IDA: {inscricao.status_ida}, VOLTA: {inscricao.status_volta})', perfil=perfil)
 
-        # Gamificação: madrugador (inscreveu nos primeiros segundos da abertura)
-        from accounts.gamification import check_early_bird
+        # Gamificação: madrugador + timing
+        from accounts.gamification import check_early_bird, check_inscription_timing, check_cancelou_e_voltou
         check_early_bird(perfil, inscricao)
+        check_inscription_timing(perfil, inscricao)
+
+        # Indeciso — cancelou e voltou na mesma semana
+        if not created and (_was_cancelled_ida or _was_cancelled_volta):
+            check_cancelou_e_voltou(perfil)
 
         # Alerta 90% lotação para admins via push
         config = ConfiguracaoOnibus.load()
