@@ -53,6 +53,7 @@ class DashboardView(LoginRequiredMixin, View):
 
         # Countdown
         seconds_until = TimeWindowEngine.seconds_until_next(config=config) if not janela_aberta else None
+        opening_timestamp = TimeWindowEngine.next_opening_timestamp(config=config) if not janela_aberta else None
 
         # Pre-format countdown for server-side rendering
         seconds_until_display = ''
@@ -144,6 +145,7 @@ class DashboardView(LoginRequiredMixin, View):
             'seconds_until': seconds_until,
             'seconds_until_display': seconds_until_display,
             'current_time_display': current_time_display,
+            'opening_timestamp': opening_timestamp,
             'pontos_ida': PontoEmbarque.ativos_ida(),
             'pontos_volta': PontoEmbarque.ativos_volta(),
             'foi_promovido': foi_promovido,
@@ -354,6 +356,7 @@ class StatusPanelFragment(LoginRequiredMixin, View):
         inscricao = Inscricao.objects.filter(perfil=perfil).first()
         janela_aberta = TimeWindowEngine.is_open()
         seconds_until = TimeWindowEngine.seconds_until_next() if not janela_aberta else None
+        opening_timestamp = TimeWindowEngine.next_opening_timestamp() if not janela_aberta else None
 
         # Pre-format countdown for server-side rendering (avoids --:--:-- flash)
         seconds_until_display = ''
@@ -382,6 +385,7 @@ class StatusPanelFragment(LoginRequiredMixin, View):
             'seconds_until': seconds_until,
             'seconds_until_display': seconds_until_display,
             'current_time_display': current_time_display,
+            'opening_timestamp': opening_timestamp,
             'pontos_ida': PontoEmbarque.ativos_ida(),
             'pontos_volta': PontoEmbarque.ativos_volta(),
             'can_manage': (ManagementWindowEngine.can_manage_ida() if inscricao and inscricao.status_ida in ('confirmado', 'lista_espera') else False) or (ManagementWindowEngine.can_manage_volta() if inscricao and inscricao.status_volta in ('confirmado', 'lista_espera') else False),

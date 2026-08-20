@@ -735,18 +735,19 @@ class HistoricoViagensView(LoginRequiredMixin, View):
     def get(self, request):
         from attendance.models import Chamada
         from itertools import groupby
-        from django.db.models.functions import TruncWeek
 
         perfil = request.user.perfil
         viagens = (
             Chamada.objects.filter(perfil=perfil, presente=True, consolidada=True)
-            .select_related('perfil')
-            .order_by('-timestamp')[:50]
+            .order_by('-consolidada_em', '-timestamp')[:50]
         )
 
-        # Agrupar por semana
+        # Agrupar por (ano, semana) para evitar misturar semanas de anos diferentes
         semanas = []
-        for week, items in groupby(viagens, key=lambda c: c.timestamp.isocalendar()[1]):
+        for key, items in groupby(viagens, key=lambda c: (
+            c.consolidada_em.isocalendar()[0] if c.consolidada_em else c.timestamp.isocalendar()[0],
+            c.consolidada_em.isocalendar()[1] if c.consolidada_em else c.timestamp.isocalendar()[1],
+        )):
             semanas.append(list(items))
 
         return render(request, 'accounts/historico.html', {

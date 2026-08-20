@@ -60,23 +60,21 @@ class PunishmentEngine:
         if not punicao:
             return
 
-        # Contar quantas faltas consumidas por esta punição ainda estão ativas (não removidas)
+        # Filtrar faltas que pertencem a ESTA punição:
+        # consumidas, não removidas, não expiradas, e criadas até a data da punição
         today = timezone.localdate()
-        faltas_da_punicao = Falta.objects.filter(
+        faltas_desta_punicao = Falta.objects.filter(
             perfil=perfil,
             consumida_por_punicao=True,
             removida=False,
             data_expiracao__gte=today,
-        ).count()
+            created_at__lte=punicao.created_at,
+        )
 
         # Se caiu abaixo do threshold, revogar punição
-        if faltas_da_punicao < cls.FALTAS_PARA_PUNICAO:
+        if faltas_desta_punicao.count() < cls.FALTAS_PARA_PUNICAO:
             # Encerrar punição (setar data_fim para ontem)
             punicao.data_fim = today - timedelta(days=1)
             punicao.save(update_fields=['data_fim'])
-            # Liberar faltas restantes para recontagem futura
-            Falta.objects.filter(
-                perfil=perfil,
-                consumida_por_punicao=True,
-                removida=False,
-            ).update(consumida_por_punicao=False)
+            # Liberar apenas as faltas DESTA punição para recontagem futura
+            faltas_desta_punicao.update(consumida_por_punicao=False)

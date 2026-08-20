@@ -148,11 +148,16 @@
 {% if seconds_until %}
 <script>
 (function() {
-    let secondsLeft = {{ seconds_until }};
+    // Usa timestamp-alvo (epoch) para evitar drift e conflito com HTMX poll
+    var openingTimestamp = {{ opening_timestamp }};
     function pad(n) { return n < 10 ? '0' + n : n; }
+    function getSecondsLeft() {
+        return Math.max(0, Math.round(openingTimestamp - Date.now() / 1000));
+    }
     function tick() {
         var el = document.getElementById('countdown-timer');
         if (!el) return;
+        var secondsLeft = getSecondsLeft();
         if (secondsLeft <= 0) {
             clearInterval(tickInterval);
             clearInterval(clockInterval);
@@ -163,7 +168,6 @@
         var m = Math.floor((secondsLeft % 3600) / 60);
         var s = secondsLeft % 60;
         el.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
-        secondsLeft--;
     }
     function showOpenAnimation() {
         var panel = document.getElementById('status-panel');
@@ -188,6 +192,15 @@
     tick(); clock();
     var tickInterval = setInterval(tick, 1000);
     var clockInterval = setInterval(clock, 15000);
+
+    // Impedir que o HTMX poll substitua o countdown enquanto o timer está ativo
+    // O afterSwap re-sincroniza o timer caso o servidor envie um timestamp atualizado
+    document.body.addEventListener('htmx:afterSwap', function(evt) {
+        if (evt.detail.target && evt.detail.target.id === 'status-panel') {
+            // Re-rodar tick imediatamente para sobrescrever o valor server-rendered
+            tick();
+        }
+    });
 })();
 </script>
 {% endif %}

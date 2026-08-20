@@ -16,13 +16,58 @@ def grant_achievement(perfil, criterio):
 
 
 def update_streak(perfil, presente):
-    """Atualiza streak após consolidação da chamada."""
+    """
+    Atualiza streak após consolidação da chamada.
+    Incrementa no máximo 1x por semana (evita double-count quando ida e volta
+    são consolidados separadamente).
+    """
+    from attendance.models import Chamada
+    from datetime import timedelta
+
+    now = timezone.now()
+    current_week = (now.isocalendar()[0], now.isocalendar()[1])
+
     if presente:
+        # Verificar se já incrementou nesta semana — checando se já existe
+        # uma chamada consolidada (de outro trecho) nesta mesma semana ISO
+        ultima_consolidacao = (
+            Chamada.objects.filter(perfil=perfil, presente=True, consolidada=True)
+            .exclude(consolidada_em__isnull=True)
+            .order_by('-consolidada_em')
+            .first()
+        )
+
+        if ultima_consolidacao and ultima_consolidacao.consolidada_em:
+            last_week = (
+                ultima_consolidacao.consolidada_em.isocalendar()[0],
+                ultima_consolidacao.consolidada_em.isocalendar()[1],
+            )
+            if last_week == current_week:
+                # Já contou esta semana — não incrementar novamente
+                return
+
         perfil.streak_atual += 1
         if perfil.streak_atual > perfil.maior_streak:
             perfil.maior_streak = perfil.streak_atual
     else:
-        perfil.streak_atual = 0
+        # Só zera se NENHUMA presença nesta semana (pode ter ido na ida mas faltado na volta)
+        # Verificar se há alguma presença consolidada nesta semana
+        # Calculando range da semana ISO atual (seg-dom)
+        today = now.date()
+        weekday_offset = today.weekday()  # 0=seg
+        week_start = today - timedelta(days=weekday_offset)
+        week_end = week_start + timedelta(days=7)
+
+        tem_presenca_esta_semana = (
+            Chamada.objects.filter(
+                perfil=perfil, presente=True, consolidada=True,
+                consolidada_em__date__gte=week_start,
+                consolidada_em__date__lt=week_end,
+            ).exists()
+        )
+        if not tem_presenca_esta_semana:
+            perfil.streak_atual = 0
+
     perfil.save(update_fields=['streak_atual', 'maior_streak'])
 
 
@@ -82,10 +127,10 @@ def check_achievements_after_chamada(perfil):
 
 
 def check_early_bird(perfil, inscricao):
-    """Checa se aluno se inscreveu nos primeiros 60 segundos da abertura."""
+    """Checa se aluno se inscreveu nos primeiros 60 segundos da abertura da janela."""
     from core.services import TimeWindowEngine
     from core.models import ConfiguracaoOnibus
-    from datetime import timedelta
+    from datetime import timedelta, datetime
 
     config = ConfiguracaoOnibus.load()
     if not config:
@@ -95,6 +140,20 @@ def check_early_bird(perfil, inscricao):
     if not ordem:
         return
 
-    now = timezone.now()
-    if (now - ordem).total_seconds() < 5:
+    # Calcular o horário exato de abertura DESTA semana
+    now = timezone.localtime()
+    current_weekday = now.isoweekday()
+    days_since_open = (current_weekday - config.dia_abertura) % 7
+
+    abertura_date = now.date() - timedelta(days=days_since_open)
+    abertura_dt = datetime.combine(abertura_date, config.hora_abertura)
+    abertura_dt = timezone.make_aware(abertura_dt, timezone.get_current_timezone())
+
+    # Janela pode estar aberta via override — nesse caso não é possível calcular
+    if config.override_janela == 'aberto':
+        return
+
+    # Verificar se a inscrição foi feita nos primeiros 60 segundos após a abertura
+    diff = (ordem - abertura_dt).total_seconds()
+    if 0 <= diff <= 60:
         grant_achievement(perfil, 'madrugador')

@@ -15,6 +15,13 @@
     {% endif %}
     <title>{% block title %}Nimbus{% endblock %}</title>
 
+    <!-- Preconnect para CDNs (reduz latência em rede lenta) -->
+    <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <!-- Tailwind CSS via CDN -->
     <script nonce="{{ csp_nonce }}" src="https://cdn.tailwindcss.com"></script>
     <script nonce="{{ csp_nonce }}">
@@ -32,8 +39,8 @@
         }
     </script>
 
-    <!-- HTMX -->
-    <script nonce="{{ csp_nonce }}" src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <!-- HTMX (servido localmente para performance offline/slow-network) -->
+    <script nonce="{{ csp_nonce }}" src="/static/js/htmx.min.js"></script>
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="/static/css/custom.css">

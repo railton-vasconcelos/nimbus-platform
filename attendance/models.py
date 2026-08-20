@@ -22,7 +22,13 @@ class Chamada(models.Model):
     class Meta:
         verbose_name = 'Chamada'
         verbose_name_plural = 'Chamadas'
-        unique_together = [('perfil', 'trecho')]
+        constraints = [
+            models.UniqueConstraint(
+                fields=['perfil', 'trecho'],
+                condition=models.Q(consolidada=False),
+                name='unique_chamada_ativa_por_perfil_trecho',
+            ),
+        ]
 
     def __str__(self):
         return f'{self.perfil} [{self.trecho}] {"✓" if self.presente else "✗"}'

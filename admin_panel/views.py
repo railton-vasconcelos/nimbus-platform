@@ -636,11 +636,12 @@ class ResetSemestreView(AdminRequiredMixin, RecentAuthRequiredMixin, View):
         total_resetados = 0
 
         with transaction.atomic():
-            perfis = Perfil.objects.filter(
+            perfis = list(Perfil.objects.filter(
                 status_analise__in=['aprovado', 'aprovado_prov'],
                 instituicao__in=instituicoes_selecionadas,
-            )
+            ))
 
+            now = timezone.now()
             for perfil in perfis:
                 # Deletar arquivo de matrícula do filesystem
                 if perfil.matricula_url:
@@ -648,12 +649,17 @@ class ResetSemestreView(AdminRequiredMixin, RecentAuthRequiredMixin, View):
                     if os.path.isfile(filepath):
                         os.remove(filepath)
 
-                # Limpar campo e setar status
+                # Preparar campos para bulk update
                 perfil.matricula_url = ''
                 perfil.status_analise = 'incompleto'
-                perfil.ultimo_reset_at = timezone.now()
-                perfil.save(update_fields=['matricula_url', 'status_analise', 'ultimo_reset_at', 'updated_at'])
-                total_resetados += 1
+                perfil.ultimo_reset_at = now
+
+            # Atualizar todos de uma vez (1 query ao invés de N)
+            if perfis:
+                Perfil.objects.bulk_update(
+                    perfis, ['matricula_url', 'status_analise', 'ultimo_reset_at'], batch_size=100
+                )
+            total_resetados = len(perfis)
 
             # Registrar AuditLog
             AuditLog.objects.create(
@@ -737,10 +743,16 @@ class AdminInscricoesView(AdminRequiredMixin, View):
                 Q(user__email__icontains=query)
             )
 
-        # Prefetch inscricoes for display
+        # Buscar todas as inscrições de uma vez (1 query ao invés de N)
+        perfil_ids = list(perfis.values_list('pk', flat=True))
+        inscricoes_map = {
+            insc.perfil_id: insc
+            for insc in Inscricao.objects.filter(perfil_id__in=perfil_ids)
+        }
+
         perfis_with_inscricao = []
         for perfil in perfis:
-            inscricao = Inscricao.objects.filter(perfil=perfil).first()
+            inscricao = inscricoes_map.get(perfil.pk)
 
             # Filtro
             if filtro == 'inscritos':

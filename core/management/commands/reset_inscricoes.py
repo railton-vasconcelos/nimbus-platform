@@ -1,5 +1,5 @@
 """
-Management command para resetar (zerar) todas as inscrições.
+Management command para resetar (zerar) todas as inscrições e chamadas.
 Executado via cron/scheduler a cada minuto, verifica se é hora de resetar
 baseado na configuração (antes_abertura ou horario_fixo).
 """
@@ -7,6 +7,7 @@ from datetime import timedelta
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from attendance.models import Chamada
 from core.models import ConfiguracaoOnibus, Inscricao
 
 
@@ -52,8 +53,14 @@ class Command(BaseCommand):
         if should_reset:
             count = Inscricao.objects.count()
             Inscricao.objects.all().delete()
+
+            # Limpar registros de chamada NÃO consolidados (marcações da semana em andamento).
+            # Chamadas consolidadas são preservadas como histórico de viagens do aluno.
+            chamada_count = Chamada.objects.filter(consolidada=False).count()
+            Chamada.objects.filter(consolidada=False).delete()
+
             self.stdout.write(self.style.SUCCESS(
-                f'Reset executado! {count} inscrições removidas.'
+                f'Reset executado! {count} inscrições e {chamada_count} chamadas não-consolidadas removidas.'
             ))
         else:
             self.stdout.write('Não é hora de resetar.')

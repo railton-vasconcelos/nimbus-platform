@@ -1,9 +1,10 @@
-﻿from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponseForbidden
 from django.views import View
 from django.utils import timezone
 from django.db import transaction
+from datetime import timedelta
 
 from core.models import Inscricao, PontoEmbarque
 from .models import Chamada, Falta
@@ -58,8 +59,12 @@ class ChamadaView(LoginRequiredMixin, View):
         # Status de presença existente (only non-consolidated records for current session)
         chamadas_existentes = {c.perfil_id: c for c in Chamada.objects.filter(trecho=trecho, consolidada=False)}
 
-        # Verificar se já foi consolidada
-        consolidada = Chamada.objects.filter(trecho=trecho, consolidada=True).exists()
+        # Verificar se já foi consolidada NESTA SEMANA
+        # (chamadas consolidadas de semanas anteriores são histórico, não afetam a semana atual)
+        uma_semana_atras = timezone.now() - timedelta(days=7)
+        consolidada = Chamada.objects.filter(
+            trecho=trecho, consolidada=True, consolidada_em__gte=uma_semana_atras
+        ).exists()
 
         # Contadores
         total, presentes, ausentes = _get_chamada_counters(passageiros, chamadas_existentes)
@@ -102,7 +107,7 @@ class MarcarPresencaView(LoginRequiredMixin, View):
             return HttpResponseForbidden()
 
         chamada, created = Chamada.objects.get_or_create(
-            perfil_id=perfil_id, trecho=trecho,
+            perfil_id=perfil_id, trecho=trecho, consolidada=False,
             defaults={'presente': True, 'registrado_por': user_perfil}
         )
         if not created:
@@ -132,8 +137,9 @@ class ConsolidarChamadaView(LoginRequiredMixin, View):
         if trecho not in self.TRECHOS_VALIDOS:
             return HttpResponseForbidden()
 
-        # Verifica se já consolidou
-        if Chamada.objects.filter(trecho=trecho, consolidada=True).exists():
+        # Verifica se já consolidou NESTA SEMANA
+        uma_semana_atras = timezone.now() - timedelta(days=7)
+        if Chamada.objects.filter(trecho=trecho, consolidada=True, consolidada_em__gte=uma_semana_atras).exists():
             return redirect('/chamada/')
 
         # Pega confirmados no trecho
@@ -206,7 +212,10 @@ class ChamadaListFragment(LoginRequiredMixin, View):
 
         passageiros = _get_chamada_queryset(trecho, ponto_filter, busca)
         chamadas_existentes = {c.perfil_id: c for c in Chamada.objects.filter(trecho=trecho, consolidada=False)}
-        consolidada = Chamada.objects.filter(trecho=trecho, consolidada=True).exists()
+        uma_semana_atras = timezone.now() - timedelta(days=7)
+        consolidada = Chamada.objects.filter(
+            trecho=trecho, consolidada=True, consolidada_em__gte=uma_semana_atras
+        ).exists()
 
         return render(request, 'attendance/partials/chamada_list.html', {
             'passageiros': passageiros,

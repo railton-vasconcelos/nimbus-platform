@@ -74,6 +74,14 @@ class TimeWindowEngine:
         diff = nxt - timezone.localtime()
         return max(0, int(diff.total_seconds()))
 
+    @classmethod
+    def next_opening_timestamp(cls, config=None):
+        """Retorna epoch (segundos) da próxima abertura — usado pelo countdown JS."""
+        nxt = cls.next_opening(config=config)
+        if not nxt:
+            return None
+        return int(nxt.timestamp())
+
 
 class ManagementWindowEngine:
     """
