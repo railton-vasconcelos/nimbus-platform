@@ -26,10 +26,6 @@
                     <input type="text" name="nome_completo" value="{{ perfil.nome_civil }}" required class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
                 </div>
                 <div>
-                    <label class="block text-[10px] font-medium mb-1" style="color: #52525B;">Nome Social <span class="text-[8px]" style="color:#3F3F46;">(deixe vazio para remover)</span></label>
-                    <input type="text" name="nome_social" value="{{ perfil.nome_social|default:'' }}" maxlength="150" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
-                </div>
-                <div>
                     <label class="block text-[10px] font-medium mb-1" style="color: #52525B;">CPF (11 dígitos)</label>
                     <input type="text" name="cpf" value="{{ perfil.cpf_mascarado|default:'' }}" maxlength="14" inputmode="numeric" class="w-full rounded-xl px-3 py-2.5 text-xs outline-none" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
                     <p class="text-[9px] mt-0.5" style="color: #3F3F46;">Deixe em branco para manter o atual</p>

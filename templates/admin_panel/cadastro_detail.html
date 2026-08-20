@@ -35,12 +35,6 @@
                     <span class="text-[11px]" style="color: #52525B;">Nome civil</span>
                     <span class="text-xs font-medium text-white">{{ perfil.nome_civil|default:"—" }}</span>
                 </div>
-                {% if perfil.nome_social %}
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px]" style="color: #52525B;">Nome social</span>
-                    <span class="text-xs font-medium text-white">{{ perfil.nome_social }}</span>
-                </div>
-                {% endif %}
                 <div class="flex items-center justify-between">
                     <span class="text-[11px]" style="color: #52525B;">CPF</span>
                     <span class="text-xs font-medium text-white">{{ perfil.cpf_mascarado|default:"—" }}</span>

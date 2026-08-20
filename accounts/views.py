@@ -240,8 +240,6 @@ class OnboardingView(LoginRequiredMixin, View):
         initial = {}
         if perfil.nome_civil:
             initial['nome_completo'] = perfil.nome_civil
-        if perfil.nome_social:
-            initial['nome_social'] = perfil.nome_social
         if perfil.cpf:
             # Formata CPF com máscara para exibição
             cpf = perfil.cpf
@@ -317,7 +315,6 @@ class OnboardingView(LoginRequiredMixin, View):
 
             # Salva dados
             perfil.nome_completo = form.cleaned_data['nome_completo']
-            perfil.nome_social = form.cleaned_data.get('nome_social', '')
             perfil.cpf = cpf_clean
             perfil.instituicao = form.cleaned_data['instituicao']
             perfil.curso = form.cleaned_data['curso']

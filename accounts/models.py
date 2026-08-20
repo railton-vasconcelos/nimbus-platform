@@ -26,7 +26,6 @@ class Perfil(models.Model):
 
     # Dados pessoais
     nome_civil = models.CharField(max_length=150, blank=True, help_text="Nome conforme documento oficial")
-    nome_social = models.CharField(max_length=150, blank=True, help_text="Nome pelo qual a pessoa prefere ser chamada (opcional)")
     cpf = models.CharField(max_length=11, unique=True, blank=True, null=True)
 
     # Dados acadêmicos
@@ -74,12 +73,7 @@ class Perfil(models.Model):
 
     @property
     def display_name(self):
-        """
-        Nome de exibição: retorna nome_social se preenchido, senão nome_civil.
-        Usado em todas as interfaces voltadas ao usuário.
-        """
-        if self.nome_social and self.nome_social.strip():
-            return self.nome_social
+        """Nome de exibição — retorna nome_civil."""
         return self.nome_civil
 
     @property

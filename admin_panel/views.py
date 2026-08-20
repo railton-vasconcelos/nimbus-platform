@@ -955,7 +955,6 @@ class AdminEditarCadastroView(AdminRequiredMixin, View):
         perfil = get_object_or_404(Perfil, pk=perfil_id)
 
         nome_completo = request.POST.get('nome_completo', '').strip()
-        nome_social = request.POST.get('nome_social', '').strip()
         cpf = request.POST.get('cpf', '').strip()
         whatsapp = request.POST.get('whatsapp', '').strip()
         instituicao = request.POST.get('instituicao', '').strip()
@@ -1006,7 +1005,6 @@ class AdminEditarCadastroView(AdminRequiredMixin, View):
 
         with transaction.atomic():
             perfil.nome_completo = nome_completo
-            perfil.nome_social = nome_social
             # Só atualiza CPF se fornecido como 11 dígitos puros (ignora mascarado)
             if cpf_digits and len(cpf_digits) == 11 and not cpf_has_mask:
                 perfil.cpf = cpf_digits
@@ -1018,7 +1016,7 @@ class AdminEditarCadastroView(AdminRequiredMixin, View):
             perfil.ano_ingresso = ano_ingresso
             perfil.ano_formatura = ano_formatura
             perfil.save(update_fields=[
-                'nome_civil', 'nome_social', 'cpf', 'whatsapp', 'instituicao', 'curso',
+                'nome_civil', 'cpf', 'whatsapp', 'instituicao', 'curso',
                 'ano_ingresso', 'ano_formatura', 'updated_at'
             ])
 
