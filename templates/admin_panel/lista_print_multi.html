@@ -8,7 +8,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; padding: 32px; color: #18181b; background: #fff; }
         .header { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 3px solid #10B981; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-        .header-logo { height: 70px; width: auto; object-fit: contain; flex-shrink: 0; }
+        .header-logo { height: 140px; width: auto; object-fit: contain; flex-shrink: 0; }
         .header-text { flex: 1; }
         .header h1 { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
         .header .subtitle { font-size: 12px; color: #71717a; margin-top: 6px; }
@@ -261,54 +261,19 @@
         // Detecta se é mobile
         const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
         
-        // Gera texto resumido da lista
-        const trecho = '{{ trecho }}';
-        const data = '{{ data }}';
-        
-        let texto = '';
-        
-        {% if trecho == 'ambos' %}
-        // Lista de IDA
-        texto += `📋 *NIMBUS — Lista de IDA*\n`;
-        texto += `📅 ${data}\n`;
-        texto += `👥 {{ total_ida }} passageiros\n\n`;
-        {% for insc in inscricoes_ida %}texto += `{{ forloop.counter }}. {{ insc.perfil.nome_completo }} - {{ insc.ponto_ida.nome }}{% if insc.status_ida == 'confirmado' %} ✅{% else %} ⏳{% endif %}\n`;{% endfor %}
-        
-        texto += `\n━━━━━━━━━━━━━━━━━━\n\n`;
-        
-        // Lista de VOLTA
-        texto += `📋 *NIMBUS — Lista de VOLTA*\n`;
-        texto += `📅 ${data}\n`;
-        texto += `👥 {{ total_volta }} passageiros\n\n`;
-        {% for insc in inscricoes_volta %}texto += `{{ forloop.counter }}. {{ insc.perfil.nome_completo }} - {{ insc.ponto_volta.nome }}{% if insc.status_volta == 'confirmado' %} ✅{% else %} ⏳{% endif %}\n`;{% endfor %}
-        {% elif trecho == 'ida' %}
-        texto += `📋 *NIMBUS — Lista de IDA*\n`;
-        texto += `📅 ${data}\n\n`;
-        texto += `✅ Confirmados: {{ total_confirmados }}\n`;
-        texto += `⏳ Lista de Espera: {{ total_espera }}\n`;
-        texto += `👥 Total: {{ total }} passageiros\n\n`;
-        texto += `━━━━━━━━━━━━━━━━━━\n`;
-        {% for insc in inscricoes %}texto += `{{ forloop.counter }}. {{ insc.perfil.nome_completo }} - {{ insc.ponto_ida.nome }}{% if insc.status_ida == 'confirmado' %} ✅{% else %} ⏳{% endif %}\n`;{% endfor %}
-        {% else %}
-        texto += `📋 *NIMBUS — Lista de VOLTA*\n`;
-        texto += `📅 ${data}\n\n`;
-        texto += `✅ Confirmados: {{ total_confirmados }}\n`;
-        texto += `⏳ Lista de Espera: {{ total_espera }}\n`;
-        texto += `👥 Total: {{ total }} passageiros\n\n`;
-        texto += `━━━━━━━━━━━━━━━━━━\n`;
-        {% for insc in inscricoes %}texto += `{{ forloop.counter }}. {{ insc.perfil.nome_completo }} - {{ insc.ponto_volta.nome }}{% if insc.status_volta == 'confirmado' %} ✅{% else %} ⏳{% endif %}\n`;{% endfor %}
-        {% endif %}
-        
-        texto += `\n_Gerado pelo Nimbus_`;
-        
-        const textoEncoded = encodeURIComponent(texto);
-        
-        if (isMobile) {
-            // No mobile, abre direto o WhatsApp
-            window.location.href = `whatsapp://send?text=${textoEncoded}`;
+        if (isMobile && navigator.share) {
+            // No mobile com Web Share API, gera PDF e compartilha
+            window.print();
+            // Após imprimir/salvar PDF, usuário pode compartilhar manualmente
+            setTimeout(() => {
+                alert('Após salvar o PDF, use o botão de compartilhar do seu celular para enviar pelo WhatsApp.');
+            }, 500);
         } else {
-            // No desktop, abre o WhatsApp Web
-            window.open(`https://web.whatsapp.com/send?text=${textoEncoded}`, '_blank');
+            // Gera o PDF via impressão
+            window.print();
+            setTimeout(() => {
+                alert('Salve como PDF e depois compartilhe pelo WhatsApp.');
+            }, 500);
         }
     }
     </script>
