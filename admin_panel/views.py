@@ -556,6 +556,8 @@ class ConfigView(AdminRequiredMixin, View):
                 new_config.logo = config.logo
             if not request.FILES.get('favicon') and config and config.favicon:
                 new_config.favicon = config.favicon
+            if not request.FILES.get('logo_municipio') and config and config.logo_municipio:
+                new_config.logo_municipio = config.logo_municipio
 
             # Modo férias (não está no ModelForm, tratamos manualmente)
             new_config.modo_ferias = request.POST.get('modo_ferias') == 'on'
@@ -1284,6 +1286,13 @@ class ExportarListaPDFView(AdminRequiredMixin, View):
         if formato == 'print':
             total_confirmados = inscricoes.filter(**{f'status_{trecho}': 'confirmado'}).count()
             total_espera = inscricoes.filter(**{f'status_{trecho}': 'lista_espera'}).count()
+            
+            # Obter logo do município
+            config = ConfiguracaoOnibus.load()
+            logo_url = ''
+            if config and config.logo_municipio:
+                logo_url = request.build_absolute_uri(config.logo_municipio.url)
+            
             return render(request, 'admin_panel/lista_print.html', {
                 'inscricoes': inscricoes,
                 'trecho': trecho,
@@ -1291,6 +1300,7 @@ class ExportarListaPDFView(AdminRequiredMixin, View):
                 'total_confirmados': total_confirmados,
                 'total_espera': total_espera,
                 'data': timezone.localtime().strftime("%d/%m/%Y %H:%M"),
+                'logo_url': logo_url,
             })
 
         # CSV
@@ -1811,9 +1821,16 @@ class ExportarListaXLSXView(AdminRequiredMixin, View):
                 status_volta__in=['confirmado', 'lista_espera']
             ).select_related('perfil', 'ponto_volta').order_by('ordem_chegada_volta', 'id')
 
+            # Obter logo do município
+            config = ConfiguracaoOnibus.load()
+            logo_url = ''
+            if config and config.logo_municipio:
+                logo_url = request.build_absolute_uri(config.logo_municipio.url)
+
             context = {
                 'trecho': trecho,
                 'data': timezone.localtime().strftime("%d/%m/%Y %H:%M"),
+                'logo_url': logo_url,
             }
             if trecho == 'ida':
                 context['inscricoes'] = inscricoes_ida

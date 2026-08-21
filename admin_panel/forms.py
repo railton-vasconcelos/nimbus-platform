@@ -145,6 +145,13 @@ class ConfigForm(forms.ModelForm):
         widget=forms.ClearableFileInput(attrs={'class': DARK_INPUT_CLASS, 'accept': 'image/png,image/jpeg'}),
     )
 
+    logo_municipio = forms.ImageField(
+        required=False,
+        label='Logo do município (listas)',
+        help_text='Brasão/logo que aparece nas listas de passageiros exportadas.',
+        widget=forms.ClearableFileInput(attrs={'class': DARK_INPUT_CLASS, 'accept': 'image/png,image/jpeg'}),
+    )
+
     class Meta:
         model = ConfiguracaoOnibus
         fields = [
@@ -167,6 +174,7 @@ class ConfigForm(forms.ModelForm):
             'reset_hora',
             'logo',
             'favicon',
+            'logo_municipio',
         ]
 
     def _validate_image(self, file):
@@ -189,6 +197,9 @@ class ConfigForm(forms.ModelForm):
 
     def clean_favicon(self):
         return self._validate_image(self.cleaned_data.get('favicon'))
+
+    def clean_logo_municipio(self):
+        return self._validate_image(self.cleaned_data.get('logo_municipio'))
 
     def clean_capacidade(self):
         capacidade = self.cleaned_data.get('capacidade')

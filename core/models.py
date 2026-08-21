@@ -125,6 +125,10 @@ class ConfiguracaoOnibus(models.Model):
         upload_to='branding/', blank=True, null=True,
         help_text="Ícone da aba do navegador. PNG recomendado (ex: 32x32 ou 512x512)."
     )
+    logo_municipio = models.ImageField(
+        upload_to='branding/', blank=True, null=True,
+        help_text="Brasão/logo do município exibido nas listas de passageiros exportadas."
+    )
 
     updated_at = models.DateTimeField(auto_now=True)
 
