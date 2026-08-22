@@ -1,5 +1,6 @@
+{% load core_tags %}
 <div id="stats-section" class="grid grid-cols-{% if pos_espera > 0 %}4{% else %}3{% endif %} gap-2 mb-4"
-     hx-get="/passageiros/?trecho={{ trecho }}{% if ponto_filter %}&ponto={{ ponto_filter }}{% endif %}&stats_only=1"
+     hx-get="/passageiros/?trecho={{ trecho }}{% if ponto_filter %}&{{ ponto_filter|as_query_params:'ponto' }}{% endif %}&stats_only=1"
      hx-trigger="every 5s"
      hx-target="this"
      hx-swap="outerHTML transition:false">
