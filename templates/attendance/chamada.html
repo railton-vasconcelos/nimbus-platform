@@ -49,7 +49,7 @@
 
     <!-- Contadores -->
     <div id="chamada-counters" class="mb-5"
-         hx-get="{% url 'htmx_chamada_counters' trecho %}{% if ponto_filter %}?ponto={{ ponto_filter }}{% endif %}"
+         hx-get="{% url 'htmx_chamada_counters' trecho %}"
          hx-trigger="presenca-changed from:body"
          hx-swap="innerHTML">
         {% include 'attendance/partials/counters.html' %}
@@ -166,8 +166,17 @@ function fetchFiltered() {
     var searchInput = document.querySelector('input[name="q"]');
     var q = searchInput ? searchInput.value.trim() : '';
     if (q) params += (params ? '&' : '') + 'q=' + encodeURIComponent(q);
-    var url = '/chamada/htmx/lista/' + currentTrecho + '/' + (params ? '?' + params : '');
-    htmx.ajax('GET', url, {target: '#chamada-list', swap: 'innerHTML'});
+    var listUrl = '/chamada/htmx/lista/' + currentTrecho + '/' + (params ? '?' + params : '');
+    var countersUrl = '/chamada/htmx/contadores/' + currentTrecho + '/' + (params ? '?' + params : '');
+
+    htmx.ajax('GET', listUrl, {target: '#chamada-list', swap: 'innerHTML'});
+
+    // Atualizar URL de polling dos contadores
+    var counters = document.getElementById('chamada-counters');
+    if (counters) {
+        counters.setAttribute('hx-get', countersUrl);
+        htmx.process(counters);
+    }
 }
 </script>
 {% endblock %}

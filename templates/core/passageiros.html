@@ -35,7 +35,7 @@
 
         <!-- Stats -->
         <div id="stats-section" class="grid grid-cols-{% if pos_espera > 0 %}4{% else %}3{% endif %} gap-2 mb-4"
-             hx-get="/passageiros/?trecho={{ trecho }}{% if ponto_filter %}&ponto={{ ponto_filter }}{% endif %}&stats_only=1"
+             hx-get="/passageiros/?trecho={{ trecho }}&stats_only=1"
              hx-trigger="every 5s"
              hx-target="this"
              hx-swap="outerHTML transition:false">
@@ -84,7 +84,7 @@
     <!-- Scrollable list ONLY (auto-updates every 5s) -->
     <div class="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-2"
          id="passageiros-content"
-         hx-get="/passageiros/?trecho={{ trecho }}{% if ponto_filter %}&ponto={{ ponto_filter }}{% endif %}"
+         hx-get="/passageiros/?trecho={{ trecho }}"
          hx-trigger="every 5s"
          hx-target="this"
          hx-swap="innerHTML transition:false">
@@ -162,5 +162,22 @@ function fetchFiltered() {
 
     htmx.ajax('GET', url, {target: '#passageiros-content', swap: 'innerHTML'});
 }
+
+// Se há filtros ativos na carga inicial, sincronizar o hx-get imediatamente
+(function() {
+    if (selectedPontos.length > 0) {
+        var params = 'trecho=' + currentTrecho;
+        selectedPontos.forEach(function(p) { params += '&ponto=' + p; });
+        var url = '/passageiros/?' + params;
+        var container = document.getElementById('passageiros-content');
+        container.setAttribute('hx-get', url);
+        htmx.process(container);
+        var stats = document.getElementById('stats-section');
+        if (stats) {
+            stats.setAttribute('hx-get', url + '&stats_only=1');
+            htmx.process(stats);
+        }
+    }
+})();
 </script>
 {% endblock %}
