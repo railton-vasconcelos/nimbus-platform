@@ -167,7 +167,7 @@ function fetchFiltered() {
     var q = searchInput ? searchInput.value.trim() : '';
     if (q) params += (params ? '&' : '') + 'q=' + encodeURIComponent(q);
     var listUrl = '/chamada/htmx/lista/' + currentTrecho + '/' + (params ? '?' + params : '');
-    var countersUrl = '/chamada/htmx/contadores/' + currentTrecho + '/' + (params ? '?' + params : '');
+    var countersUrl = '/chamada/htmx/counters/' + currentTrecho + '/' + (params ? '?' + params : '');
 
     htmx.ajax('GET', listUrl, {target: '#chamada-list', swap: 'innerHTML'});
 
@@ -176,6 +176,7 @@ function fetchFiltered() {
     if (counters) {
         counters.setAttribute('hx-get', countersUrl);
         htmx.process(counters);
+        htmx.ajax('GET', countersUrl, {target: '#chamada-counters', swap: 'innerHTML'});
     }
 }
 </script>
