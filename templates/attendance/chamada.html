@@ -58,10 +58,7 @@
     <!-- Busca -->
     <div class="mb-4">
         <input type="text" placeholder="Buscar passageiro..."
-               hx-get="{% url 'htmx_chamada_list' trecho %}"
-               hx-trigger="keyup changed delay:300ms"
-               hx-target="#chamada-list"
-               hx-swap="innerHTML"
+               oninput="clearTimeout(this._t); this._t = setTimeout(fetchFiltered, 300)"
                name="q"
                class="w-full rounded-xl px-4 py-3 text-sm outline-none"
                style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
@@ -166,6 +163,9 @@ function updatePillStyles() {
 
 function fetchFiltered() {
     var params = selectedPontos.map(function(p) { return 'ponto=' + p; }).join('&');
+    var searchInput = document.querySelector('input[name="q"]');
+    var q = searchInput ? searchInput.value.trim() : '';
+    if (q) params += (params ? '&' : '') + 'q=' + encodeURIComponent(q);
     var url = '/chamada/htmx/lista/' + currentTrecho + '/' + (params ? '?' + params : '');
     htmx.ajax('GET', url, {target: '#chamada-list', swap: 'innerHTML'});
 }

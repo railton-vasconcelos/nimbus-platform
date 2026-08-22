@@ -1,19 +1,41 @@
 {% load attendance_tags %}
 {% for insc in passageiros %}
 {% with chamada_obj=chamadas|get_item:insc.perfil_id %}
-<div class="rounded-2xl px-4 py-3.5 flex items-center gap-3 transition-all" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06);">
+{% if trecho == 'ida' %}{% with status_atual=insc.status_ida %}
+<div class="rounded-2xl px-4 py-3.5 flex items-center gap-3 transition-all" style="background: rgba(255,255,255,0.02); border: 1px solid {% if status_atual == 'lista_espera' %}rgba(251,191,36,0.15){% else %}rgba(255,255,255,0.06){% endif %};">
     <!-- Número -->
-    <div class="w-8 h-8 rounded-xl flex items-center justify-center text-[11px] font-bold shrink-0" style="background: rgba(255,255,255,0.04); color: #52525B;">
+    <div class="w-8 h-8 rounded-xl flex items-center justify-center text-[11px] font-bold shrink-0" style="background: {% if status_atual == 'lista_espera' %}rgba(251,191,36,0.08){% else %}rgba(255,255,255,0.04){% endif %}; color: {% if status_atual == 'lista_espera' %}#FBBF24{% else %}#52525B{% endif %};">
         {{ forloop.counter }}
     </div>
     <!-- Info -->
     <div class="flex-1 min-w-0">
-        <p class="text-sm font-semibold text-white truncate">{{ insc.perfil.nome_completo }}</p>
-        <p class="text-[10px] mt-0.5" style="color: #3F3F46;">{% if trecho == 'ida' %}{{ insc.ponto_ida.nome }}{% else %}{{ insc.ponto_volta.nome }}{% endif %}</p>
+        <div class="flex items-center gap-2">
+            <p class="text-sm font-semibold text-white truncate">{{ insc.perfil.nome_completo }}</p>
+            {% if status_atual == 'lista_espera' %}<span class="shrink-0 px-1.5 py-0.5 rounded text-[8px] font-bold" style="background: rgba(251,191,36,0.1); color: #FBBF24;">ESPERA</span>{% endif %}
+        </div>
+        <p class="text-[10px] mt-0.5" style="color: #3F3F46;">{{ insc.ponto_ida.nome }}</p>
     </div>
     <!-- Toggle -->
     {% include 'attendance/partials/checkbox.html' with chamada=chamada_obj perfil_id=insc.perfil_id trecho=trecho %}
 </div>
+{% endwith %}{% else %}{% with status_atual=insc.status_volta %}
+<div class="rounded-2xl px-4 py-3.5 flex items-center gap-3 transition-all" style="background: rgba(255,255,255,0.02); border: 1px solid {% if status_atual == 'lista_espera' %}rgba(251,191,36,0.15){% else %}rgba(255,255,255,0.06){% endif %};">
+    <!-- Número -->
+    <div class="w-8 h-8 rounded-xl flex items-center justify-center text-[11px] font-bold shrink-0" style="background: {% if status_atual == 'lista_espera' %}rgba(251,191,36,0.08){% else %}rgba(255,255,255,0.04){% endif %}; color: {% if status_atual == 'lista_espera' %}#FBBF24{% else %}#52525B{% endif %};">
+        {{ forloop.counter }}
+    </div>
+    <!-- Info -->
+    <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2">
+            <p class="text-sm font-semibold text-white truncate">{{ insc.perfil.nome_completo }}</p>
+            {% if status_atual == 'lista_espera' %}<span class="shrink-0 px-1.5 py-0.5 rounded text-[8px] font-bold" style="background: rgba(251,191,36,0.1); color: #FBBF24;">ESPERA</span>{% endif %}
+        </div>
+        <p class="text-[10px] mt-0.5" style="color: #3F3F46;">{{ insc.ponto_volta.nome }}</p>
+    </div>
+    <!-- Toggle -->
+    {% include 'attendance/partials/checkbox.html' with chamada=chamada_obj perfil_id=insc.perfil_id trecho=trecho %}
+</div>
+{% endwith %}{% endif %}
 {% endwith %}
 {% empty %}
 <div class="text-center py-16">

@@ -12,18 +12,18 @@ from .services import PunishmentEngine
 
 
 def _get_chamada_queryset(trecho, ponto_filter=None, busca=''):
-    """Helper: retorna queryset de passageiros confirmados filtrado por trecho, pontos e busca."""
+    """Helper: retorna queryset de passageiros (confirmados + lista de espera) filtrado por trecho, pontos e busca."""
     if ponto_filter is None:
         ponto_filter = []
     if trecho == 'volta':
-        qs = Inscricao.objects.filter(status_volta='confirmado').select_related('perfil', 'ponto_volta')
+        qs = Inscricao.objects.filter(status_volta__in=['confirmado', 'lista_espera']).select_related('perfil', 'ponto_volta')
         if ponto_filter:
             qs = qs.filter(ponto_volta_id__in=ponto_filter)
         if busca:
             qs = qs.filter(perfil__nome_civil__icontains=busca)
         return qs.order_by('ordem_chegada_volta', 'id')
     else:
-        qs = Inscricao.objects.filter(status_ida='confirmado').select_related('perfil', 'ponto_ida')
+        qs = Inscricao.objects.filter(status_ida__in=['confirmado', 'lista_espera']).select_related('perfil', 'ponto_ida')
         if ponto_filter:
             qs = qs.filter(ponto_ida_id__in=ponto_filter)
         if busca:
@@ -101,8 +101,8 @@ class MarcarPresencaView(LoginRequiredMixin, View):
         if trecho not in self.TRECHOS_VALIDOS:
             return HttpResponseForbidden()
 
-        # Validar que o perfil está confirmado neste trecho
-        field_filter = {f'status_{trecho}': 'confirmado', 'perfil_id': perfil_id}
+        # Validar que o perfil está inscrito neste trecho (confirmado ou lista de espera)
+        field_filter = {f'status_{trecho}__in': ['confirmado', 'lista_espera'], 'perfil_id': perfil_id}
         if not Inscricao.objects.filter(**field_filter).exists():
             return HttpResponseForbidden()
 
@@ -142,11 +142,11 @@ class ConsolidarChamadaView(LoginRequiredMixin, View):
         if Chamada.objects.filter(trecho=trecho, consolidada=True, consolidada_em__gte=uma_semana_atras).exists():
             return redirect('/chamada/')
 
-        # Pega confirmados no trecho
+        # Pega todos inscritos no trecho (confirmados + lista de espera)
         if trecho == 'ida':
-            confirmados = Inscricao.objects.filter(status_ida='confirmado')
+            confirmados = Inscricao.objects.filter(status_ida__in=['confirmado', 'lista_espera'])
         else:
-            confirmados = Inscricao.objects.filter(status_volta='confirmado')
+            confirmados = Inscricao.objects.filter(status_volta__in=['confirmado', 'lista_espera'])
 
         # Marca falta em quem não foi marcado presente
         chamadas_presentes = set(
