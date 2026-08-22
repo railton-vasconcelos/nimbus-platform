@@ -60,11 +60,16 @@ class ChamadaView(LoginRequiredMixin, View):
         chamadas_existentes = {c.perfil_id: c for c in Chamada.objects.filter(trecho=trecho, consolidada=False)}
 
         # Verificar se já foi consolidada NESTA SEMANA
-        # (chamadas consolidadas de semanas anteriores são histórico, não afetam a semana atual)
+        # Só considera consolidada se há chamadas consolidadas E inscrições ativas existem
         uma_semana_atras = timezone.now() - timedelta(days=7)
-        consolidada = Chamada.objects.filter(
-            trecho=trecho, consolidada=True, consolidada_em__gte=uma_semana_atras
-        ).exists()
+        consolidada = (
+            Chamada.objects.filter(
+                trecho=trecho, consolidada=True, consolidada_em__gte=uma_semana_atras
+            ).exists()
+            and Inscricao.objects.filter(
+                **{f'status_{trecho}__in': ['confirmado', 'lista_espera']}
+            ).exists()
+        )
 
         # Contadores
         total, presentes, ausentes = _get_chamada_counters(passageiros, chamadas_existentes)
@@ -213,9 +218,14 @@ class ChamadaListFragment(LoginRequiredMixin, View):
         passageiros = _get_chamada_queryset(trecho, ponto_filter, busca)
         chamadas_existentes = {c.perfil_id: c for c in Chamada.objects.filter(trecho=trecho, consolidada=False)}
         uma_semana_atras = timezone.now() - timedelta(days=7)
-        consolidada = Chamada.objects.filter(
-            trecho=trecho, consolidada=True, consolidada_em__gte=uma_semana_atras
-        ).exists()
+        consolidada = (
+            Chamada.objects.filter(
+                trecho=trecho, consolidada=True, consolidada_em__gte=uma_semana_atras
+            ).exists()
+            and Inscricao.objects.filter(
+                **{f'status_{trecho}__in': ['confirmado', 'lista_espera']}
+            ).exists()
+        )
 
         return render(request, 'attendance/partials/chamada_list.html', {
             'passageiros': passageiros,
