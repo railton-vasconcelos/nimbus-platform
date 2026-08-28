@@ -17,7 +17,7 @@
                 <p class="text-sm font-semibold text-white truncate">{{ nome }}</p>
                 {% if ponto %}<p class="text-xs truncate" style="color: #A1A1AA;">{{ ponto.nome }}</p>{% endif %}
             </div>
-            {% include 'motorista/partials/checkbox.html' with chamada=chamadas|get_item:perfil_id perfil_id=perfil_id trecho=trecho %}
+            {% include 'motorista/partials/checkbox.html' with chamada=chamadas|get_item:perfil_id perfil_id=perfil_id trecho=trecho consolidada=consolidada %}
         </label>
         {% endwith %}{% else %}
         <label class="flex items-center gap-3 rounded-xl p-4 cursor-pointer transition-all active:scale-[0.99]" 
@@ -28,7 +28,7 @@
                 <p class="text-sm font-semibold text-white truncate">{{ nome }}</p>
                 {% if ponto %}<p class="text-xs truncate" style="color: #A1A1AA;">{{ ponto.nome }}</p>{% endif %}
             </div>
-            {% include 'motorista/partials/checkbox.html' with chamada=chamadas|get_item:perfil_id perfil_id=perfil_id trecho=trecho %}
+            {% include 'motorista/partials/checkbox.html' with chamada=chamadas|get_item:perfil_id perfil_id=perfil_id trecho=trecho consolidada=consolidada %}
         </label>
         {% endif %}
         {% endwith %}
@@ -55,7 +55,7 @@
                 <p class="text-sm font-semibold text-white truncate">{{ nome }}</p>
                 {% if ponto %}<p class="text-xs truncate" style="color: #A1A1AA;">{{ ponto.nome }}</p>{% endif %}
             </div>
-            {% include 'motorista/partials/checkbox.html' with chamada=chamadas|get_item:perfil_id perfil_id=perfil_id trecho=trecho %}
+            {% include 'motorista/partials/checkbox.html' with chamada=chamadas|get_item:perfil_id perfil_id=perfil_id trecho=trecho consolidada=consolidada %}
         </label>
         {% endwith %}{% else %}
         <label class="flex items-center gap-3 rounded-xl p-4 cursor-pointer transition-all active:scale-[0.99]" 
@@ -66,7 +66,7 @@
                 <p class="text-sm font-semibold text-white truncate">{{ nome }}</p>
                 {% if ponto %}<p class="text-xs truncate" style="color: #A1A1AA;">{{ ponto.nome }}</p>{% endif %}
             </div>
-            {% include 'motorista/partials/checkbox.html' with chamada=chamadas|get_item:perfil_id perfil_id=perfil_id trecho=trecho %}
+            {% include 'motorista/partials/checkbox.html' with chamada=chamadas|get_item:perfil_id perfil_id=perfil_id trecho=trecho consolidada=consolidada %}
         </label>
         {% endif %}
         {% endwith %}
