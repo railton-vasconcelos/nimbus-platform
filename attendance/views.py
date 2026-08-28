@@ -153,9 +153,9 @@ class ConsolidarChamadaView(LoginRequiredMixin, View):
         else:
             confirmados = Inscricao.objects.filter(status_volta__in=['confirmado', 'lista_espera'])
 
-        # Marca falta em quem não foi marcado presente
+        # Marca falta em quem não foi marcado presente (apenas chamadas NÃO consolidadas)
         chamadas_presentes = set(
-            Chamada.objects.filter(trecho=trecho, presente=True).values_list('perfil_id', flat=True)
+            Chamada.objects.filter(trecho=trecho, consolidada=False, presente=True).values_list('perfil_id', flat=True)
         )
 
         now = timezone.now()
@@ -170,8 +170,8 @@ class ConsolidarChamadaView(LoginRequiredMixin, View):
             update_streak(insc.perfil, presente)
             check_achievements_after_chamada(insc.perfil)
 
-        # Marca todas as chamadas como consolidadas
-        Chamada.objects.filter(trecho=trecho).update(
+        # Marca APENAS as chamadas não consolidadas como consolidadas (não mexe nas antigas)
+        Chamada.objects.filter(trecho=trecho, consolidada=False).update(
             consolidada=True, consolidada_em=now, consolidada_por=user_perfil
         )
 
@@ -287,8 +287,13 @@ class DesconsolidarChamadaView(LoginRequiredMixin, View):
             consumida_por_punicao=False,
         ).update(removida=True, motivo_remocao='Desconsolidação pelo admin')
 
-        # Desmarcar consolidação
-        Chamada.objects.filter(trecho=trecho, consolidada=True).update(
+        # Desmarcar consolidação APENAS das chamadas consolidadas HOJE (não mexe nas antigas)
+        uma_semana_atras = timezone.now() - timedelta(days=7)
+        Chamada.objects.filter(
+            trecho=trecho,
+            consolidada=True,
+            consolidada_em__gte=uma_semana_atras
+        ).update(
             consolidada=False, consolidada_em=None, consolidada_por=None
         )
 
