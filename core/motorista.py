@@ -339,10 +339,12 @@ class MotoristaDownloadListaView(MotoristaRequiredMixin, View):
         from reportlab.lib.pagesizes import A4
         from reportlab.lib.units import cm
         from reportlab.lib import colors
-        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
         from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-        from reportlab.lib.enums import TA_CENTER, TA_LEFT
+        from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
         import io
+        import os
+        from django.conf import settings
         
         if trecho not in self.TRECHOS_VALIDOS:
             return redirect('motorista_painel')
@@ -361,6 +363,14 @@ class MotoristaDownloadListaView(MotoristaRequiredMixin, View):
                 status_volta__in=['confirmado', 'lista_espera']
             ).select_related('perfil', 'ponto_volta').order_by('status_volta', 'ordem_chegada_volta', 'id'))
         
+        # Obter configuração e logo
+        config = ConfiguracaoOnibus.load()
+        logo_path = None
+        if config and config.logo_municipio:
+            logo_path = os.path.join(settings.MEDIA_ROOT, str(config.logo_municipio))
+            if not os.path.exists(logo_path):
+                logo_path = None
+        
         # Criar PDF em memória
         buffer = io.BytesIO()
         doc = SimpleDocTemplate(buffer, pagesize=A4,
@@ -368,96 +378,143 @@ class MotoristaDownloadListaView(MotoristaRequiredMixin, View):
                                 topMargin=1.5*cm, bottomMargin=1.5*cm)
         
         styles = getSampleStyleSheet()
-        title_style = ParagraphStyle('Title2', parent=styles['Title'], fontSize=18, spaceAfter=6)
-        subtitle_style = ParagraphStyle('Subtitle', parent=styles['Normal'], fontSize=10, textColor=colors.grey, spaceAfter=16)
-        heading_style = ParagraphStyle('Heading', parent=styles['Heading2'], fontSize=12, spaceBefore=16, spaceAfter=8, textColor=colors.HexColor('#10B981'))
-        heading_volta_style = ParagraphStyle('HeadingVolta', parent=heading_style, textColor=colors.HexColor('#3B82F6'))
-        heading_espera_style = ParagraphStyle('HeadingEspera', parent=heading_style, textColor=colors.HexColor('#F59E0B'))
+        title_style = ParagraphStyle('Title2', parent=styles['Title'], fontSize=20, spaceAfter=4, fontName='Helvetica-Bold')
+        subtitle_style = ParagraphStyle('Subtitle', parent=styles['Normal'], fontSize=10, textColor=colors.HexColor('#71717A'), spaceAfter=16)
+        heading_style = ParagraphStyle('Heading', parent=styles['Heading2'], fontSize=12, spaceBefore=20, spaceAfter=10, textColor=colors.HexColor('#18181B'))
         
         elements = []
         data_geracao = timezone.localtime().strftime("%d/%m/%Y %H:%M")
         
-        def add_lista_section(inscricoes, trecho_nome, is_ida=True):
+        # Header com logo
+        if logo_path:
+            try:
+                logo = Image(logo_path, width=3*cm, height=3*cm)
+                logo.hAlign = 'RIGHT'
+                
+                # Título à esquerda, logo à direita
+                if trecho == 'ambos':
+                    titulo_texto = 'NIMBUS — Lista de Passageiros'
+                else:
+                    titulo_texto = f'NIMBUS — Lista de {trecho.upper()}'
+                
+                header_data = [[
+                    Paragraph(f'<b>{titulo_texto}</b><br/><font size="9" color="#71717A">Gerado em {data_geracao}</font>', 
+                              ParagraphStyle('HeaderText', fontSize=18, leading=22)),
+                    logo
+                ]]
+                header_table = Table(header_data, colWidths=[13*cm, 4*cm])
+                header_table.setStyle(TableStyle([
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('ALIGN', (1, 0), (1, 0), 'RIGHT'),
+                ]))
+                elements.append(header_table)
+            except:
+                # Fallback se logo não carregar
+                if trecho == 'ambos':
+                    elements.append(Paragraph('NIMBUS — Lista de Passageiros', title_style))
+                else:
+                    elements.append(Paragraph(f'NIMBUS — Lista de {trecho.upper()}', title_style))
+                elements.append(Paragraph(f'Gerado em {data_geracao}', subtitle_style))
+        else:
+            if trecho == 'ambos':
+                elements.append(Paragraph('NIMBUS — Lista de Passageiros', title_style))
+            else:
+                elements.append(Paragraph(f'NIMBUS — Lista de {trecho.upper()}', title_style))
+            elements.append(Paragraph(f'Gerado em {data_geracao}', subtitle_style))
+        
+        # Linha separadora verde
+        elements.append(Spacer(1, 0.3*cm))
+        sep_table = Table([['']], colWidths=[17*cm])
+        sep_table.setStyle(TableStyle([
+            ('LINEABOVE', (0, 0), (-1, 0), 3, colors.HexColor('#10B981')),
+        ]))
+        elements.append(sep_table)
+        elements.append(Spacer(1, 0.5*cm))
+        
+        def add_lista_section(inscricoes, trecho_nome):
             confirmados = [i for i in inscricoes if getattr(i, f'status_{trecho_nome}') == 'confirmado']
             espera = [i for i in inscricoes if getattr(i, f'status_{trecho_nome}') == 'lista_espera']
+            total = len(inscricoes)
             
-            # Título da seção
-            elements.append(Paragraph(f'Lista de {trecho_nome.upper()}', heading_style if is_ida else heading_volta_style))
-            elements.append(Paragraph(f'{len(confirmados)} confirmados · {len(espera)} em espera', subtitle_style))
+            # Stats boxes
+            stats_data = [[
+                Paragraph(f'<b>{len(confirmados)}</b><br/><font size="8" color="#71717A">CONFIRMADOS</font>', 
+                          ParagraphStyle('Stat', fontSize=16, alignment=TA_CENTER, textColor=colors.HexColor('#059669'))),
+                Paragraph(f'<b>{len(espera)}</b><br/><font size="8" color="#71717A">LISTA DE ESPERA</font>', 
+                          ParagraphStyle('Stat', fontSize=16, alignment=TA_CENTER, textColor=colors.HexColor('#D97706'))),
+                Paragraph(f'<b>{total}</b><br/><font size="8" color="#71717A">TOTAL</font>', 
+                          ParagraphStyle('Stat', fontSize=16, alignment=TA_CENTER, textColor=colors.HexColor('#18181B'))),
+            ]]
+            stats_table = Table(stats_data, colWidths=[5.5*cm, 5.5*cm, 5.5*cm])
+            stats_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (0, 0), colors.HexColor('#ECFDF5')),
+                ('BACKGROUND', (1, 0), (1, 0), colors.HexColor('#FEFCE8')),
+                ('BACKGROUND', (2, 0), (2, 0), colors.HexColor('#F4F4F5')),
+                ('ROUNDEDCORNERS', [8, 8, 8, 8]),
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                ('TOPPADDING', (0, 0), (-1, -1), 10),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
+            ]))
+            elements.append(stats_table)
+            elements.append(Spacer(1, 0.5*cm))
             
-            # Tabela de confirmados
-            if confirmados:
-                data = [['#', 'Nome', 'Ponto']]
-                for idx, insc in enumerate(confirmados, 1):
+            # Tabela de passageiros
+            if inscricoes:
+                data = [['#', 'Nome', 'Ponto', 'Status']]
+                for idx, insc in enumerate(inscricoes, 1):
                     ponto = insc.ponto_ida if trecho_nome == 'ida' else insc.ponto_volta
-                    data.append([str(idx), insc.perfil.nome_completo, ponto.nome if ponto else '-'])
+                    status = getattr(insc, f'status_{trecho_nome}')
+                    status_text = 'Confirmado' if status == 'confirmado' else 'Espera'
+                    data.append([
+                        str(idx), 
+                        insc.perfil.nome_completo, 
+                        ponto.nome if ponto else '-',
+                        status_text
+                    ])
                 
-                table = Table(data, colWidths=[1*cm, 11*cm, 5*cm])
+                table = Table(data, colWidths=[1*cm, 9*cm, 5*cm, 2.5*cm])
                 table.setStyle(TableStyle([
-                    ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#10B981') if is_ida else colors.HexColor('#3B82F6')),
-                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+                    ('BACKGROUND', (0, 0), (-1, 0), colors.white),
+                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.HexColor('#71717A')),
                     ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                    ('FONTSIZE', (0, 0), (-1, -1), 9),
-                    ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#E5E7EB')),
+                    ('FONTSIZE', (0, 0), (-1, 0), 8),
+                    ('FONTSIZE', (0, 1), (-1, -1), 10),
+                    ('LINEBELOW', (0, 0), (-1, 0), 2, colors.HexColor('#E4E4E7')),
+                    ('LINEBELOW', (0, 1), (-1, -1), 0.5, colors.HexColor('#F4F4F5')),
                     ('ALIGN', (0, 0), (0, -1), 'CENTER'),
+                    ('ALIGN', (3, 0), (3, -1), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                    ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#F9FAFB')]),
-                    ('LEFTPADDING', (0, 0), (-1, -1), 6),
-                    ('RIGHTPADDING', (0, 0), (-1, -1), 6),
-                    ('TOPPADDING', (0, 0), (-1, -1), 4),
-                    ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+                    ('TOPPADDING', (0, 0), (-1, -1), 8),
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+                    ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#FAFAFA')]),
                 ]))
                 elements.append(table)
-            
-            # Tabela de lista de espera
-            if espera:
-                elements.append(Spacer(1, 0.4*cm))
-                elements.append(Paragraph(f'Lista de Espera ({len(espera)})', heading_espera_style))
-                
-                data = [['Pos.', 'Nome', 'Ponto']]
-                for idx, insc in enumerate(espera, 1):
-                    ponto = insc.ponto_ida if trecho_nome == 'ida' else insc.ponto_volta
-                    data.append([f'{idx}º', insc.perfil.nome_completo, ponto.nome if ponto else '-'])
-                
-                table = Table(data, colWidths=[1*cm, 11*cm, 5*cm])
-                table.setStyle(TableStyle([
-                    ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#F59E0B')),
-                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-                    ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                    ('FONTSIZE', (0, 0), (-1, -1), 9),
-                    ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#E5E7EB')),
-                    ('ALIGN', (0, 0), (0, -1), 'CENTER'),
-                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                    ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#FFFBEB')]),
-                    ('LEFTPADDING', (0, 0), (-1, -1), 6),
-                    ('RIGHTPADDING', (0, 0), (-1, -1), 6),
-                    ('TOPPADDING', (0, 0), (-1, -1), 4),
-                    ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-                ]))
-                elements.append(table)
-        
-        # Título do documento
-        if trecho == 'ambos':
-            elements.append(Paragraph('Lista de Passageiros', title_style))
-        else:
-            elements.append(Paragraph(f'Lista de Passageiros — {trecho.upper()}', title_style))
-        elements.append(Paragraph(f'Gerado em {data_geracao}', subtitle_style))
         
         # Adicionar seções
         if inscricoes_ida:
-            add_lista_section(inscricoes_ida, 'ida', is_ida=True)
+            if trecho == 'ambos':
+                elements.append(Paragraph('IDA', heading_style))
+            add_lista_section(inscricoes_ida, 'ida')
         
         if inscricoes_ida and inscricoes_volta:
             elements.append(Spacer(1, 1*cm))
         
         if inscricoes_volta:
-            add_lista_section(inscricoes_volta, 'volta', is_ida=False)
+            if trecho == 'ambos':
+                elements.append(Paragraph('VOLTA', heading_style))
+            add_lista_section(inscricoes_volta, 'volta')
         
         # Rodapé
         elements.append(Spacer(1, 1*cm))
+        footer_sep = Table([['']], colWidths=[17*cm])
+        footer_sep.setStyle(TableStyle([
+            ('LINEABOVE', (0, 0), (-1, 0), 1, colors.HexColor('#E4E4E7')),
+        ]))
+        elements.append(footer_sep)
+        elements.append(Spacer(1, 0.3*cm))
         elements.append(Paragraph(
             'Nimbus — Transporte Universitário',
-            ParagraphStyle('Footer', parent=styles['Normal'], fontSize=8, textColor=colors.grey, alignment=TA_CENTER)
+            ParagraphStyle('Footer', parent=styles['Normal'], fontSize=9, textColor=colors.HexColor('#A1A1AA'), alignment=TA_CENTER)
         ))
         
         doc.build(elements)
