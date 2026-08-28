@@ -116,6 +116,12 @@ class ConfiguracaoOnibus(models.Model):
         help_text="Data prevista para reabertura do sistema após as férias"
     )
 
+    # Senha do motorista (acesso ao painel /motorista/)
+    senha_motorista = models.CharField(
+        max_length=100, blank=True, default='',
+        help_text="Senha para acesso ao painel do motorista. Deixe vazio para desativar."
+    )
+
     # Identidade visual (logo e favicon customizáveis)
     logo = models.ImageField(
         upload_to='branding/', blank=True, null=True,

@@ -57,6 +57,17 @@ def as_query_params(value, param_name):
     return f'{param_name}={value}'
 
 
+@register.filter
+def get_item(dictionary, key):
+    """
+    Acessa um item de dicionário no template usando chave dinâmica.
+    Uso: {{ chamadas|get_item:perfil_id }}
+    """
+    if dictionary is None:
+        return None
+    return dictionary.get(key)
+
+
 @register.simple_tag
 def query_string(trecho='', ponto_filter=None, busca='', extra=''):
     """

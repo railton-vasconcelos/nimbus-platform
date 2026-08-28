@@ -1,0 +1,13 @@
+{% if consolidada %}
+<input type="checkbox" 
+       class="checkbox-custom"
+       {% if chamada and chamada.presente %}checked{% endif %}
+       disabled>
+{% else %}
+<input type="checkbox" 
+       class="checkbox-custom"
+       {% if chamada and chamada.presente %}checked{% endif %}
+       hx-post="{% url 'motorista_marcar_presenca' perfil_id trecho %}"
+       hx-swap="outerHTML"
+       hx-trigger="click">
+{% endif %}

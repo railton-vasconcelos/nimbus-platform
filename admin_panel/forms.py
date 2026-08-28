@@ -152,6 +152,17 @@ class ConfigForm(forms.ModelForm):
         widget=forms.ClearableFileInput(attrs={'class': DARK_INPUT_CLASS, 'accept': 'image/png,image/jpeg'}),
     )
 
+    senha_motorista = forms.CharField(
+        required=False,
+        label='Senha do painel do motorista',
+        help_text='Deixe vazio para desativar o acesso do motorista.',
+        widget=forms.PasswordInput(attrs={
+            'class': DARK_INPUT_CLASS,
+            'placeholder': 'Digite uma nova senha',
+            'autocomplete': 'new-password',
+        }),
+    )
+
     class Meta:
         model = ConfiguracaoOnibus
         fields = [
@@ -175,6 +186,7 @@ class ConfigForm(forms.ModelForm):
             'logo',
             'favicon',
             'logo_municipio',
+            'senha_motorista',
         ]
 
     def _validate_image(self, file):

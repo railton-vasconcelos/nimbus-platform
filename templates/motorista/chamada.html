@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#050506">
+    <title>Chamada {{ trecho|upper }} — Motorista</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <style>
+        body { background: #050506; }
+        .checkbox-custom {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.03);
+            border: 2px solid rgba(255,255,255,0.15);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .checkbox-custom:checked {
+            background: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %};
+            border-color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %};
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E");
+            background-size: 16px;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        .checkbox-custom:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="min-h-full pb-10" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <div class="px-5 pt-10 max-w-lg mx-auto">
+
+        <!-- Header -->
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{% url 'motorista_painel' %}" 
+               class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" 
+               style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                <svg class="w-5 h-5" fill="none" stroke="#A1A1AA" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            <div class="flex-1">
+                <h1 class="text-xl font-black text-white">Chamada {{ trecho|upper }}</h1>
+                <p class="text-xs" style="color: #52525B;">
+                    {% if consolidada %}Consolidada{% else %}Marque os passageiros presentes{% endif %}
+                </p>
+            </div>
+            {% if consolidada %}
+            <span class="px-3 py-1.5 rounded-lg text-xs font-bold" 
+                  style="background: {% if trecho == 'ida' %}rgba(16,185,129,0.1){% else %}rgba(59,130,246,0.1){% endif %}; color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %};">
+                Feita
+            </span>
+            {% endif %}
+        </div>
+
+        <!-- Contadores -->
+        <div id="chamada-counters" class="mb-5"
+             hx-get="{% url 'motorista_contadores' trecho %}"
+             hx-trigger="presenca-changed from:body"
+             hx-swap="innerHTML">
+            {% include 'motorista/partials/contadores.html' %}
+        </div>
+
+        <!-- Busca -->
+        <div class="mb-4">
+            <input type="text" placeholder="Buscar passageiro..."
+                   oninput="clearTimeout(this._t); this._t = setTimeout(fetchFiltered, 300)"
+                   name="q"
+                   class="w-full rounded-xl px-4 py-3 text-sm outline-none"
+                   style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
+        </div>
+
+        <!-- Filtro por ponto -->
+        {% if pontos %}
+        <div class="flex gap-2 mb-5 overflow-x-auto pb-1 -mx-1 px-1" style="scrollbar-width: none;" id="ponto-filters">
+            <button onclick="togglePonto(this, '')" data-ponto="" 
+                    class="ponto-pill shrink-0 px-3.5 py-2 rounded-full text-[11px] font-semibold transition-all active:scale-95"
+                    style="{% if not ponto_filter %}background: {% if trecho == 'ida' %}rgba(16,185,129,0.15){% else %}rgba(59,130,246,0.15){% endif %}; color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %}; border: 1px solid {% if trecho == 'ida' %}rgba(16,185,129,0.3){% else %}rgba(59,130,246,0.3){% endif %};{% else %}background: rgba(255,255,255,0.02); color: #71717A; border: 1px solid rgba(255,255,255,0.06);{% endif %}">
+                Todos
+            </button>
+            {% for p in pontos %}
+            <button onclick="togglePonto(this, '{{ p.id }}')" data-ponto="{{ p.id }}" 
+                    class="ponto-pill shrink-0 px-3.5 py-2 rounded-full text-[11px] font-semibold transition-all active:scale-95"
+                    style="{% if p.id|stringformat:'d' in ponto_filter %}background: {% if trecho == 'ida' %}rgba(16,185,129,0.15){% else %}rgba(59,130,246,0.15){% endif %}; color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %}; border: 1px solid {% if trecho == 'ida' %}rgba(16,185,129,0.3){% else %}rgba(59,130,246,0.3){% endif %};{% else %}background: rgba(255,255,255,0.02); color: #71717A; border: 1px solid rgba(255,255,255,0.06);{% endif %}">
+                {{ p.nome }}
+            </button>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Lista de passageiros -->
+        <div id="chamada-list">
+            {% include 'motorista/partials/chamada_list.html' %}
+        </div>
+
+    </div>
+
+<script>
+var selectedPontos = [{% for p in ponto_filter %}'{{ p }}',{% endfor %}];
+var currentTrecho = '{{ trecho }}';
+
+function togglePonto(btn, pontoId) {
+    if (pontoId === '') {
+        selectedPontos = [];
+    } else {
+        var idx = selectedPontos.indexOf(pontoId);
+        if (idx > -1) {
+            selectedPontos.splice(idx, 1);
+        } else {
+            selectedPontos.push(pontoId);
+        }
+    }
+    updatePillStyles();
+    fetchFiltered();
+}
+
+function updatePillStyles() {
+    var activeColor = currentTrecho === 'ida' ? '#10B981' : '#3B82F6';
+    var activeBg = currentTrecho === 'ida' ? 'rgba(16,185,129,0.15)' : 'rgba(59,130,246,0.15)';
+    var activeBorder = currentTrecho === 'ida' ? 'rgba(16,185,129,0.3)' : 'rgba(59,130,246,0.3)';
+
+    document.querySelectorAll('.ponto-pill').forEach(function(pill) {
+        var id = pill.getAttribute('data-ponto');
+        var isActive = false;
+        if (id === '' && selectedPontos.length === 0) isActive = true;
+        if (id !== '' && selectedPontos.indexOf(id) > -1) isActive = true;
+
+        if (isActive) {
+            pill.style.background = activeBg;
+            pill.style.color = activeColor;
+            pill.style.borderColor = activeBorder;
+        } else {
+            pill.style.background = 'rgba(255,255,255,0.02)';
+            pill.style.color = '#71717A';
+            pill.style.borderColor = 'rgba(255,255,255,0.06)';
+        }
+    });
+}
+
+function fetchFiltered() {
+    var params = selectedPontos.map(function(p) { return 'ponto=' + p; }).join('&');
+    var searchInput = document.querySelector('input[name="q"]');
+    var q = searchInput ? searchInput.value.trim() : '';
+    if (q) params += (params ? '&' : '') + 'q=' + encodeURIComponent(q);
+    
+    var listUrl = '{% url "motorista_chamada" trecho %}' + (params ? '?' + params : '');
+    var countersUrl = '{% url "motorista_contadores" trecho %}' + (params ? '?' + params : '');
+
+    htmx.ajax('GET', listUrl, {target: '#chamada-list', swap: 'innerHTML'});
+    htmx.ajax('GET', countersUrl, {target: '#chamada-counters', swap: 'innerHTML'});
+}
+</script>
+</body>
+</html>

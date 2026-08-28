@@ -8,6 +8,16 @@ from django.views.static import serve
 from django.conf import settings
 import os
 
+from core.motorista import (
+    MotoristaLoginView,
+    MotoristaLogoutView,
+    MotoristaPainelView,
+    MotoristaChamadaView,
+    MotoristaMarcarPresencaView,
+    MotoristaContadoresFragment,
+    MotoristaDownloadListaView,
+)
+
 
 def serve_sw(request):
     """Serve sw.js from root path so it has scope '/'."""
@@ -27,6 +37,15 @@ urlpatterns = [
 
     # Django admin técnico
     path('django-admin/', admin.site.urls),
+
+    # Painel do Motorista (acesso via senha, sem login)
+    path('motorista/', MotoristaLoginView.as_view(), name='motorista_login'),
+    path('motorista/logout/', MotoristaLogoutView.as_view(), name='motorista_logout'),
+    path('motorista/painel/', MotoristaPainelView.as_view(), name='motorista_painel'),
+    path('motorista/painel/<str:trecho>/', MotoristaChamadaView.as_view(), name='motorista_chamada'),
+    path('motorista/marcar/<int:perfil_id>/<str:trecho>/', MotoristaMarcarPresencaView.as_view(), name='motorista_marcar_presenca'),
+    path('motorista/htmx/contadores/<str:trecho>/', MotoristaContadoresFragment.as_view(), name='motorista_contadores'),
+    path('motorista/lista/<str:trecho>/', MotoristaDownloadListaView.as_view(), name='motorista_download_lista'),
 
     # Apps
     path('', include('core.urls')),

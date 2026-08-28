@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#050506">
+    <title>Motorista — Nimbus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #050506; }
+        .gradient-ring {
+            background: conic-gradient(from 180deg, #10B981, #3B82F6, #8B5CF6, #10B981);
+        }
+    </style>
+</head>
+<body class="h-full flex items-center justify-center px-6">
+    <div class="w-full max-w-sm">
+        <!-- Logo / Header -->
+        <div class="text-center mb-10">
+            <div class="w-20 h-20 mx-auto mb-5 rounded-3xl gradient-ring p-[2px]">
+                <div class="w-full h-full rounded-3xl flex items-center justify-center" style="background: #0A0A0B;">
+                    <svg class="w-10 h-10" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.125-.504 1.125-1.125v-3.75m-18 3.75v-6.75A2.25 2.25 0 013.75 6H6a2.25 2.25 0 012.25 2.25v3.75m12 4.5V10.5a2.25 2.25 0 00-2.25-2.25H15a2.25 2.25 0 00-2.25 2.25v7.5"/>
+                    </svg>
+                </div>
+            </div>
+            <h1 class="text-2xl font-black text-white mb-1">Painel do Motorista</h1>
+            <p class="text-sm" style="color: #52525B;">Digite a senha para acessar</p>
+        </div>
+
+        <!-- Form -->
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            {% if erro %}
+            <div class="rounded-xl p-3 text-xs font-medium" style="background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: #EF4444;">
+                Senha incorreta. Tente novamente.
+            </div>
+            {% endif %}
+
+            <div>
+                <input type="password" name="senha" placeholder="Senha" required autofocus
+                       class="w-full rounded-2xl px-5 py-4 text-base font-medium outline-none transition-all"
+                       style="background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); color: white;"
+                       onfocus="this.style.borderColor='rgba(16,185,129,0.5)'"
+                       onblur="this.style.borderColor='rgba(255,255,255,0.08)'">
+            </div>
+
+            <button type="submit" 
+                    class="w-full py-4 rounded-2xl text-sm font-bold text-white transition-all active:scale-[0.97]"
+                    style="background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 4px 20px rgba(16,185,129,0.2);">
+                Entrar
+            </button>
+        </form>
+
+        <!-- Footer -->
+        <p class="text-center text-[11px] mt-8" style="color: #3F3F46;">
+            Acesso restrito aos motoristas autorizados
+        </p>
+    </div>
+</body>
+</html>

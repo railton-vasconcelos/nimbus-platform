@@ -276,6 +276,40 @@
                 </button>
             </section>
 
+            <!-- Painel do Motorista -->
+            <section class="rounded-2xl p-5" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(59,130,246,0.1);">
+                        <svg class="w-4 h-4" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.125-.504 1.125-1.125v-3.75m-18 3.75v-6.75A2.25 2.25 0 013.75 6H6a2.25 2.25 0 012.25 2.25v3.75m12 4.5V10.5a2.25 2.25 0 00-2.25-2.25H15a2.25 2.25 0 00-2.25 2.25v7.5"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-white">Painel do Motorista</h2>
+                        <p class="text-[10px]" style="color: #52525B;">Acesso via /motorista/ com senha</p>
+                    </div>
+                </div>
+
+                {% if form.instance.senha_motorista %}
+                <div class="flex items-center gap-2 mb-4 px-3 py-2.5 rounded-xl" style="background: rgba(16,185,129,0.08);">
+                    <div class="w-2 h-2 rounded-full" style="background: #10B981;"></div>
+                    <span class="text-xs font-medium" style="color: #6EE7B7;">Ativo — <a href="/motorista/" target="_blank" class="underline">/motorista/</a></span>
+                </div>
+                {% else %}
+                <div class="flex items-center gap-2 mb-4 px-3 py-2.5 rounded-xl" style="background: rgba(113,113,122,0.08);">
+                    <div class="w-2 h-2 rounded-full" style="background: #71717A;"></div>
+                    <span class="text-xs font-medium" style="color: #A1A1AA;">Desativado — defina uma senha para ativar</span>
+                </div>
+                {% endif %}
+
+                <div>
+                    <label class="block text-[11px] font-medium mb-1.5" style="color: #71717A;">
+                        {% if form.instance.senha_motorista %}Nova senha (deixe vazio para manter){% else %}Senha de acesso{% endif %}
+                    </label>
+                    {{ form.senha_motorista }}
+                    {% if form.senha_motorista.errors %}<p class="mt-1 text-[11px]" style="color: #EF4444;">{{ form.senha_motorista.errors.0 }}</p>{% endif %}
+                    <p class="mt-1.5 text-[9px]" style="color: #3F3F46;">O motorista acessa /motorista/ e digita esta senha. Deixe vazio para {% if form.instance.senha_motorista %}manter a atual{% else %}desativar{% endif %}.</p>
+                </div>
+            </section>
+
             <!-- Identidade Visual -->
             <section class="rounded-2xl p-5" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);">
                 <div class="flex items-center gap-2.5 mb-4">

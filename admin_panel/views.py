@@ -559,6 +559,10 @@ class ConfigView(AdminRequiredMixin, View):
             if not request.FILES.get('logo_municipio') and config and config.logo_municipio:
                 new_config.logo_municipio = config.logo_municipio
 
+            # Preservar senha do motorista se o campo estiver vazio (não alterar)
+            if not new_config.senha_motorista and config and config.senha_motorista:
+                new_config.senha_motorista = config.senha_motorista
+
             # Modo férias (não está no ModelForm, tratamos manualmente)
             new_config.modo_ferias = request.POST.get('modo_ferias') == 'on'
             ferias_retorno = request.POST.get('ferias_retorno', '').strip()
