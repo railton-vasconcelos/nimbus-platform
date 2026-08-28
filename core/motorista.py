@@ -421,18 +421,17 @@ class MotoristaDownloadListaView(MotoristaRequiredMixin, View):
             espera = [i for i in inscricoes if getattr(i, f'status_{trecho_nome}') == 'lista_espera']
             total = len(inscricoes)
             
-            # Stats
-            stats_style = ParagraphStyle('Stats', fontSize=14, alignment=TA_CENTER)
-            stats_label = ParagraphStyle('StatsLabel', fontSize=7, alignment=TA_CENTER, textColor=colors.HexColor('#71717A'))
+            # Stats - criar tabelas individuais
+            stats_label_style = ParagraphStyle('StatsLabel', fontSize=7, alignment=TA_CENTER, textColor=colors.HexColor('#71717A'))
             
-            stats_data = [[
-                [Paragraph(f'<b>{len(confirmados)}</b>', ParagraphStyle('S', fontSize=16, alignment=TA_CENTER, textColor=colors.HexColor('#059669'))),
-                 Paragraph('CONFIRMADOS', stats_label)],
-                [Paragraph(f'<b>{len(espera)}</b>', ParagraphStyle('S', fontSize=16, alignment=TA_CENTER, textColor=colors.HexColor('#D97706'))),
-                 Paragraph('LISTA DE ESPERA', stats_label)],
-                [Paragraph(f'<b>{total}</b>', ParagraphStyle('S', fontSize=16, alignment=TA_CENTER, textColor=colors.HexColor('#18181B'))),
-                 Paragraph('TOTAL', stats_label)],
-            ]]
+            stats_data = [
+                (Paragraph(f'<b>{len(confirmados)}</b>', ParagraphStyle('S1', fontSize=16, alignment=TA_CENTER, textColor=colors.HexColor('#059669'))),
+                 Paragraph('CONFIRMADOS', stats_label_style)),
+                (Paragraph(f'<b>{len(espera)}</b>', ParagraphStyle('S2', fontSize=16, alignment=TA_CENTER, textColor=colors.HexColor('#D97706'))),
+                 Paragraph('LISTA DE ESPERA', stats_label_style)),
+                (Paragraph(f'<b>{total}</b>', ParagraphStyle('S3', fontSize=16, alignment=TA_CENTER, textColor=colors.HexColor('#18181B'))),
+                 Paragraph('TOTAL', stats_label_style)),
+            ]
             
             # Criar tabela de stats como nested tables
             stat_tables = []
