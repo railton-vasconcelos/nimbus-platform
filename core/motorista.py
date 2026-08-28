@@ -225,6 +225,7 @@ class MotoristaChamadaView(MotoristaRequiredMixin, View):
         field_status = f'status_{trecho}'
         confirmados = [p for p in passageiros if getattr(p, field_status) == 'confirmado']
         lista_espera = [p for p in passageiros if getattr(p, field_status) == 'lista_espera']
+        espera_count = len(lista_espera)
         
         # Se HTMX request, retorna fragmento
         if request.headers.get('HX-Request'):
@@ -247,6 +248,7 @@ class MotoristaChamadaView(MotoristaRequiredMixin, View):
             'total': total,
             'presentes': presentes,
             'ausentes': ausentes,
+            'espera': espera_count,
             'pontos': pontos,
             'ponto_filter': ponto_filter,
             'busca': busca,
@@ -300,8 +302,10 @@ class MotoristaContadoresFragment(MotoristaRequiredMixin, View):
         # Query de passageiros
         if trecho == 'volta':
             total = Inscricao.objects.filter(status_volta__in=['confirmado', 'lista_espera']).count()
+            espera = Inscricao.objects.filter(status_volta='lista_espera').count()
         else:
             total = Inscricao.objects.filter(status_ida__in=['confirmado', 'lista_espera']).count()
+            espera = Inscricao.objects.filter(status_ida='lista_espera').count()
         
         presentes = Chamada.objects.filter(trecho=trecho, consolidada=False, presente=True).count()
         ausentes = total - presentes
@@ -310,62 +314,148 @@ class MotoristaContadoresFragment(MotoristaRequiredMixin, View):
             'total': total,
             'presentes': presentes,
             'ausentes': ausentes,
+            'espera': espera,
             'trecho': trecho,
         })
 
 
 class MotoristaDownloadListaView(MotoristaRequiredMixin, View):
-    """GET: exibe lista de passageiros para impressão (mesmo formato do admin)."""
+    """GET: gera PDF da lista de passageiros para download direto."""
     
     TRECHOS_VALIDOS = ('ida', 'volta', 'ambos')
     
     def get(self, request, trecho):
+        from django.http import HttpResponse
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.units import cm
+        from reportlab.lib import colors
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+        from reportlab.lib.enums import TA_CENTER, TA_LEFT
+        import io
+        
         if trecho not in self.TRECHOS_VALIDOS:
             return redirect('motorista_painel')
         
-        config = ConfiguracaoOnibus.load()
-        logo_url = ''
-        if config and config.logo_municipio:
-            logo_url = request.build_absolute_uri(config.logo_municipio.url)
+        # Buscar dados
+        inscricoes_ida = None
+        inscricoes_volta = None
         
-        # Para "ambos", usa template multi
-        if trecho == 'ambos':
-            inscricoes_ida = Inscricao.objects.filter(
+        if trecho in ('ida', 'ambos'):
+            inscricoes_ida = list(Inscricao.objects.filter(
                 status_ida__in=['confirmado', 'lista_espera']
-            ).select_related('perfil', 'ponto_ida').order_by('ordem_chegada_ida', 'id')
-            inscricoes_volta = Inscricao.objects.filter(
+            ).select_related('perfil', 'ponto_ida').order_by('status_ida', 'ordem_chegada_ida', 'id'))
+        
+        if trecho in ('volta', 'ambos'):
+            inscricoes_volta = list(Inscricao.objects.filter(
                 status_volta__in=['confirmado', 'lista_espera']
-            ).select_related('perfil', 'ponto_volta').order_by('ordem_chegada_volta', 'id')
+            ).select_related('perfil', 'ponto_volta').order_by('status_volta', 'ordem_chegada_volta', 'id'))
+        
+        # Criar PDF em memória
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=A4,
+                                leftMargin=1.5*cm, rightMargin=1.5*cm,
+                                topMargin=1.5*cm, bottomMargin=1.5*cm)
+        
+        styles = getSampleStyleSheet()
+        title_style = ParagraphStyle('Title2', parent=styles['Title'], fontSize=18, spaceAfter=6)
+        subtitle_style = ParagraphStyle('Subtitle', parent=styles['Normal'], fontSize=10, textColor=colors.grey, spaceAfter=16)
+        heading_style = ParagraphStyle('Heading', parent=styles['Heading2'], fontSize=12, spaceBefore=16, spaceAfter=8, textColor=colors.HexColor('#10B981'))
+        heading_volta_style = ParagraphStyle('HeadingVolta', parent=heading_style, textColor=colors.HexColor('#3B82F6'))
+        heading_espera_style = ParagraphStyle('HeadingEspera', parent=heading_style, textColor=colors.HexColor('#F59E0B'))
+        
+        elements = []
+        data_geracao = timezone.localtime().strftime("%d/%m/%Y %H:%M")
+        
+        def add_lista_section(inscricoes, trecho_nome, is_ida=True):
+            confirmados = [i for i in inscricoes if getattr(i, f'status_{trecho_nome}') == 'confirmado']
+            espera = [i for i in inscricoes if getattr(i, f'status_{trecho_nome}') == 'lista_espera']
             
-            return render(request, 'admin_panel/lista_print_multi.html', {
-                'trecho': trecho,
-                'inscricoes_ida': inscricoes_ida,
-                'inscricoes_volta': inscricoes_volta,
-                'total_ida': inscricoes_ida.count(),
-                'total_volta': inscricoes_volta.count(),
-                'data': timezone.localtime().strftime("%d/%m/%Y %H:%M"),
-                'logo_url': logo_url,
-            })
+            # Título da seção
+            elements.append(Paragraph(f'Lista de {trecho_nome.upper()}', heading_style if is_ida else heading_volta_style))
+            elements.append(Paragraph(f'{len(confirmados)} confirmados · {len(espera)} em espera', subtitle_style))
+            
+            # Tabela de confirmados
+            if confirmados:
+                data = [['#', 'Nome', 'Ponto']]
+                for idx, insc in enumerate(confirmados, 1):
+                    ponto = insc.ponto_ida if trecho_nome == 'ida' else insc.ponto_volta
+                    data.append([str(idx), insc.perfil.nome_completo, ponto.nome if ponto else '-'])
+                
+                table = Table(data, colWidths=[1*cm, 11*cm, 5*cm])
+                table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#10B981') if is_ida else colors.HexColor('#3B82F6')),
+                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+                    ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                    ('FONTSIZE', (0, 0), (-1, -1), 9),
+                    ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#E5E7EB')),
+                    ('ALIGN', (0, 0), (0, -1), 'CENTER'),
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#F9FAFB')]),
+                    ('LEFTPADDING', (0, 0), (-1, -1), 6),
+                    ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+                    ('TOPPADDING', (0, 0), (-1, -1), 4),
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+                ]))
+                elements.append(table)
+            
+            # Tabela de lista de espera
+            if espera:
+                elements.append(Spacer(1, 0.4*cm))
+                elements.append(Paragraph(f'Lista de Espera ({len(espera)})', heading_espera_style))
+                
+                data = [['Pos.', 'Nome', 'Ponto']]
+                for idx, insc in enumerate(espera, 1):
+                    ponto = insc.ponto_ida if trecho_nome == 'ida' else insc.ponto_volta
+                    data.append([f'{idx}º', insc.perfil.nome_completo, ponto.nome if ponto else '-'])
+                
+                table = Table(data, colWidths=[1*cm, 11*cm, 5*cm])
+                table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#F59E0B')),
+                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+                    ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                    ('FONTSIZE', (0, 0), (-1, -1), 9),
+                    ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#E5E7EB')),
+                    ('ALIGN', (0, 0), (0, -1), 'CENTER'),
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#FFFBEB')]),
+                    ('LEFTPADDING', (0, 0), (-1, -1), 6),
+                    ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+                    ('TOPPADDING', (0, 0), (-1, -1), 4),
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+                ]))
+                elements.append(table)
         
-        # Para ida ou volta individual
-        if trecho == 'volta':
-            inscricoes = Inscricao.objects.filter(
-                status_volta__in=['confirmado', 'lista_espera']
-            ).select_related('perfil', 'ponto_volta').order_by('ordem_chegada_volta', 'id')
+        # Título do documento
+        if trecho == 'ambos':
+            elements.append(Paragraph('Lista de Passageiros', title_style))
         else:
-            inscricoes = Inscricao.objects.filter(
-                status_ida__in=['confirmado', 'lista_espera']
-            ).select_related('perfil', 'ponto_ida').order_by('ordem_chegada_ida', 'id')
+            elements.append(Paragraph(f'Lista de Passageiros — {trecho.upper()}', title_style))
+        elements.append(Paragraph(f'Gerado em {data_geracao}', subtitle_style))
         
-        total_confirmados = inscricoes.filter(**{f'status_{trecho}': 'confirmado'}).count()
-        total_espera = inscricoes.filter(**{f'status_{trecho}': 'lista_espera'}).count()
+        # Adicionar seções
+        if inscricoes_ida:
+            add_lista_section(inscricoes_ida, 'ida', is_ida=True)
         
-        return render(request, 'admin_panel/lista_print.html', {
-            'inscricoes': inscricoes,
-            'trecho': trecho,
-            'total': inscricoes.count(),
-            'total_confirmados': total_confirmados,
-            'total_espera': total_espera,
-            'data': timezone.localtime().strftime("%d/%m/%Y %H:%M"),
-            'logo_url': logo_url,
-        })
+        if inscricoes_ida and inscricoes_volta:
+            elements.append(Spacer(1, 1*cm))
+        
+        if inscricoes_volta:
+            add_lista_section(inscricoes_volta, 'volta', is_ida=False)
+        
+        # Rodapé
+        elements.append(Spacer(1, 1*cm))
+        elements.append(Paragraph(
+            'Nimbus — Transporte Universitário',
+            ParagraphStyle('Footer', parent=styles['Normal'], fontSize=8, textColor=colors.grey, alignment=TA_CENTER)
+        ))
+        
+        doc.build(elements)
+        
+        # Retornar PDF
+        buffer.seek(0)
+        filename = f'lista_{trecho}_{timezone.localdate().strftime("%Y%m%d")}.pdf'
+        
+        response = HttpResponse(buffer.getvalue(), content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+        return response
