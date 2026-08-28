@@ -20,6 +20,16 @@ from .models import ConfiguracaoOnibus, Inscricao, PontoEmbarque
 from attendance.models import Chamada
 
 
+def _get_inicio_semana_iso():
+    """Retorna o início da semana ISO atual (segunda-feira 00:00)."""
+    hoje = timezone.localdate()
+    dias_desde_segunda = hoje.weekday()
+    inicio_semana = hoje - timedelta(days=dias_desde_segunda)
+    return timezone.make_aware(
+        timezone.datetime(inicio_semana.year, inicio_semana.month, inicio_semana.day, 0, 0, 0)
+    )
+
+
 # ---------------------------------------------------------------------------
 # Decorador / Mixin para verificar sessão do motorista
 # ---------------------------------------------------------------------------
@@ -139,13 +149,13 @@ class MotoristaPainelView(MotoristaRequiredMixin, View):
         confirmados_volta = Inscricao.objects.filter(status_volta='confirmado').count()
         espera_volta = Inscricao.objects.filter(status_volta='lista_espera').count()
         
-        # Verificar se já foi consolidada nesta semana
-        uma_semana_atras = timezone.now() - timedelta(days=7)
+        # Verificar se já foi consolidada nesta semana ISO
+        inicio_semana = _get_inicio_semana_iso()
         consolidada_ida = Chamada.objects.filter(
-            trecho='ida', consolidada=True, consolidada_em__gte=uma_semana_atras
+            trecho='ida', consolidada=True, consolidada_em__gte=inicio_semana
         ).exists()
         consolidada_volta = Chamada.objects.filter(
-            trecho='volta', consolidada=True, consolidada_em__gte=uma_semana_atras
+            trecho='volta', consolidada=True, consolidada_em__gte=inicio_semana
         ).exists()
         
         # Contadores de presença (chamadas não consolidadas)
@@ -207,10 +217,10 @@ class MotoristaChamadaView(MotoristaRequiredMixin, View):
             for c in Chamada.objects.filter(trecho=trecho, consolidada=False)
         }
         
-        # Verificar se já consolidou nesta semana
-        uma_semana_atras = timezone.now() - timedelta(days=7)
+        # Verificar se já consolidou nesta semana ISO
+        inicio_semana = _get_inicio_semana_iso()
         consolidada = Chamada.objects.filter(
-            trecho=trecho, consolidada=True, consolidada_em__gte=uma_semana_atras
+            trecho=trecho, consolidada=True, consolidada_em__gte=inicio_semana
         ).exists()
         
         # Contadores
@@ -269,9 +279,9 @@ class MotoristaMarcarPresencaView(MotoristaRequiredMixin, View):
         if not Inscricao.objects.filter(**field_filter).exists():
             return HttpResponseForbidden()
         
-        # Verificar se já foi consolidada
-        uma_semana_atras = timezone.now() - timedelta(days=7)
-        if Chamada.objects.filter(trecho=trecho, consolidada=True, consolidada_em__gte=uma_semana_atras).exists():
+        # Verificar se já foi consolidada nesta semana ISO
+        inicio_semana = _get_inicio_semana_iso()
+        if Chamada.objects.filter(trecho=trecho, consolidada=True, consolidada_em__gte=inicio_semana).exists():
             return HttpResponseForbidden()
         
         chamada, created = Chamada.objects.get_or_create(

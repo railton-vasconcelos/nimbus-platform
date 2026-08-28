@@ -11,6 +11,17 @@ from .models import Chamada, Falta
 from .services import PunishmentEngine
 
 
+def _get_inicio_semana_iso():
+    """Retorna o início da semana ISO atual (segunda-feira 00:00)."""
+    hoje = timezone.localdate()
+    # weekday() retorna 0=segunda, 6=domingo
+    dias_desde_segunda = hoje.weekday()
+    inicio_semana = hoje - timedelta(days=dias_desde_segunda)
+    return timezone.make_aware(
+        timezone.datetime(inicio_semana.year, inicio_semana.month, inicio_semana.day, 0, 0, 0)
+    )
+
+
 def _get_chamada_queryset(trecho, ponto_filter=None, busca=''):
     """Helper: retorna queryset de passageiros (confirmados + lista de espera) filtrado por trecho, pontos e busca."""
     if ponto_filter is None:
@@ -59,12 +70,11 @@ class ChamadaView(LoginRequiredMixin, View):
         # Status de presença existente (only non-consolidated records for current session)
         chamadas_existentes = {c.perfil_id: c for c in Chamada.objects.filter(trecho=trecho, consolidada=False)}
 
-        # Verificar se já foi consolidada NESTA SEMANA
-        # Só considera consolidada se há chamadas consolidadas E inscrições ativas existem
-        uma_semana_atras = timezone.now() - timedelta(days=7)
+        # Verificar se já foi consolidada NESTA SEMANA ISO (segunda a domingo)
+        inicio_semana = _get_inicio_semana_iso()
         consolidada = (
             Chamada.objects.filter(
-                trecho=trecho, consolidada=True, consolidada_em__gte=uma_semana_atras
+                trecho=trecho, consolidada=True, consolidada_em__gte=inicio_semana
             ).exists()
             and Inscricao.objects.filter(
                 **{f'status_{trecho}__in': ['confirmado', 'lista_espera']}
@@ -142,9 +152,9 @@ class ConsolidarChamadaView(LoginRequiredMixin, View):
         if trecho not in self.TRECHOS_VALIDOS:
             return HttpResponseForbidden()
 
-        # Verifica se já consolidou NESTA SEMANA
-        uma_semana_atras = timezone.now() - timedelta(days=7)
-        if Chamada.objects.filter(trecho=trecho, consolidada=True, consolidada_em__gte=uma_semana_atras).exists():
+        # Verifica se já consolidou NESTA SEMANA ISO
+        inicio_semana = _get_inicio_semana_iso()
+        if Chamada.objects.filter(trecho=trecho, consolidada=True, consolidada_em__gte=inicio_semana).exists():
             return redirect('/chamada/')
 
         # Pega todos inscritos no trecho (confirmados + lista de espera)
@@ -217,10 +227,10 @@ class ChamadaListFragment(LoginRequiredMixin, View):
 
         passageiros = _get_chamada_queryset(trecho, ponto_filter, busca)
         chamadas_existentes = {c.perfil_id: c for c in Chamada.objects.filter(trecho=trecho, consolidada=False)}
-        uma_semana_atras = timezone.now() - timedelta(days=7)
+        inicio_semana = _get_inicio_semana_iso()
         consolidada = (
             Chamada.objects.filter(
-                trecho=trecho, consolidada=True, consolidada_em__gte=uma_semana_atras
+                trecho=trecho, consolidada=True, consolidada_em__gte=inicio_semana
             ).exists()
             and Inscricao.objects.filter(
                 **{f'status_{trecho}__in': ['confirmado', 'lista_espera']}
@@ -287,12 +297,12 @@ class DesconsolidarChamadaView(LoginRequiredMixin, View):
             consumida_por_punicao=False,
         ).update(removida=True, motivo_remocao='Desconsolidação pelo admin')
 
-        # Desmarcar consolidação APENAS das chamadas consolidadas HOJE (não mexe nas antigas)
-        uma_semana_atras = timezone.now() - timedelta(days=7)
+        # Desmarcar consolidação APENAS das chamadas consolidadas NESTA SEMANA ISO (não mexe nas antigas)
+        inicio_semana = _get_inicio_semana_iso()
         Chamada.objects.filter(
             trecho=trecho,
             consolidada=True,
-            consolidada_em__gte=uma_semana_atras
+            consolidada_em__gte=inicio_semana
         ).update(
             consolidada=False, consolidada_em=None, consolidada_por=None
         )
