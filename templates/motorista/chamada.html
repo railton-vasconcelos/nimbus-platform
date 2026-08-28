@@ -3,27 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#050506">
+    <meta name="theme-color" content="#0f0f10">
     <title>Chamada {{ trecho|upper }} — Motorista</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/htmx.org@2.0.4"></script>
     <style>
-        body { background: #050506; }
+        body { background: #0f0f10; }
         .checkbox-custom {
             appearance: none;
-            width: 24px;
-            height: 24px;
+            width: 28px;
+            height: 28px;
             border-radius: 8px;
-            background: rgba(255,255,255,0.03);
-            border: 2px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.25);
             cursor: pointer;
             transition: all 0.15s ease;
+            flex-shrink: 0;
         }
         .checkbox-custom:checked {
             background: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %};
             border-color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %};
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E");
-            background-size: 16px;
+            background-size: 18px;
             background-position: center;
             background-repeat: no-repeat;
         }
@@ -31,29 +32,32 @@
             opacity: 0.5;
             cursor: not-allowed;
         }
+        .checkbox-custom:not(:disabled):hover {
+            border-color: rgba(255,255,255,0.4);
+        }
     </style>
 </head>
 <body class="min-h-full pb-10" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-    <div class="px-5 pt-10 max-w-lg mx-auto">
+    <div class="px-4 pt-8 max-w-lg mx-auto">
 
         <!-- Header -->
         <div class="flex items-center gap-3 mb-6">
             <a href="{% url 'motorista_painel' %}" 
-               class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" 
-               style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
-                <svg class="w-5 h-5" fill="none" stroke="#A1A1AA" viewBox="0 0 24 24" stroke-width="2">
+               class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" 
+               style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);">
+                <svg class="w-5 h-5" fill="none" stroke="#D4D4D8" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                 </svg>
             </a>
             <div class="flex-1">
                 <h1 class="text-xl font-black text-white">Chamada {{ trecho|upper }}</h1>
-                <p class="text-xs" style="color: #52525B;">
-                    {% if consolidada %}Consolidada{% else %}Marque os passageiros presentes{% endif %}
+                <p class="text-xs" style="color: #A1A1AA;">
+                    {% if consolidada %}Consolidada{% else %}Toque no nome para marcar presença{% endif %}
                 </p>
             </div>
             {% if consolidada %}
             <span class="px-3 py-1.5 rounded-lg text-xs font-bold" 
-                  style="background: {% if trecho == 'ida' %}rgba(16,185,129,0.1){% else %}rgba(59,130,246,0.1){% endif %}; color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %};">
+                  style="background: {% if trecho == 'ida' %}rgba(16,185,129,0.15){% else %}rgba(59,130,246,0.15){% endif %}; color: {% if trecho == 'ida' %}#34D399{% else %}#60A5FA{% endif %};">
                 Feita
             </span>
             {% endif %}
@@ -72,22 +76,22 @@
             <input type="text" placeholder="Buscar passageiro..."
                    oninput="clearTimeout(this._t); this._t = setTimeout(fetchFiltered, 300)"
                    name="q"
-                   class="w-full rounded-xl px-4 py-3 text-sm outline-none"
-                   style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
+                   class="w-full rounded-xl px-4 py-3.5 text-sm outline-none placeholder:text-zinc-500"
+                   style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: white;">
         </div>
 
         <!-- Filtro por ponto -->
         {% if pontos %}
         <div class="flex gap-2 mb-5 overflow-x-auto pb-1 -mx-1 px-1" style="scrollbar-width: none;" id="ponto-filters">
             <button onclick="togglePonto(this, '')" data-ponto="" 
-                    class="ponto-pill shrink-0 px-3.5 py-2 rounded-full text-[11px] font-semibold transition-all active:scale-95"
-                    style="{% if not ponto_filter %}background: {% if trecho == 'ida' %}rgba(16,185,129,0.15){% else %}rgba(59,130,246,0.15){% endif %}; color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %}; border: 1px solid {% if trecho == 'ida' %}rgba(16,185,129,0.3){% else %}rgba(59,130,246,0.3){% endif %};{% else %}background: rgba(255,255,255,0.02); color: #71717A; border: 1px solid rgba(255,255,255,0.06);{% endif %}">
+                    class="ponto-pill shrink-0 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95"
+                    style="{% if not ponto_filter %}background: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %}; color: white;{% else %}background: rgba(255,255,255,0.08); color: #A1A1AA; border: 1px solid rgba(255,255,255,0.1);{% endif %}">
                 Todos
             </button>
             {% for p in pontos %}
             <button onclick="togglePonto(this, '{{ p.id }}')" data-ponto="{{ p.id }}" 
-                    class="ponto-pill shrink-0 px-3.5 py-2 rounded-full text-[11px] font-semibold transition-all active:scale-95"
-                    style="{% if p.id|stringformat:'d' in ponto_filter %}background: {% if trecho == 'ida' %}rgba(16,185,129,0.15){% else %}rgba(59,130,246,0.15){% endif %}; color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %}; border: 1px solid {% if trecho == 'ida' %}rgba(16,185,129,0.3){% else %}rgba(59,130,246,0.3){% endif %};{% else %}background: rgba(255,255,255,0.02); color: #71717A; border: 1px solid rgba(255,255,255,0.06);{% endif %}">
+                    class="ponto-pill shrink-0 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95"
+                    style="{% if p.id|stringformat:'d' in ponto_filter %}background: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %}; color: white;{% else %}background: rgba(255,255,255,0.08); color: #A1A1AA; border: 1px solid rgba(255,255,255,0.1);{% endif %}">
                 {{ p.nome }}
             </button>
             {% endfor %}
@@ -122,8 +126,6 @@ function togglePonto(btn, pontoId) {
 
 function updatePillStyles() {
     var activeColor = currentTrecho === 'ida' ? '#10B981' : '#3B82F6';
-    var activeBg = currentTrecho === 'ida' ? 'rgba(16,185,129,0.15)' : 'rgba(59,130,246,0.15)';
-    var activeBorder = currentTrecho === 'ida' ? 'rgba(16,185,129,0.3)' : 'rgba(59,130,246,0.3)';
 
     document.querySelectorAll('.ponto-pill').forEach(function(pill) {
         var id = pill.getAttribute('data-ponto');
@@ -132,13 +134,13 @@ function updatePillStyles() {
         if (id !== '' && selectedPontos.indexOf(id) > -1) isActive = true;
 
         if (isActive) {
-            pill.style.background = activeBg;
-            pill.style.color = activeColor;
-            pill.style.borderColor = activeBorder;
+            pill.style.background = activeColor;
+            pill.style.color = 'white';
+            pill.style.border = 'none';
         } else {
-            pill.style.background = 'rgba(255,255,255,0.02)';
-            pill.style.color = '#71717A';
-            pill.style.borderColor = 'rgba(255,255,255,0.06)';
+            pill.style.background = 'rgba(255,255,255,0.08)';
+            pill.style.color = '#A1A1AA';
+            pill.style.border = '1px solid rgba(255,255,255,0.1)';
         }
     });
 }

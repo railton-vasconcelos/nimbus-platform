@@ -317,12 +317,37 @@ class MotoristaContadoresFragment(MotoristaRequiredMixin, View):
 class MotoristaDownloadListaView(MotoristaRequiredMixin, View):
     """GET: exibe lista de passageiros para impressão (mesmo formato do admin)."""
     
-    TRECHOS_VALIDOS = ('ida', 'volta')
+    TRECHOS_VALIDOS = ('ida', 'volta', 'ambos')
     
     def get(self, request, trecho):
         if trecho not in self.TRECHOS_VALIDOS:
             return redirect('motorista_painel')
         
+        config = ConfiguracaoOnibus.load()
+        logo_url = ''
+        if config and config.logo_municipio:
+            logo_url = request.build_absolute_uri(config.logo_municipio.url)
+        
+        # Para "ambos", usa template multi
+        if trecho == 'ambos':
+            inscricoes_ida = Inscricao.objects.filter(
+                status_ida__in=['confirmado', 'lista_espera']
+            ).select_related('perfil', 'ponto_ida').order_by('ordem_chegada_ida', 'id')
+            inscricoes_volta = Inscricao.objects.filter(
+                status_volta__in=['confirmado', 'lista_espera']
+            ).select_related('perfil', 'ponto_volta').order_by('ordem_chegada_volta', 'id')
+            
+            return render(request, 'admin_panel/lista_print_multi.html', {
+                'trecho': trecho,
+                'inscricoes_ida': inscricoes_ida,
+                'inscricoes_volta': inscricoes_volta,
+                'total_ida': inscricoes_ida.count(),
+                'total_volta': inscricoes_volta.count(),
+                'data': timezone.localtime().strftime("%d/%m/%Y %H:%M"),
+                'logo_url': logo_url,
+            })
+        
+        # Para ida ou volta individual
         if trecho == 'volta':
             inscricoes = Inscricao.objects.filter(
                 status_volta__in=['confirmado', 'lista_espera']
@@ -334,12 +359,6 @@ class MotoristaDownloadListaView(MotoristaRequiredMixin, View):
         
         total_confirmados = inscricoes.filter(**{f'status_{trecho}': 'confirmado'}).count()
         total_espera = inscricoes.filter(**{f'status_{trecho}': 'lista_espera'}).count()
-        
-        # Obter logo do município
-        config = ConfiguracaoOnibus.load()
-        logo_url = ''
-        if config and config.logo_municipio:
-            logo_url = request.build_absolute_uri(config.logo_municipio.url)
         
         return render(request, 'admin_panel/lista_print.html', {
             'inscricoes': inscricoes,

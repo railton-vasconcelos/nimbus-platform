@@ -3,26 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#050506">
+    <meta name="theme-color" content="#0f0f10">
     <title>Painel do Motorista — Nimbus</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { background: #050506; }
+        body { background: #0f0f10; }
     </style>
 </head>
 <body class="min-h-full pb-10">
-    <div class="px-5 pt-10 max-w-lg mx-auto">
+    <div class="px-4 pt-8 max-w-lg mx-auto">
         
         <!-- Header -->
         <div class="flex items-center justify-between mb-8">
             <div>
                 <h1 class="text-2xl font-black text-white">Painel do Motorista</h1>
-                <p class="text-xs mt-0.5" style="color: #52525B;">Chamada e lista de passageiros</p>
+                <p class="text-xs mt-1" style="color: #A1A1AA;">Chamada e lista de passageiros</p>
             </div>
             <a href="{% url 'motorista_logout' %}" 
-               class="w-10 h-10 rounded-xl flex items-center justify-center transition-all active:scale-90"
-               style="background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.15);">
-                <svg class="w-5 h-5" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="1.5">
+               class="w-11 h-11 rounded-xl flex items-center justify-center transition-all active:scale-90"
+               style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2);">
+                <svg class="w-5 h-5" fill="none" stroke="#F87171" viewBox="0 0 24 24" stroke-width="1.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
                 </svg>
             </a>
@@ -31,41 +31,41 @@
         <!-- Card IDA -->
         <a href="{% url 'motorista_chamada' 'ida' %}" 
            class="block rounded-2xl p-5 mb-4 transition-all active:scale-[0.98]"
-           style="background: rgba(16,185,129,0.04); border: 1px solid rgba(16,185,129,0.15);">
+           style="background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2);">
             
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: rgba(16,185,129,0.1);">
-                        <svg class="w-6 h-6" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="1.5">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: rgba(16,185,129,0.15);">
+                        <svg class="w-6 h-6" fill="none" stroke="#34D399" viewBox="0 0 24 24" stroke-width="1.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12.75 15l3-3m0 0l-3-3m3 3h-7.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </div>
                     <div>
                         <h2 class="text-lg font-bold text-white">IDA</h2>
-                        <p class="text-[11px]" style="color: #52525B;">
+                        <p class="text-xs" style="color: #A1A1AA;">
                             {% if consolidada_ida %}Consolidada{% else %}Chamada aberta{% endif %}
                         </p>
                     </div>
                 </div>
                 {% if consolidada_ida %}
-                <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold" style="background: rgba(16,185,129,0.1); color: #10B981;">
+                <span class="px-3 py-1.5 rounded-lg text-[11px] font-bold" style="background: rgba(16,185,129,0.15); color: #34D399;">
                     Feita
                 </span>
                 {% endif %}
             </div>
 
             <div class="grid grid-cols-3 gap-3">
-                <div class="rounded-xl p-3 text-center" style="background: rgba(0,0,0,0.2);">
+                <div class="rounded-xl p-3 text-center" style="background: rgba(0,0,0,0.3);">
                     <p class="text-2xl font-black text-white">{{ confirmados_ida }}</p>
-                    <p class="text-[10px] font-medium" style="color: #52525B;">Confirmados</p>
+                    <p class="text-[10px] font-medium" style="color: #A1A1AA;">Confirmados</p>
                 </div>
-                <div class="rounded-xl p-3 text-center" style="background: rgba(0,0,0,0.2);">
-                    <p class="text-2xl font-black" style="color: #10B981;">{{ presentes_ida }}</p>
-                    <p class="text-[10px] font-medium" style="color: #52525B;">Presentes</p>
+                <div class="rounded-xl p-3 text-center" style="background: rgba(0,0,0,0.3);">
+                    <p class="text-2xl font-black" style="color: #34D399;">{{ presentes_ida }}</p>
+                    <p class="text-[10px] font-medium" style="color: #A1A1AA;">Presentes</p>
                 </div>
-                <div class="rounded-xl p-3 text-center" style="background: rgba(0,0,0,0.2);">
-                    <p class="text-2xl font-black" style="color: #F59E0B;">{{ espera_ida }}</p>
-                    <p class="text-[10px] font-medium" style="color: #52525B;">Espera</p>
+                <div class="rounded-xl p-3 text-center" style="background: rgba(0,0,0,0.3);">
+                    <p class="text-2xl font-black" style="color: #FBBF24;">{{ espera_ida }}</p>
+                    <p class="text-[10px] font-medium" style="color: #A1A1AA;">Espera</p>
                 </div>
             </div>
         </a>
@@ -73,82 +73,87 @@
         <!-- Card VOLTA -->
         <a href="{% url 'motorista_chamada' 'volta' %}" 
            class="block rounded-2xl p-5 mb-6 transition-all active:scale-[0.98]"
-           style="background: rgba(59,130,246,0.04); border: 1px solid rgba(59,130,246,0.15);">
+           style="background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.2);">
             
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: rgba(59,130,246,0.1);">
-                        <svg class="w-6 h-6" fill="none" stroke="#3B82F6" viewBox="0 0 24 24" stroke-width="1.5">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: rgba(59,130,246,0.15);">
+                        <svg class="w-6 h-6" fill="none" stroke="#60A5FA" viewBox="0 0 24 24" stroke-width="1.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 9l-3 3m0 0l3 3m-3-3h7.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </div>
                     <div>
                         <h2 class="text-lg font-bold text-white">VOLTA</h2>
-                        <p class="text-[11px]" style="color: #52525B;">
+                        <p class="text-xs" style="color: #A1A1AA;">
                             {% if consolidada_volta %}Consolidada{% else %}Chamada aberta{% endif %}
                         </p>
                     </div>
                 </div>
                 {% if consolidada_volta %}
-                <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold" style="background: rgba(59,130,246,0.1); color: #3B82F6;">
+                <span class="px-3 py-1.5 rounded-lg text-[11px] font-bold" style="background: rgba(59,130,246,0.15); color: #60A5FA;">
                     Feita
                 </span>
                 {% endif %}
             </div>
 
             <div class="grid grid-cols-3 gap-3">
-                <div class="rounded-xl p-3 text-center" style="background: rgba(0,0,0,0.2);">
+                <div class="rounded-xl p-3 text-center" style="background: rgba(0,0,0,0.3);">
                     <p class="text-2xl font-black text-white">{{ confirmados_volta }}</p>
-                    <p class="text-[10px] font-medium" style="color: #52525B;">Confirmados</p>
+                    <p class="text-[10px] font-medium" style="color: #A1A1AA;">Confirmados</p>
                 </div>
-                <div class="rounded-xl p-3 text-center" style="background: rgba(0,0,0,0.2);">
-                    <p class="text-2xl font-black" style="color: #3B82F6;">{{ presentes_volta }}</p>
-                    <p class="text-[10px] font-medium" style="color: #52525B;">Presentes</p>
+                <div class="rounded-xl p-3 text-center" style="background: rgba(0,0,0,0.3);">
+                    <p class="text-2xl font-black" style="color: #60A5FA;">{{ presentes_volta }}</p>
+                    <p class="text-[10px] font-medium" style="color: #A1A1AA;">Presentes</p>
                 </div>
-                <div class="rounded-xl p-3 text-center" style="background: rgba(0,0,0,0.2);">
-                    <p class="text-2xl font-black" style="color: #F59E0B;">{{ espera_volta }}</p>
-                    <p class="text-[10px] font-medium" style="color: #52525B;">Espera</p>
+                <div class="rounded-xl p-3 text-center" style="background: rgba(0,0,0,0.3);">
+                    <p class="text-2xl font-black" style="color: #FBBF24;">{{ espera_volta }}</p>
+                    <p class="text-[10px] font-medium" style="color: #A1A1AA;">Espera</p>
                 </div>
             </div>
         </a>
 
-        <!-- Info -->
-        <div class="rounded-xl p-4 mb-6" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
-            <div class="flex items-start gap-3">
-                <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="1.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
-                </svg>
-                <p class="text-xs" style="color: #52525B;">
-                    Toque em um card para abrir a chamada. Você pode marcar presença dos passageiros, mas a consolidação (atribuir faltas) só pode ser feita pelo admin.
-                </p>
-            </div>
-        </div>
-
         <!-- Botões de Download -->
-        <div class="rounded-2xl p-5" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+        <div class="rounded-2xl p-5 mb-6" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
             <div class="flex items-center gap-2.5 mb-4">
-                <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(168,85,247,0.1);">
-                    <svg class="w-4 h-4" fill="none" stroke="#A855F7" viewBox="0 0 24 24" stroke-width="2">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background: rgba(168,85,247,0.12);">
+                    <svg class="w-5 h-5" fill="none" stroke="#C084FC" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
                     </svg>
                 </div>
                 <div>
                     <h2 class="text-sm font-bold text-white">Baixar Lista</h2>
-                    <p class="text-[10px]" style="color: #52525B;">Imprimir ou salvar como PDF</p>
+                    <p class="text-xs" style="color: #A1A1AA;">Imprimir ou salvar como PDF</p>
                 </div>
             </div>
             
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-3 gap-2">
                 <a href="{% url 'motorista_download_lista' 'ida' %}" target="_blank"
                    class="py-3 rounded-xl text-xs font-bold text-center transition-all active:scale-[0.97]"
-                   style="background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.15); color: #10B981;">
-                    Lista IDA
+                   style="background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25); color: #34D399;">
+                    IDA
                 </a>
                 <a href="{% url 'motorista_download_lista' 'volta' %}" target="_blank"
                    class="py-3 rounded-xl text-xs font-bold text-center transition-all active:scale-[0.97]"
-                   style="background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.15); color: #3B82F6;">
-                    Lista VOLTA
+                   style="background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.25); color: #60A5FA;">
+                    VOLTA
                 </a>
+                <a href="{% url 'motorista_download_lista' 'ambos' %}" target="_blank"
+                   class="py-3 rounded-xl text-xs font-bold text-center transition-all active:scale-[0.97]"
+                   style="background: rgba(168,85,247,0.12); border: 1px solid rgba(168,85,247,0.25); color: #C084FC;">
+                    AMBAS
+                </a>
+            </div>
+        </div>
+
+        <!-- Info -->
+        <div class="rounded-xl p-4" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+            <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+                </svg>
+                <p class="text-xs" style="color: #71717A;">
+                    Toque em um card para abrir a chamada. A consolidação (atribuir faltas) só pode ser feita pelo admin.
+                </p>
             </div>
         </div>
 
