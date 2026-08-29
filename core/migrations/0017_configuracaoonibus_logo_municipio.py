@@ -6,8 +6,9 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('core', '0016_remove_inscricao_idx_inscricao_status_ida_and_more'),
+        ('core', '0015_add_indexes_inscricao_status'),
     ]
+
 
     operations = [
         migrations.AddField(

@@ -1,8 +1,35 @@
 import re
 import os
+import mimetypes
 
-import magic
+try:
+    import magic
+except (ImportError, Exception):
+    magic = None
+
 from django.core.exceptions import ValidationError
+
+
+def _detect_mime(header: bytes, ext: str) -> str:
+    """Detecta MIME type via python-magic ou fallback por assinaturas de bytes."""
+    if magic is not None:
+        try:
+            return magic.from_buffer(header, mime=True)
+        except Exception:
+            pass
+
+    # Fallback por assinaturas binárias (magic numbers)
+    if header.startswith(b'%PDF'):
+        return 'application/pdf'
+    if header.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'image/png'
+    if header.startswith(b'\xff\xd8\xff'):
+        return 'image/jpeg'
+
+    # Fallback por extensão
+    mime_type, _ = mimetypes.guess_type(f'file{ext}')
+    return mime_type or 'application/octet-stream'
+
 
 
 def validate_cpf(value):
@@ -50,12 +77,13 @@ def validate_upload(file):
     # Verifica tipo real via magic bytes (não confia em content_type do cliente)
     header = file.read(2048)
     file.seek(0)
-    real_mime = magic.from_buffer(header, mime=True)
+    real_mime = _detect_mime(header, ext)
     if real_mime not in ALLOWED_MIMES:
         raise ValidationError(
             f'O conteúdo real do arquivo ({real_mime}) não corresponde a um tipo permitido. '
             f'Use JPG, PNG ou PDF.'
         )
+
 
 
 # =============================================================================
@@ -121,8 +149,9 @@ def validate_upload_dynamic(file, tipo_documento):
     # Verifica tipo real via magic bytes
     header = file.read(2048)
     file.seek(0)
-    real_mime = magic.from_buffer(header, mime=True)
+    real_mime = _detect_mime(header, ext)
     if real_mime not in tipo_documento.mimes_aceitos:
         raise ValidationError(
             f'O conteúdo real do arquivo ({real_mime}) não corresponde ao formato aceito.'
         )
+

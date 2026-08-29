@@ -2,24 +2,28 @@ from django.test import TestCase, Client
 from django.contrib.auth.models import User
 from django.urls import reverse
 
+from accounts.services import format_person_name
 from .models import Perfil
+
 
 
 class ProfileEditViewTest(TestCase):
     """Tests for ProfileEditView — edits instituicao/curso without changing status."""
 
     def setUp(self):
+        from core.models import TipoDocumento
+        TipoDocumento.objects.all().delete()
         self.client = Client()
         self.user = User.objects.create_user(
             username='aluno@test.com', email='aluno@test.com', password='testpass123'
         )
         self.perfil = self.user.perfil
-        self.perfil.nome_completo = 'Aluno Teste'
+        self.perfil.nome_civil = 'Aluno Teste'
         self.perfil.cpf = '12345678901'
         self.perfil.instituicao = 'UFC'
         self.perfil.curso = 'Computação'
-        self.perfil.ano_ingresso = 2022
-        self.perfil.ano_formatura = 2026
+        self.perfil.ano_ingresso = '2022.1'
+        self.perfil.ano_formatura = '2026.2'
         self.perfil.rg_url = 'fake_rg.pdf'
         self.perfil.matricula_url = 'fake_matricula.pdf'
         self.perfil.status_analise = 'aprovado'
@@ -54,6 +58,8 @@ class ProfileEditViewTest(TestCase):
         response = self.client.post(self.url, {
             'instituicao': 'UECE',
             'curso': 'Direito',
+            'ano_ingresso': '2022.1',
+            'ano_formatura': '2026.2',
         })
         self.assertEqual(response.status_code, 200)
         self.perfil.refresh_from_db()
@@ -66,9 +72,12 @@ class ProfileEditViewTest(TestCase):
         self.client.post(self.url, {
             'instituicao': 'IFCE',
             'curso': 'Engenharia',
+            'ano_ingresso': '2022.1',
+            'ano_formatura': '2026.2',
         })
         self.perfil.refresh_from_db()
         self.assertEqual(self.perfil.status_analise, 'aprovado')
+
 
     def test_post_invalid_data_returns_form_with_errors(self):
         """POST with empty fields should return form errors."""
@@ -91,5 +100,51 @@ class ProfileEditViewTest(TestCase):
         self.perfil.refresh_from_db()
         self.assertEqual(self.perfil.nome_completo, 'Aluno Teste')
         self.assertEqual(self.perfil.cpf, '12345678901')
-        self.assertEqual(self.perfil.ano_ingresso, 2022)
-        self.assertEqual(self.perfil.ano_formatura, 2026)
+        self.assertEqual(self.perfil.ano_ingresso, '2022.1')
+        self.assertEqual(self.perfil.ano_formatura, '2026.2')
+
+
+class FormatPersonNameTest(TestCase):
+    """Testa sanitização e padronização de nomes."""
+
+    def test_trim_e_title_case_com_acentos(self):
+        self.assertEqual(
+            format_person_name('  joÃO DA siLva  '),
+            'João da Silva'
+        )
+
+    def test_conectivos_minusculos(self):
+        self.assertEqual(
+            format_person_name('MARIA DE LOURDES'),
+            'Maria de Lourdes'
+        )
+
+    def test_conjuncao_e_minuscula(self):
+        self.assertEqual(
+            format_person_name('ana clara e souza'),
+            'Ana Clara e Souza'
+        )
+
+    def test_espacos_multiplos_colapsados(self):
+        self.assertEqual(
+            format_person_name('carlos    eduardo'),
+            'Carlos Eduardo'
+        )
+
+    def test_string_vazia(self):
+        self.assertEqual(format_person_name(''), '')
+
+    def test_primeira_palavra_nunca_e_conectivo(self):
+        # Mesmo "de" como primeira palavra deve ficar Title Case
+        self.assertEqual(
+            format_person_name('de souza'),
+            'De Souza'
+        )
+
+    def test_todos_conectivos(self):
+        self.assertEqual(
+            format_person_name('JOSÉ DAS DORES DOS SANTOS'),
+            'José das Dores dos Santos'
+        )
+
+
