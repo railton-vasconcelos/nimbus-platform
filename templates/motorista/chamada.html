@@ -66,7 +66,7 @@
         <!-- Contadores -->
         <div id="chamada-counters" class="mb-5"
              hx-get="{% url 'motorista_contadores' trecho %}"
-             hx-trigger="presenca-changed from:body, every 10s"
+             hx-trigger="presenca-changed from:body"
              hx-swap="innerHTML">
             {% include 'motorista/partials/contadores.html' %}
         </div>
@@ -99,10 +99,7 @@
         {% endif %}
 
         <!-- Lista de passageiros -->
-        <div id="chamada-list"
-             hx-get="{% url 'motorista_chamada' trecho %}"
-             hx-trigger="every 10s"
-             hx-swap="innerHTML">
+        <div id="chamada-list">
             {% include 'motorista/partials/chamada_list.html' %}
         </div>
 
