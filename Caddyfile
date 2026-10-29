@@ -23,8 +23,8 @@
     @sw path /sw.js /static/js/sw.js
     header @sw Cache-Control "no-cache, no-store, must-revalidate"
 
-    # Static files com cache agressivo no cliente
-    handle /static/* {
+    # Static files com cache agressivo no cliente (handle_path faz strip_prefix de /static)
+    handle_path /static/* {
         root * /srv/static
         header {
             Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
