@@ -160,4 +160,4 @@ class ExportarListaTests(TestCase):
         self.assertEqual(response.status_code, 200)
         content = response.content.decode('utf-8')
         self.assertIn('handleExportClick', content)
-        self.assertIn('admin_gerar_download_token', content)
+        self.assertIn('/admin-painel/exportar-token/', content)
