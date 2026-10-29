@@ -236,3 +236,12 @@ class ConfigForm(forms.ModelForm):
         if dia == 0:
             return None
         return dia
+
+    def clean_senha_motorista(self):
+        senha = self.cleaned_data.get('senha_motorista', '').strip()
+        desativar = self.data.get('desativar_senha_motorista') == 'on'
+        if desativar:
+            return ''
+        if not senha and self.instance and self.instance.pk and self.instance.senha_motorista:
+            return self.instance.senha_motorista
+        return senha

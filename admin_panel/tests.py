@@ -161,3 +161,64 @@ class ExportarListaTests(TestCase):
         content = response.content.decode('utf-8')
         self.assertIn('handleExportClick', content)
         self.assertIn('/admin-painel/exportar-token/', content)
+
+    def _get_config_post_data(self, **overrides):
+        data = {
+            'capacidade': 40,
+            'dia_viagem_ida': 5,
+            'horario_ida': '18:00',
+            'dia_viagem_volta': 7,
+            'horario_volta': '18:00',
+            'dia_abertura': 1,
+            'hora_abertura': '08:00',
+            'dia_fechamento': 4,
+            'hora_fechamento': '23:59',
+            'minutos_fechar_antes_ida': 30,
+            'minutos_reabrir_apos_ida': 60,
+            'minutos_fechar_antes_volta': 30,
+            'minutos_reabrir_apos_volta': 60,
+            'reset_mode': 'antes_abertura',
+            'reset_minutos_antes_abertura': 60,
+            'reset_dia': 1,
+            'reset_hora': '07:00',
+            'senha_motorista': '',
+        }
+        data.update(overrides)
+        return data
+
+    def test_senha_motorista_preservada_quando_vazia_ao_salvar_config(self):
+        self.config.senha_motorista = 'senha_segura_123'
+        self.config.save()
+
+        url = reverse('admin_panel:admin_config')
+        post_data = self._get_config_post_data(capacidade=45, senha_motorista='')
+        response = self.client.post(url, post_data, secure=True)
+        self.assertEqual(response.status_code, 302)
+
+        config_atualizada = ConfiguracaoOnibus.load()
+        self.assertEqual(config_atualizada.capacidade, 45)
+        self.assertEqual(config_atualizada.senha_motorista, 'senha_segura_123')
+
+    def test_senha_motorista_alterada_quando_preenchida(self):
+        self.config.senha_motorista = 'senha_antiga'
+        self.config.save()
+
+        url = reverse('admin_panel:admin_config')
+        post_data = self._get_config_post_data(senha_motorista='nova_senha_456')
+        response = self.client.post(url, post_data, secure=True)
+        self.assertEqual(response.status_code, 302)
+
+        config_atualizada = ConfiguracaoOnibus.load()
+        self.assertEqual(config_atualizada.senha_motorista, 'nova_senha_456')
+
+    def test_senha_motorista_desativada_com_checkbox(self):
+        self.config.senha_motorista = 'senha_ativa'
+        self.config.save()
+
+        url = reverse('admin_panel:admin_config')
+        post_data = self._get_config_post_data(desativar_senha_motorista='on', senha_motorista='')
+        response = self.client.post(url, post_data, secure=True)
+        self.assertEqual(response.status_code, 302)
+
+        config_atualizada = ConfiguracaoOnibus.load()
+        self.assertEqual(config_atualizada.senha_motorista, '')

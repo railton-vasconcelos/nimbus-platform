@@ -534,6 +534,10 @@ class ConfigView(AdminRequiredMixin, View):
     def post(self, request):
         config = ConfiguracaoOnibus.load()
         old_capacidade = config.capacidade if config else None
+        old_senha_motorista = config.senha_motorista if config else ''
+        old_logo = config.logo if config else None
+        old_favicon = config.favicon if config else None
+        old_logo_municipio = config.logo_municipio if config else None
 
         if config:
             form = ConfigForm(request.POST, request.FILES, instance=config)
@@ -552,17 +556,22 @@ class ConfigView(AdminRequiredMixin, View):
             new_config.pk = 1
 
             # Preservar logo/favicon se nenhum arquivo novo foi enviado
-            if not request.FILES.get('logo') and config and config.logo:
-                new_config.logo = config.logo
-            if not request.FILES.get('favicon') and config and config.favicon:
-                new_config.favicon = config.favicon
-            if not request.FILES.get('logo_municipio') and config and config.logo_municipio:
-                new_config.logo_municipio = config.logo_municipio
+            if not request.FILES.get('logo') and old_logo:
+                new_config.logo = old_logo
+            if not request.FILES.get('favicon') and old_favicon:
+                new_config.favicon = old_favicon
+            if not request.FILES.get('logo_municipio') and old_logo_municipio:
+                new_config.logo_municipio = old_logo_municipio
 
-            # Preservar senha do motorista se o campo estiver vazio (não alterar)
-            if not new_config.senha_motorista and config and config.senha_motorista:
-                new_config.senha_motorista = config.senha_motorista
-
+            # Preservar senha do motorista (s? desativa se o usu?rio marcar a op??o explicitamente)
+            desativar_motorista = request.POST.get('desativar_senha_motorista') == 'on'
+            nova_senha = form.cleaned_data.get('senha_motorista', '').strip()
+            if desativar_motorista:
+                new_config.senha_motorista = ''
+            elif nova_senha:
+                new_config.senha_motorista = nova_senha
+            else:
+                new_config.senha_motorista = old_senha_motorista
             # Modo férias (não está no ModelForm, tratamos manualmente)
             new_config.modo_ferias = request.POST.get('modo_ferias') == 'on'
             ferias_retorno = request.POST.get('ferias_retorno', '').strip()
