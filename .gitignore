@@ -33,3 +33,6 @@ Thumbs.db
 capacitor/android/
 !capacitor/android/app/src/main/java/com/nimbus/app/MainActivity.java
 capacitor/node_modules/
+
+# Backups
+backups/

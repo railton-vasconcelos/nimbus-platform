@@ -99,17 +99,17 @@
             </div>
         </div>
 
-        <!-- Imprimir -->
+        <!-- Exportar PDF -->
         <div class="rounded-2xl p-4 mb-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
-            <p class="text-[10px] font-bold mb-3 text-white">Imprimir lista</p>
+            <p class="text-[10px] font-bold mb-3 text-white">Exportar lista (PDF)</p>
             <div class="grid grid-cols-3 gap-2">
-                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=ida&formato=print" target="_blank" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">
+                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=ida&formato=pdf" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">
                     IDA
                 </a>
-                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=volta&formato=print" target="_blank" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">
+                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=volta&formato=pdf" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">
                     VOLTA
                 </a>
-                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=ambos&formato=print" target="_blank" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">
+                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=ambos&formato=pdf" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">
                     Ambos
                 </a>
             </div>

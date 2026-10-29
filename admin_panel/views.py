@@ -1287,7 +1287,11 @@ class ExportarListaPDFView(AdminRequiredMixin, View):
                 status_ida__in=['confirmado', 'lista_espera']
             ).select_related('perfil', 'ponto_ida').order_by('ordem_chegada_ida', 'id')
 
-        if formato == 'print':
+        if formato in ('print', 'pdf'):
+            from core.pdf_utils import gerar_pdf_lista_passageiros
+            return gerar_pdf_lista_passageiros(trecho)
+
+        if formato == 'html_print':
             total_confirmados = inscricoes.filter(**{f'status_{trecho}': 'confirmado'}).count()
             total_espera = inscricoes.filter(**{f'status_{trecho}': 'lista_espera'}).count()
             
@@ -1816,8 +1820,12 @@ class ExportarListaXLSXView(AdminRequiredMixin, View):
         trecho = request.GET.get('trecho', 'ambos')  # ida, volta, ambos
         formato = request.GET.get('formato', 'xlsx')
 
-        # Imprimir ambos
-        if formato == 'print':
+        # PDF export (direto) ou HTML print
+        if formato in ('print', 'pdf'):
+            from core.pdf_utils import gerar_pdf_lista_passageiros
+            return gerar_pdf_lista_passageiros(trecho)
+
+        if formato == 'html_print':
             inscricoes_ida = Inscricao.objects.filter(
                 status_ida__in=['confirmado', 'lista_espera']
             ).select_related('perfil', 'ponto_ida').order_by('ordem_chegada_ida', 'id')
