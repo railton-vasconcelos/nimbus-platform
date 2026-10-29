@@ -32,10 +32,17 @@ class ConfigForm(forms.ModelForm):
     limite_faltas = forms.IntegerField(
         min_value=1,
         initial=3,
+        required=False,
         label='Limite de faltas para suspensão',
         help_text='Quantidade de faltas acumuladas que gera suspensão no ciclo seguinte (Ida e Volta).',
         widget=forms.NumberInput(attrs={'class': DARK_INPUT_CLASS, 'min': '1'}),
     )
+
+    def clean_limite_faltas(self):
+        val = self.cleaned_data.get('limite_faltas')
+        if not val or val < 1:
+            return 3
+        return val
 
     dia_viagem_ida = forms.TypedChoiceField(
         coerce=int,
