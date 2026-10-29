@@ -101,8 +101,6 @@
     {% endfor %}
 </div>
 
-
-
 {% else %}
 <div class="text-center py-16">
     <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
@@ -111,11 +109,5 @@
         </svg>
     </div>
     <p class="text-xs" style="color: #27272A;">Nenhum passageiro inscrito</p>
-</div>
-{% endif %}
-
-{% if total_confirmados is not None %}
-<div id="stats-section" hx-swap-oob="outerHTML">
-    {% include 'core/partials/stats_bar.html' %}
 </div>
 {% endif %}

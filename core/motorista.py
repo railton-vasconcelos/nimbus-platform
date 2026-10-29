@@ -292,27 +292,13 @@ class MotoristaMarcarPresencaView(MotoristaRequiredMixin, View):
             chamada.presente = not chamada.presente
             chamada.save()
         
-        # Recalcular contadores para OOB swap instantâneo em uma única requisição
-        passageiros = _get_chamada_queryset(trecho)
-        chamadas_existentes = {
-            c.perfil_id: c 
-            for c in Chamada.objects.filter(trecho=trecho, consolidada=False)
-        }
-        total = passageiros.count()
-        presentes = sum(
-            1 for p in passageiros
-            if chamadas_existentes.get(p.perfil_id) and chamadas_existentes[p.perfil_id].presente
-        )
-        ausentes = total - presentes
-
-        return render(request, 'motorista/partials/checkbox.html', {
+        response = render(request, 'motorista/partials/checkbox.html', {
             'chamada': chamada,
             'perfil_id': perfil_id,
             'trecho': trecho,
-            'total': total,
-            'presentes': presentes,
-            'ausentes': ausentes,
         })
+        response['HX-Trigger'] = 'presenca-changed'
+        return response
 
 
 class MotoristaContadoresFragment(MotoristaRequiredMixin, View):

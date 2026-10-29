@@ -11,8 +11,3 @@
        hx-swap="outerHTML"
        hx-trigger="change">
 {% endif %}
-{% if total is not None %}
-<div id="chamada-counters" hx-swap-oob="innerHTML">
-    {% include 'motorista/partials/contadores.html' with total=total presentes=presentes ausentes=ausentes espera=espera %}
-</div>
-{% endif %}

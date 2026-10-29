@@ -47,8 +47,11 @@
         </a>
     </div>
 
-    <!-- Contadores -->
-    <div id="chamada-counters" class="mb-5">
+    <!-- Contadores Globais no Topo da Viagem -->
+    <div id="chamada-counters" class="mb-5"
+         hx-get="{% url 'htmx_chamada_counters' trecho %}"
+         hx-trigger="presenca-changed from:body"
+         hx-swap="innerHTML">
         {% include 'attendance/partials/counters.html' %}
     </div>
 

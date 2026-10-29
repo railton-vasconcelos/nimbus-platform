@@ -1,81 +1,9 @@
 {% extends 'base.html' %}
 {% load core_tags %}
 
-{% block title %}Lista — Nimbus
-{% if is_admin %}
-<form id="delete-form" method="post" action="" style="display:none;">
-    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
-</form>
-<script>
-var openPanel = null;
-function toggleActions(id) {
-    var panel = document.getElementById('actions-' + id);
-    if (openPanel && openPanel !== panel) {
-        openPanel.style.transform = 'translateX(100%)';
-    }
-    if (panel.style.transform === 'translateX(0px)' || panel.style.transform === 'translateX(0%)') {
-        panel.style.transform = 'translateX(100%)';
-        openPanel = null;
-    } else {
-        panel.style.transform = 'translateX(0%)';
-        openPanel = panel;
-    }
-}
-function confirmDelete(inscId, nome, trecho) {
-    if (confirm('Apagar inscrição de ' + nome + '?')) {
-        var form = document.getElementById('delete-form');
-        form.action = '/admin-painel/inscricoes/' + inscId + '/deletar/?trecho=' + trecho;
-        form.submit();
-    }
-}
-document.addEventListener('click', function(e) {
-    if (openPanel && !e.target.closest('[id^="row-"]')) {
-        openPanel.style.transform = 'translateX(100%)';
-        openPanel = null;
-    }
-});
-</script>
-{% endif %}
+{% block title %}Lista — Nimbus{% endblock %}
 
-{% endblock %}
-
-{% block main_class %}!pb-0 !flex-none
-{% if is_admin %}
-<form id="delete-form" method="post" action="" style="display:none;">
-    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
-</form>
-<script>
-var openPanel = null;
-function toggleActions(id) {
-    var panel = document.getElementById('actions-' + id);
-    if (openPanel && openPanel !== panel) {
-        openPanel.style.transform = 'translateX(100%)';
-    }
-    if (panel.style.transform === 'translateX(0px)' || panel.style.transform === 'translateX(0%)') {
-        panel.style.transform = 'translateX(100%)';
-        openPanel = null;
-    } else {
-        panel.style.transform = 'translateX(0%)';
-        openPanel = panel;
-    }
-}
-function confirmDelete(inscId, nome, trecho) {
-    if (confirm('Apagar inscrição de ' + nome + '?')) {
-        var form = document.getElementById('delete-form');
-        form.action = '/admin-painel/inscricoes/' + inscId + '/deletar/?trecho=' + trecho;
-        form.submit();
-    }
-}
-document.addEventListener('click', function(e) {
-    if (openPanel && !e.target.closest('[id^="row-"]')) {
-        openPanel.style.transform = 'translateX(100%)';
-        openPanel = null;
-    }
-});
-</script>
-{% endif %}
-
-{% endblock %}
+{% block main_class %}!pb-0 !flex-none{% endblock %}
 
 {% block content %}
 <div class="fixed inset-0 flex flex-col" style="background: #050506; padding-bottom: 64px;">
@@ -107,26 +35,7 @@ document.addEventListener('click', function(e) {
         </div>
 
         <!-- Stats -->
-        <div id="stats-section" class="grid grid-cols-{% if pos_espera > 0 %}4{% else %}3{% endif %} gap-2 mb-4">
-            <div class="rounded-xl p-2.5 text-center" style="background: rgba(16,185,129,0.04); border: 1px solid rgba(16,185,129,0.1);">
-                <p class="text-base font-black text-white">{{ total_confirmados }}</p>
-                <p class="text-[8px] font-bold uppercase tracking-wider" style="color: #10B981;">Confirmados</p>
-            </div>
-            <div class="rounded-xl p-2.5 text-center" style="background: rgba(251,191,36,0.04); border: 1px solid rgba(251,191,36,0.1);">
-                <p class="text-base font-black text-white">{{ total_espera }}</p>
-                <p class="text-[8px] font-bold uppercase tracking-wider" style="color: #FBBF24;">Na espera</p>
-            </div>
-            <div class="rounded-xl p-2.5 text-center" style="background: {% if pos_geral > 0 %}{% if pos_espera > 0 %}rgba(251,191,36,0.04){% else %}rgba(16,185,129,0.04){% endif %}{% else %}rgba(255,255,255,0.02){% endif %}; border: 1px solid {% if pos_geral > 0 %}{% if pos_espera > 0 %}rgba(251,191,36,0.1){% else %}rgba(16,185,129,0.1){% endif %}{% else %}rgba(255,255,255,0.06){% endif %};">
-                <p class="text-base font-black" style="color: {% if pos_geral > 0 %}{% if pos_espera > 0 %}#FBBF24{% else %}#10B981{% endif %}{% else %}#27272A{% endif %};">{% if pos_geral > 0 %}#{{ pos_geral }}{% else %}—{% endif %}</p>
-                <p class="text-[8px] font-bold uppercase tracking-wider" style="color: {% if pos_geral > 0 %}{% if pos_espera > 0 %}#FBBF24{% else %}#10B981{% endif %}{% else %}#52525B{% endif %};">Sua posição</p>
-            </div>
-            {% if pos_espera > 0 %}
-            <div class="rounded-xl p-2.5 text-center" style="background: rgba(251,191,36,0.04); border: 1px solid rgba(251,191,36,0.1);">
-                <p class="text-base font-black" style="color: #FBBF24;">#{{ pos_espera }}</p>
-                <p class="text-[8px] font-bold uppercase tracking-wider" style="color: #FBBF24;">Pos. espera</p>
-            </div>
-            {% endif %}
-        </div>
+        {% include 'core/partials/stats_bar.html' %}
 
         <!-- Filter pills (multi-select) -->
         {% if pontos %}
@@ -150,7 +59,7 @@ document.addEventListener('click', function(e) {
         </div>
     </div>
 
-    <!-- Scrollable list ONLY (auto-updates every 15s com OOB stats) -->
+    <!-- Scrollable list ONLY (auto-updates every 15s) -->
     <div class="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-2"
          id="passageiros-content"
          hx-get="/passageiros/?trecho={{ trecho }}"
@@ -160,6 +69,43 @@ document.addEventListener('click', function(e) {
         {% include 'core/partials/passenger_list.html' %}
     </div>
 </div>
+{% endblock %}
+
+{% block scripts_extra %}
+{% if is_admin %}
+<form id="delete-form" method="post" action="" style="display:none;">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+</form>
+<script>
+var openPanel = null;
+function toggleActions(id) {
+    var panel = document.getElementById('actions-' + id);
+    if (openPanel && openPanel !== panel) {
+        openPanel.style.transform = 'translateX(100%)';
+    }
+    if (panel && (panel.style.transform === 'translateX(0px)' || panel.style.transform === 'translateX(0%)')) {
+        panel.style.transform = 'translateX(100%)';
+        openPanel = null;
+    } else if (panel) {
+        panel.style.transform = 'translateX(0%)';
+        openPanel = panel;
+    }
+}
+function confirmDelete(inscId, nome, trecho) {
+    if (confirm('Apagar inscrição de ' + nome + '?')) {
+        var form = document.getElementById('delete-form');
+        form.action = '/admin-painel/inscricoes/' + inscId + '/deletar/?trecho=' + trecho;
+        form.submit();
+    }
+}
+document.addEventListener('click', function(e) {
+    if (openPanel && !e.target.closest('[id^="row-"]')) {
+        openPanel.style.transform = 'translateX(100%)';
+        openPanel = null;
+    }
+});
+</script>
+{% endif %}
 
 <script nonce="{{ csp_nonce }}">
 var searchTimeout = null;
@@ -173,10 +119,8 @@ var currentTrecho = '{{ trecho }}';
 
 function togglePonto(btn, pontoId) {
     if (pontoId === '') {
-        // "Todos" — limpa seleção
         selectedPontos = [];
     } else {
-        // Toggle individual
         var idx = selectedPontos.indexOf(pontoId);
         if (idx > -1) {
             selectedPontos.splice(idx, 1);
@@ -214,14 +158,16 @@ function updatePillStyles() {
 function fetchFiltered() {
     var params = 'trecho=' + currentTrecho;
     selectedPontos.forEach(function(p) { params += '&ponto=' + p; });
-    var q = document.getElementById('search-input').value.trim();
+    var qInput = document.getElementById('search-input');
+    var q = qInput ? qInput.value.trim() : '';
     if (q) params += '&q=' + encodeURIComponent(q);
     var url = '/passageiros/?' + params;
 
-    // Update the polling URL so the auto-refresh also uses the filter
     var container = document.getElementById('passageiros-content');
-    container.setAttribute('hx-get', url);
-    htmx.process(container);
+    if (container) {
+        container.setAttribute('hx-get', url);
+        htmx.process(container);
+    }
 
     var stats = document.getElementById('stats-section');
     if (stats) {
@@ -232,15 +178,16 @@ function fetchFiltered() {
     htmx.ajax('GET', url, {target: '#passageiros-content', swap: 'innerHTML'});
 }
 
-// Se há filtros ativos na carga inicial, sincronizar o hx-get imediatamente
 (function() {
     if (selectedPontos.length > 0) {
         var params = 'trecho=' + currentTrecho;
         selectedPontos.forEach(function(p) { params += '&ponto=' + p; });
         var url = '/passageiros/?' + params;
         var container = document.getElementById('passageiros-content');
-        container.setAttribute('hx-get', url);
-        htmx.process(container);
+        if (container) {
+            container.setAttribute('hx-get', url);
+            htmx.process(container);
+        }
         var stats = document.getElementById('stats-section');
         if (stats) {
             stats.setAttribute('hx-get', url + '&stats_only=1');
@@ -249,40 +196,4 @@ function fetchFiltered() {
     }
 })();
 </script>
-
-{% if is_admin %}
-<form id="delete-form" method="post" action="" style="display:none;">
-    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
-</form>
-<script>
-var openPanel = null;
-function toggleActions(id) {
-    var panel = document.getElementById('actions-' + id);
-    if (openPanel && openPanel !== panel) {
-        openPanel.style.transform = 'translateX(100%)';
-    }
-    if (panel.style.transform === 'translateX(0px)' || panel.style.transform === 'translateX(0%)') {
-        panel.style.transform = 'translateX(100%)';
-        openPanel = null;
-    } else {
-        panel.style.transform = 'translateX(0%)';
-        openPanel = panel;
-    }
-}
-function confirmDelete(inscId, nome, trecho) {
-    if (confirm('Apagar inscrição de ' + nome + '?')) {
-        var form = document.getElementById('delete-form');
-        form.action = '/admin-painel/inscricoes/' + inscId + '/deletar/?trecho=' + trecho;
-        form.submit();
-    }
-}
-document.addEventListener('click', function(e) {
-    if (openPanel && !e.target.closest('[id^="row-"]')) {
-        openPanel.style.transform = 'translateX(100%)';
-        openPanel = null;
-    }
-});
-</script>
-{% endif %}
-
 {% endblock %}

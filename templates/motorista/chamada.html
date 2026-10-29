@@ -65,7 +65,10 @@
         </div>
 
         <!-- Contadores -->
-        <div id="chamada-counters" class="mb-5">
+        <div id="chamada-counters" class="mb-5"
+             hx-get="{% url 'motorista_contadores' trecho %}"
+             hx-trigger="presenca-changed from:body"
+             hx-swap="innerHTML">
             {% include 'motorista/partials/contadores.html' %}
         </div>
 
