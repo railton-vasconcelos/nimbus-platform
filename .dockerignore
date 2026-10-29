@@ -1,0 +1,11 @@
+data/
+backups/
+staticfiles/
+.git/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.sqlite3
+capacitor/node_modules/
+capacitor/android/
