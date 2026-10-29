@@ -12,12 +12,12 @@ from attendance.services import PunishmentEngine
 class PunishmentEngineTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='teststudent', email='student@test.com', password='pass')
-        self.perfil = Perfil.objects.create(
-            user=self.user,
-            nome_civil='Aluno Teste',
-            status_analise='aprovado',
-            role='aluno',
-        )
+        self.perfil = self.user.perfil
+        self.perfil.nome_civil = 'Aluno Teste'
+        self.perfil.status_analise = 'aprovado'
+        self.perfil.role = 'aluno'
+        self.perfil.save()
+
         self.config = ConfiguracaoOnibus.objects.create(
             pk=1,
             capacidade=40,
