@@ -29,6 +29,14 @@ class ConfigForm(forms.ModelForm):
         widget=forms.NumberInput(attrs={'class': DARK_INPUT_CLASS, 'min': '1'}),
     )
 
+    limite_faltas = forms.IntegerField(
+        min_value=1,
+        initial=3,
+        label='Limite de faltas para suspensão',
+        help_text='Quantidade de faltas acumuladas que gera suspensão no ciclo seguinte (Ida e Volta).',
+        widget=forms.NumberInput(attrs={'class': DARK_INPUT_CLASS, 'min': '1'}),
+    )
+
     dia_viagem_ida = forms.TypedChoiceField(
         coerce=int,
         choices=DIA_CHOICES,
@@ -187,6 +195,7 @@ class ConfigForm(forms.ModelForm):
             'favicon',
             'logo_municipio',
             'senha_motorista',
+            'limite_faltas',
         ]
 
     def _validate_image(self, file):

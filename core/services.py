@@ -183,6 +183,14 @@ class QueueService:
         if not config:
             return
         field_status = f'status_{trecho}'
+
+        # Blindagem: se o aluno estiver punido, status fica cancelado
+        from attendance.services import PunishmentEngine
+        if PunishmentEngine.is_punido(inscricao.perfil):
+            setattr(inscricao, field_status, 'cancelado')
+            inscricao.save(update_fields=[field_status])
+            return
+
         # Lock confirmados para contagem precisa (previne overbooking)
         confirmed = Inscricao.objects.select_for_update().filter(
             **{field_status: 'confirmado'}
@@ -204,12 +212,22 @@ class QueueService:
             return
         field_status = f'status_{trecho}'
         field_ordem = f'ordem_chegada_{trecho}'
-        next_in_line = (
+
+        from attendance.services import PunishmentEngine
+        candidates = (
             Inscricao.objects.select_for_update()
             .filter(**{field_status: 'lista_espera'})
             .order_by(field_ordem, 'id')
-            .first()
         )
+        next_in_line = None
+        for candidate in candidates:
+            if PunishmentEngine.is_punido(candidate.perfil):
+                setattr(candidate, field_status, 'cancelado')
+                candidate.save(update_fields=[field_status])
+                continue
+            next_in_line = candidate
+            break
+
         if next_in_line:
             setattr(next_in_line, field_status, 'confirmado')
             next_in_line.promovido_em = timezone.now()

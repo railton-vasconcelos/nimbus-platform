@@ -833,6 +833,12 @@ class AdminEditarInscricaoView(AdminRequiredMixin, View):
         ponto_ida = PontoEmbarque.objects.filter(pk=ponto_ida_id).first() if ponto_ida_id else None
         ponto_volta = PontoEmbarque.objects.filter(pk=ponto_volta_id).first() if ponto_volta_id else None
 
+        # Blindagem: passageiro punido não pode ser inscrito
+        from attendance.services import PunishmentEngine
+        if (ponto_ida or ponto_volta) and PunishmentEngine.is_punido(perfil):
+            messages.error(request, f'O aluno {perfil.nome_completo} está suspenso por faltas e não pode ser inscrito.')
+            return redirect('admin_panel:admin_inscricoes')
+
         with transaction.atomic():
             if not inscricao:
                 # Create new inscription
@@ -1523,7 +1529,8 @@ class AdminFaltasGeralView(AdminRequiredMixin, View):
         qs = Falta.objects.select_related('perfil').order_by('-created_at')
 
         if mostrar == 'ativas':
-            qs = qs.filter(removida=False)
+            today = timezone.localdate()
+            qs = qs.filter(removida=False, consumida_por_punicao=False, data_expiracao__gte=today)
         elif mostrar == 'removidas':
             qs = qs.filter(removida=True)
 
@@ -1783,6 +1790,12 @@ class AdminReinserirInscricaoView(AdminRequiredMixin, View):
 
         if not ponto:
             messages.error(request, 'Nenhum ponto de embarque ativo para este trecho.')
+            return redirect('admin_panel:admin_inscricoes')
+
+        # Blindagem: passageiro punido não pode ser reinserido
+        from attendance.services import PunishmentEngine
+        if PunishmentEngine.is_punido(perfil):
+            messages.error(request, f'O aluno {perfil.nome_completo} está suspenso por faltas e não pode ser reinserido.')
             return redirect('admin_panel:admin_inscricoes')
 
         now = timezone.now()

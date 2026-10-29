@@ -122,6 +122,12 @@ class ConfiguracaoOnibus(models.Model):
         help_text="Senha para acesso ao painel do motorista. Deixe vazio para desativar."
     )
 
+    # Política de faltas e punição
+    limite_faltas = models.PositiveIntegerField(
+        default=3,
+        help_text="Número de faltas acumuladas para gerar suspensão no ciclo seguinte"
+    )
+
     # Identidade visual (logo e favicon customizáveis)
     logo = models.ImageField(
         upload_to='branding/', blank=True, null=True,
@@ -219,6 +225,16 @@ class Inscricao(models.Model):
             models.Index(fields=['status_ida'], name='idx_inscricao_status_ida'),
             models.Index(fields=['status_volta'], name='idx_inscricao_status_volta'),
         ]
+
+    def clean(self):
+        super().clean()
+        if self.perfil_id:
+            from attendance.services import PunishmentEngine
+            if PunishmentEngine.is_punido(self.perfil):
+                if (self.ponto_ida_id and self.status_ida in ('confirmado', 'lista_espera')) or \
+                   (self.ponto_volta_id and self.status_volta in ('confirmado', 'lista_espera')):
+                    from django.core.exceptions import ValidationError
+                    raise ValidationError("Passageiro está suspenso temporariamente e não pode se inscrever para viagens.")
 
     def __str__(self):
         return f'{self.perfil} - IDA:{self.status_ida} VOLTA:{self.status_volta}'

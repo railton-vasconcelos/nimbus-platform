@@ -69,11 +69,11 @@ class Falta(models.Model):
 
 
 class Punicao(models.Model):
-    """Bloqueio temporário de 7 dias por acúmulo de 3 faltas."""
+    """Bloqueio por ciclo operacional semanal (Ida e Volta) por acúmulo de faltas."""
 
     perfil = models.ForeignKey('accounts.Perfil', on_delete=models.CASCADE, related_name='punicoes')
     data_inicio = models.DateField()
-    data_fim = models.DateField(help_text="data_inicio + 7 dias")
+    data_fim = models.DateField(help_text="Encerramento do ciclo punitivo (domingo da semana subsequente)")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -82,7 +82,8 @@ class Punicao(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.data_fim:
-            self.data_fim = self.data_inicio + timedelta(days=7)
+            from .services import PunishmentEngine
+            self.data_fim = PunishmentEngine.calcular_fim_punicao(self.data_inicio)
         super().save(*args, **kwargs)
 
     @property
