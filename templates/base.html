@@ -15,35 +15,19 @@
     {% endif %}
     <title>{% block title %}Nimbus{% endblock %}</title>
 
-    <!-- Preconnect para CDNs (reduz latência em rede lenta) -->
-    <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
-    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <!-- Google Fonts Preconnect & Inter with display=swap -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS via CDN -->
-    <script nonce="{{ csp_nonce }}" src="https://cdn.tailwindcss.com"></script>
-    <script nonce="{{ csp_nonce }}">
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        zinc: {
-                            750: '#323238',
-                            850: '#1f1f23',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- Pre-compiled Minified Tailwind CSS -->
+    <link rel="stylesheet" href="/static/css/tailwind.min.css">
 
-    <!-- HTMX -->
-    <script nonce="{{ csp_nonce }}" src="https://unpkg.com/htmx.org@2.0.4"></script>
-
-    <!-- Custom CSS -->
+    <!-- Custom CSS (Optimizations & Animations) -->
     <link rel="stylesheet" href="/static/css/custom.css">
+
+    <!-- HTMX (Local bundle) -->
+    <script nonce="{{ csp_nonce }}" src="/static/js/htmx.min.js"></script>
 
     {% block head_extra %}{% endblock %}
 </head>
@@ -66,7 +50,7 @@
 
         <!-- Navbar inferior (mobile) — oculta em telas de pré-acesso -->
         {% if show_navbar %}
-        <nav class="fixed bottom-0 inset-x-0 z-50 safe-area-bottom" style="background: rgba(10,10,11,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.06);">
+        <nav class="fixed bottom-0 inset-x-0 z-50 safe-area-bottom" style="background: rgba(10,10,11,0.95); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid rgba(255,255,255,0.06);">
             <div class="max-w-lg mx-auto flex justify-around items-center h-16">
                 {% if request.user.perfil.role != 'chamada' %}
                 <a href="/" class="flex flex-col items-center gap-1 px-4 py-2 rounded-2xl transition-all active:scale-90 {% if active_tab == 'ticket' %}{% endif %}"

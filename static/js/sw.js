@@ -1,15 +1,16 @@
 // Service Worker — Nimbus PWA
-const CACHE_NAME = 'nimbus-v2';
+const CACHE_NAME = 'nimbus-v3';
 const STATIC_ASSETS = [
+    '/static/css/tailwind.min.css',
     '/static/css/custom.css',
     '/static/js/htmx.min.js',
     '/static/manifest.json',
+    '/static/icons/icon-192.png',
 ];
 
 // CDNs que devem ser cacheados após primeiro uso
-const CDN_CACHE = 'nimbus-cdn-v1';
+const CDN_CACHE = 'nimbus-cdn-v2';
 const CDN_ORIGINS = [
-    'cdn.tailwindcss.com',
     'fonts.googleapis.com',
     'fonts.gstatic.com',
 ];

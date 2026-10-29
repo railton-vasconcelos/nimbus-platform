@@ -1,16 +1,88 @@
 {% extends 'base.html' %}
 {% load core_tags %}
 
-{% block title %}Lista — Nimbus{% endblock %}
+{% block title %}Lista — Nimbus
+{% if is_admin %}
+<form id="delete-form" method="post" action="" style="display:none;">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+</form>
+<script>
+var openPanel = null;
+function toggleActions(id) {
+    var panel = document.getElementById('actions-' + id);
+    if (openPanel && openPanel !== panel) {
+        openPanel.style.transform = 'translateX(100%)';
+    }
+    if (panel.style.transform === 'translateX(0px)' || panel.style.transform === 'translateX(0%)') {
+        panel.style.transform = 'translateX(100%)';
+        openPanel = null;
+    } else {
+        panel.style.transform = 'translateX(0%)';
+        openPanel = panel;
+    }
+}
+function confirmDelete(inscId, nome, trecho) {
+    if (confirm('Apagar inscrição de ' + nome + '?')) {
+        var form = document.getElementById('delete-form');
+        form.action = '/admin-painel/inscricoes/' + inscId + '/deletar/?trecho=' + trecho;
+        form.submit();
+    }
+}
+document.addEventListener('click', function(e) {
+    if (openPanel && !e.target.closest('[id^="row-"]')) {
+        openPanel.style.transform = 'translateX(100%)';
+        openPanel = null;
+    }
+});
+</script>
+{% endif %}
 
-{% block main_class %}!pb-0 !flex-none{% endblock %}
+{% endblock %}
+
+{% block main_class %}!pb-0 !flex-none
+{% if is_admin %}
+<form id="delete-form" method="post" action="" style="display:none;">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+</form>
+<script>
+var openPanel = null;
+function toggleActions(id) {
+    var panel = document.getElementById('actions-' + id);
+    if (openPanel && openPanel !== panel) {
+        openPanel.style.transform = 'translateX(100%)';
+    }
+    if (panel.style.transform === 'translateX(0px)' || panel.style.transform === 'translateX(0%)') {
+        panel.style.transform = 'translateX(100%)';
+        openPanel = null;
+    } else {
+        panel.style.transform = 'translateX(0%)';
+        openPanel = panel;
+    }
+}
+function confirmDelete(inscId, nome, trecho) {
+    if (confirm('Apagar inscrição de ' + nome + '?')) {
+        var form = document.getElementById('delete-form');
+        form.action = '/admin-painel/inscricoes/' + inscId + '/deletar/?trecho=' + trecho;
+        form.submit();
+    }
+}
+document.addEventListener('click', function(e) {
+    if (openPanel && !e.target.closest('[id^="row-"]')) {
+        openPanel.style.transform = 'translateX(100%)';
+        openPanel = null;
+    }
+});
+</script>
+{% endif %}
+
+{% endblock %}
 
 {% block content %}
 <div class="fixed inset-0 flex flex-col" style="background: #050506; padding-bottom: 64px;">
 
-    <!-- Ambient glow -->
+    <!-- Ambient glow (Zero-GPU radial gradients) -->
     <div class="absolute inset-0 overflow-hidden pointer-events-none">
-        <div class="absolute -top-32 -right-32 w-72 h-72 rounded-full opacity-[0.05]" style="background: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %}; filter: blur(80px);"></div>
+        <div class="absolute -top-32 -right-32 w-72 h-72 rounded-full {% if trecho == 'ida' %}glow-emerald{% else %}glow-blue{% endif %}"></div>
     </div>
 
     <!-- Fixed header area -->
@@ -35,11 +107,7 @@
         </div>
 
         <!-- Stats -->
-        <div id="stats-section" class="grid grid-cols-{% if pos_espera > 0 %}4{% else %}3{% endif %} gap-2 mb-4"
-             hx-get="/passageiros/?trecho={{ trecho }}&stats_only=1"
-             hx-trigger="every 5s"
-             hx-target="this"
-             hx-swap="outerHTML transition:false">
+        <div id="stats-section" class="grid grid-cols-{% if pos_espera > 0 %}4{% else %}3{% endif %} gap-2 mb-4">
             <div class="rounded-xl p-2.5 text-center" style="background: rgba(16,185,129,0.04); border: 1px solid rgba(16,185,129,0.1);">
                 <p class="text-base font-black text-white">{{ total_confirmados }}</p>
                 <p class="text-[8px] font-bold uppercase tracking-wider" style="color: #10B981;">Confirmados</p>
@@ -82,11 +150,11 @@
         </div>
     </div>
 
-    <!-- Scrollable list ONLY (auto-updates every 5s) -->
+    <!-- Scrollable list ONLY (auto-updates every 15s com OOB stats) -->
     <div class="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-2"
          id="passageiros-content"
          hx-get="/passageiros/?trecho={{ trecho }}"
-         hx-trigger="every 5s"
+         hx-trigger="every 15s"
          hx-target="this"
          hx-swap="innerHTML transition:false">
         {% include 'core/partials/passenger_list.html' %}
@@ -181,4 +249,40 @@ function fetchFiltered() {
     }
 })();
 </script>
+
+{% if is_admin %}
+<form id="delete-form" method="post" action="" style="display:none;">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+</form>
+<script>
+var openPanel = null;
+function toggleActions(id) {
+    var panel = document.getElementById('actions-' + id);
+    if (openPanel && openPanel !== panel) {
+        openPanel.style.transform = 'translateX(100%)';
+    }
+    if (panel.style.transform === 'translateX(0px)' || panel.style.transform === 'translateX(0%)') {
+        panel.style.transform = 'translateX(100%)';
+        openPanel = null;
+    } else {
+        panel.style.transform = 'translateX(0%)';
+        openPanel = panel;
+    }
+}
+function confirmDelete(inscId, nome, trecho) {
+    if (confirm('Apagar inscrição de ' + nome + '?')) {
+        var form = document.getElementById('delete-form');
+        form.action = '/admin-painel/inscricoes/' + inscId + '/deletar/?trecho=' + trecho;
+        form.submit();
+    }
+}
+document.addEventListener('click', function(e) {
+    if (openPanel && !e.target.closest('[id^="row-"]')) {
+        openPanel.style.transform = 'translateX(100%)';
+        openPanel = null;
+    }
+});
+</script>
+{% endif %}
+
 {% endblock %}

@@ -48,10 +48,7 @@
     </div>
 
     <!-- Contadores -->
-    <div id="chamada-counters" class="mb-5"
-         hx-get="{% url 'htmx_chamada_counters' trecho %}"
-         hx-trigger="presenca-changed from:body"
-         hx-swap="innerHTML">
+    <div id="chamada-counters" class="mb-5">
         {% include 'attendance/partials/counters.html' %}
     </div>
 
@@ -122,6 +119,50 @@
 <script nonce="{{ csp_nonce }}">
 var selectedPontos = [{% for p in ponto_filter %}'{{ p }}',{% endfor %}];
 var currentTrecho = '{{ trecho }}';
+function optimisticTogglePresenca(btn) {
+    if (btn.disabled) return;
+    var isPresent = btn.getAttribute('data-presente') === '1';
+    var nextState = !isPresent;
+    
+    // 1. Instant visual flip (<10ms)
+    btn.setAttribute('data-presente', nextState ? '1' : '0');
+    var dot = btn.querySelector('.presenca-dot') || btn.querySelector('div');
+    if (nextState) {
+        btn.style.background = '#10B981';
+        if (dot) dot.style.left = 'calc(100% - 21px)';
+    } else {
+        btn.style.background = 'rgba(255,255,255,0.08)';
+        if (dot) dot.style.left = '3px';
+    }
+    
+    // 2. Instant counter update (zero network wait)
+    var elP = document.getElementById('count-presentes');
+    var elA = document.getElementById('count-ausentes');
+    if (elP && elA) {
+        var p = parseInt(elP.textContent, 10) || 0;
+        var a = parseInt(elA.textContent, 10) || 0;
+        if (nextState) {
+            elP.textContent = p + 1;
+            elA.textContent = Math.max(0, a - 1);
+        } else {
+            elP.textContent = Math.max(0, p - 1);
+            elA.textContent = a + 1;
+        }
+    }
+}
+
+// Error rollback
+document.body.addEventListener('htmx:responseError', function(evt) {
+    if (evt.detail.target && evt.detail.target.classList.contains('presenca-btn')) {
+        var btn = evt.detail.target;
+        var isPresent = btn.getAttribute('data-presente') === '1';
+        btn.setAttribute('data-presente', isPresent ? '0' : '1');
+        btn.style.background = isPresent ? 'rgba(255,255,255,0.08)' : '#10B981';
+        var dot = btn.querySelector('.presenca-dot') || btn.querySelector('div');
+        if (dot) dot.style.left = isPresent ? '3px' : 'calc(100% - 21px)';
+    }
+});
+
 
 function togglePonto(btn, pontoId) {
     if (pontoId === '') {

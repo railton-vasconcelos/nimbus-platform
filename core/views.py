@@ -5,6 +5,7 @@ from django.http import HttpResponseForbidden, JsonResponse
 from django.views import View
 from django.utils import timezone
 from django.db import transaction, OperationalError
+from django.db.models import Count, Q
 import time
 
 from accounts.models import Perfil
@@ -26,11 +27,17 @@ class DashboardView(LoginRequiredMixin, View):
         is_punido = PunishmentEngine.is_punido(perfil)
         punicao = PunishmentEngine.get_punicao_ativa(perfil) if is_punido else None
 
-        # Contadores
-        confirmados_ida = Inscricao.objects.filter(status_ida='confirmado').count()
-        confirmados_volta = Inscricao.objects.filter(status_volta='confirmado').count()
-        espera_ida = Inscricao.objects.filter(status_ida='lista_espera').count()
-        espera_volta = Inscricao.objects.filter(status_volta='lista_espera').count()
+        # Contadores (1 query agregada)
+        counts = Inscricao.objects.aggregate(
+            confirmados_ida=Count('id', filter=Q(status_ida='confirmado')),
+            confirmados_volta=Count('id', filter=Q(status_volta='confirmado')),
+            espera_ida=Count('id', filter=Q(status_ida='lista_espera')),
+            espera_volta=Count('id', filter=Q(status_volta='lista_espera')),
+        )
+        confirmados_ida = counts['confirmados_ida']
+        confirmados_volta = counts['confirmados_volta']
+        espera_ida = counts['espera_ida']
+        espera_volta = counts['espera_volta']
 
         # Posição na fila
         pos_ida = pos_volta = 0
@@ -380,14 +387,21 @@ class StatusPanelFragment(LoginRequiredMixin, View):
             now = timezone.localtime()
             current_time_display = now.strftime('%H:%M')
 
+        counts = Inscricao.objects.aggregate(
+            confirmados_ida=Count('id', filter=Q(status_ida='confirmado')),
+            confirmados_volta=Count('id', filter=Q(status_volta='confirmado')),
+            espera_ida=Count('id', filter=Q(status_ida='lista_espera')),
+            espera_volta=Count('id', filter=Q(status_volta='lista_espera')),
+        )
+
         context = {
             'config': config,
             'inscricao': inscricao,
             'janela_aberta': janela_aberta,
-            'confirmados_ida': Inscricao.objects.filter(status_ida='confirmado').count(),
-            'confirmados_volta': Inscricao.objects.filter(status_volta='confirmado').count(),
-            'espera_ida': Inscricao.objects.filter(status_ida='lista_espera').count(),
-            'espera_volta': Inscricao.objects.filter(status_volta='lista_espera').count(),
+            'confirmados_ida': counts['confirmados_ida'],
+            'confirmados_volta': counts['confirmados_volta'],
+            'espera_ida': counts['espera_ida'],
+            'espera_volta': counts['espera_volta'],
             'capacidade': config.capacidade if config else 0,
             'pos_ida': QueueService.get_wait_position(inscricao, 'ida') if inscricao and inscricao.status_ida == 'lista_espera' else 0,
             'pos_volta': QueueService.get_wait_position(inscricao, 'volta') if inscricao and inscricao.status_volta == 'lista_espera' else 0,
@@ -481,8 +495,12 @@ class PassageirosView(LoginRequiredMixin, View):
                 pos_geral = 0
                 pos_espera = 0
 
-        total_ida = Inscricao.objects.filter(status_ida__in=['confirmado', 'lista_espera']).count()
-        total_volta = Inscricao.objects.filter(status_volta__in=['confirmado', 'lista_espera']).count()
+        totals = Inscricao.objects.aggregate(
+            total_ida=Count('id', filter=Q(status_ida__in=['confirmado', 'lista_espera'])),
+            total_volta=Count('id', filter=Q(status_volta__in=['confirmado', 'lista_espera'])),
+        )
+        total_ida = totals['total_ida']
+        total_volta = totals['total_volta']
 
         context = {
             'passageiros': passageiros,

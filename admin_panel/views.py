@@ -96,7 +96,7 @@ class CadastrosListView(AdminRequiredMixin, View):
             status = 'pendente'
 
         ordering = 'created_at' if status == 'pendente' else '-created_at'
-        perfis = Perfil.objects.filter(status_analise=status).order_by(ordering)
+        perfis = Perfil.objects.filter(status_analise=status).select_related('user').order_by(ordering)
 
         return render(request, 'admin_panel/cadastros.html', {
             'perfis': perfis,
@@ -118,7 +118,7 @@ class CadastrosSearchFragment(AdminRequiredMixin, View):
             status = 'pendente'
 
         ordering = 'created_at' if status == 'pendente' else '-created_at'
-        perfis = Perfil.objects.filter(status_analise=status).order_by(ordering)
+        perfis = Perfil.objects.filter(status_analise=status).select_related('user').order_by(ordering)
 
         if query:
             perfis = perfis.filter(

@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0f0f10">
     <title>Chamada {{ trecho|upper }} — Motorista</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <link rel="stylesheet" href="/static/css/tailwind.min.css">
+    <link rel="stylesheet" href="/static/css/custom.css">
+    <script src="/static/js/htmx.min.js"></script>
     <style>
         body { background: #0f0f10; }
         .checkbox-custom {
@@ -64,10 +65,7 @@
         </div>
 
         <!-- Contadores -->
-        <div id="chamada-counters" class="mb-5"
-             hx-get="{% url 'motorista_contadores' trecho %}"
-             hx-trigger="presenca-changed from:body"
-             hx-swap="innerHTML">
+        <div id="chamada-counters" class="mb-5">
             {% include 'motorista/partials/contadores.html' %}
         </div>
 

@@ -130,12 +130,20 @@ class MarcarPresencaView(LoginRequiredMixin, View):
             chamada.registrado_por = user_perfil
             chamada.save()
 
-        # Retorna checkbox atualizado
-        response = render(request, 'attendance/partials/checkbox.html', {
-            'chamada': chamada, 'perfil_id': perfil_id, 'trecho': trecho,
+        # Recalcular contadores para OOB swap instantâneo em uma única requisição
+        passageiros = _get_chamada_queryset(trecho)
+        chamadas_existentes = {c.perfil_id: c for c in Chamada.objects.filter(trecho=trecho, consolidada=False)}
+        total, presentes, ausentes = _get_chamada_counters(passageiros, chamadas_existentes)
+
+        # Retorna checkbox atualizado + counters OOB (elimina 2ª requisição redundante)
+        return render(request, 'attendance/partials/checkbox.html', {
+            'chamada': chamada,
+            'perfil_id': perfil_id,
+            'trecho': trecho,
+            'total': total,
+            'presentes': presentes,
+            'ausentes': ausentes,
         })
-        response['HX-Trigger'] = 'presenca-changed'
-        return response
 
 
 class ConsolidarChamadaView(LoginRequiredMixin, View):

@@ -1,10 +1,16 @@
 <button hx-post="/chamada/marcar/{{ perfil_id }}/{{ trecho }}/"
         hx-target="this"
         hx-swap="outerHTML"
-        hx-on::after-swap="document.body.dispatchEvent(new Event('presenca-changed'))"
-        class="shrink-0 w-11 h-6 rounded-full relative transition-all duration-200 active:scale-90"
+        onclick="optimisticTogglePresenca(this)"
+        class="presenca-btn shrink-0 w-11 h-6 rounded-full relative active:scale-90"
+        data-presente="{% if chamada and chamada.presente %}1{% else %}0{% endif %}"
         {% if consolidada %}disabled{% endif %}
         style="background: {% if chamada and chamada.presente %}#10B981{% else %}rgba(255,255,255,0.08){% endif %};">
-    <div class="absolute top-[3px] w-[18px] h-[18px] rounded-full shadow-sm transition-all duration-200"
+    <div class="presenca-dot absolute top-[3px] w-[18px] h-[18px] rounded-full shadow-sm"
          style="background: white; {% if chamada and chamada.presente %}left: calc(100% - 21px);{% else %}left: 3px;{% endif %}"></div>
 </button>
+{% if total is not None %}
+<div id="chamada-counters" hx-swap-oob="innerHTML">
+    {% include 'attendance/partials/counters.html' with total=total presentes=presentes ausentes=ausentes %}
+</div>
+{% endif %}

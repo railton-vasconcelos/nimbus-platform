@@ -266,7 +266,7 @@ function updateConfirmButtons() {
     }
 }
 
-// Validate on submit + show success animation
+// Validate on submit + instant optimistic feedback
 (function() {
     var form = document.getElementById('inscricao-form');
     if (form) {
@@ -279,9 +279,15 @@ function updateConfirmButtons() {
                 return;
             }
             e.preventDefault();
-            showSuccessOverlay('Inscrição confirmada!', 'confirm', function() {
-                form.submit();
-            });
+            var btn = document.getElementById('btn-confirmar-inscricao');
+            if (btn) {
+                btn.disabled = true;
+                btn.style.opacity = '0.7';
+                btn.textContent = 'Enviando...';
+            }
+            showSuccessOverlay('Inscrição confirmada!', 'confirm');
+            // Submete imediatamente para eliminar atraso artificial de rede
+            setTimeout(function() { form.submit(); }, 60);
         });
     }
     var mform = document.getElementById('manage-form');
@@ -296,19 +302,23 @@ function updateConfirmButtons() {
                 e.preventDefault();
                 return;
             }
-            // Check if cancelling everything
-            var isCancelling = !curIda && !curVolta;
             e.preventDefault();
+            mBtn.disabled = true;
+            mBtn.style.opacity = '0.7';
+            mBtn.textContent = 'Salvando...';
+            
+            var isCancelling = !curIda && !curVolta;
             if (isCancelling) {
-                showSuccessOverlay('Inscrição cancelada', 'wave', function() { mform.submit(); });
+                showSuccessOverlay('Inscrição cancelada', 'wave');
             } else {
-                showSuccessOverlay('Alteração salva!', 'check', function() { mform.submit(); });
+                showSuccessOverlay('Alteração salva!', 'check');
             }
+            setTimeout(function() { mform.submit(); }, 60);
         });
     }
 })();
 
-function showSuccessOverlay(text, icon, callback) {
+function showSuccessOverlay(text, icon) {
     var icons = {
         'check': '<svg class="w-10 h-10" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
         'wave': '<svg class="w-10 h-10" fill="none" stroke="#F59E0B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/></svg>',
@@ -316,19 +326,15 @@ function showSuccessOverlay(text, icon, callback) {
     };
     var overlay = document.createElement('div');
     overlay.className = 'fixed inset-0 z-[999] flex flex-col items-center justify-center';
-    overlay.style.cssText = 'background: rgba(5,5,6,0.95); backdrop-filter: blur(8px); animation: fadeIn 0.2s ease-out;';
+    overlay.style.cssText = 'background: rgba(5,5,6,0.95); animation: fadeIn 0.15s ease-out;';
     overlay.innerHTML =
-        '<div style="animation: bounceIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275) both;">' +
+        '<div style="animation: bounceIn 0.35s cubic-bezier(0.175,0.885,0.32,1.275) both;">' +
         '<div class="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-5" style="background: rgba(16,185,129,0.1); border: 2px solid rgba(16,185,129,0.3);">' +
         (icons[icon] || icons['check']) +
         '</div>' +
         '<p class="text-lg font-bold text-white text-center">' + text + '</p>' +
         '</div>';
     document.body.appendChild(overlay);
-    setTimeout(function() {
-        overlay.style.animation = 'fadeOut 0.3s ease-in forwards';
-        setTimeout(callback, 300);
-    }, 1200);
 }
 
 // Hide navbar when modal is open + trigger initial button state

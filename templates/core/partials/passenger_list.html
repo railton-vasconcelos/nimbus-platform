@@ -101,40 +101,7 @@
     {% endfor %}
 </div>
 
-{% if is_admin %}
-<form id="delete-form" method="post" action="" style="display:none;">
-    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
-</form>
-<script>
-var openPanel = null;
-function toggleActions(id) {
-    var panel = document.getElementById('actions-' + id);
-    if (openPanel && openPanel !== panel) {
-        openPanel.style.transform = 'translateX(100%)';
-    }
-    if (panel.style.transform === 'translateX(0px)' || panel.style.transform === 'translateX(0%)') {
-        panel.style.transform = 'translateX(100%)';
-        openPanel = null;
-    } else {
-        panel.style.transform = 'translateX(0%)';
-        openPanel = panel;
-    }
-}
-function confirmDelete(inscId, nome, trecho) {
-    if (confirm('Apagar inscrição de ' + nome + '?')) {
-        var form = document.getElementById('delete-form');
-        form.action = '/admin-painel/inscricoes/' + inscId + '/deletar/?trecho=' + trecho;
-        form.submit();
-    }
-}
-document.addEventListener('click', function(e) {
-    if (openPanel && !e.target.closest('[id^="row-"]')) {
-        openPanel.style.transform = 'translateX(100%)';
-        openPanel = null;
-    }
-});
-</script>
-{% endif %}
+
 
 {% else %}
 <div class="text-center py-16">
@@ -144,5 +111,11 @@ document.addEventListener('click', function(e) {
         </svg>
     </div>
     <p class="text-xs" style="color: #27272A;">Nenhum passageiro inscrito</p>
+</div>
+{% endif %}
+
+{% if total_confirmados is not None %}
+<div id="stats-section" hx-swap-oob="outerHTML">
+    {% include 'core/partials/stats_bar.html' %}
 </div>
 {% endif %}
