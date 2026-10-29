@@ -217,3 +217,128 @@ def gerar_pdf_lista_passageiros(trecho):
     response = HttpResponse(buffer.getvalue(), content_type='application/pdf')
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
     return response
+
+
+
+def gerar_xlsx_lista_passageiros(trecho):
+    """Gera e retorna um HttpResponse com o arquivo Excel (.xlsx) para download direto."""
+    import openpyxl
+    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+
+    trecho = (trecho or 'ambos').lower()
+    if trecho not in ('ida', 'volta', 'ambos'):
+        trecho = 'ambos'
+
+    wb = openpyxl.Workbook()
+    header_fill = PatternFill(start_color='10B981', end_color='10B981', fill_type='solid')
+    header_font_white = Font(bold=True, size=11, color='FFFFFF')
+    thin_border = Border(
+        left=Side(style='thin'),
+        right=Side(style='thin'),
+        top=Side(style='thin'),
+        bottom=Side(style='thin'),
+    )
+
+    def write_sheet(ws, sheet_trecho):
+        ws.title = f'{sheet_trecho.upper()}'
+        if sheet_trecho == 'ida':
+            inscricoes = Inscricao.objects.filter(
+                status_ida__in=['confirmado', 'lista_espera']
+            ).select_related('perfil', 'ponto_ida').order_by('ponto_ida__ordem', 'perfil__nome_civil')
+        else:
+            inscricoes = Inscricao.objects.filter(
+                status_volta__in=['confirmado', 'lista_espera']
+            ).select_related('perfil', 'ponto_volta').order_by('ponto_volta__ordem', 'perfil__nome_civil')
+
+        headers = ['Nº', 'Nome', 'Ponto de Embarque', 'Instituição', 'Status']
+        for col, header in enumerate(headers, 1):
+            cell = ws.cell(row=1, column=col, value=header)
+            cell.font = header_font_white
+            cell.fill = header_fill
+            cell.alignment = Alignment(horizontal='center')
+            cell.border = thin_border
+
+        for i, insc in enumerate(inscricoes, 1):
+            ponto = (insc.ponto_ida.nome if insc.ponto_ida else '') if sheet_trecho == 'ida' else (insc.ponto_volta.nome if insc.ponto_volta else '')
+            status = getattr(insc, f'status_{sheet_trecho}', '')
+            status_label = 'Confirmado' if status == 'confirmado' else 'Lista de Espera'
+            ws.cell(row=i+1, column=1, value=i).border = thin_border
+            ws.cell(row=i+1, column=2, value=insc.perfil.nome_completo).border = thin_border
+            ws.cell(row=i+1, column=3, value=ponto).border = thin_border
+            ws.cell(row=i+1, column=4, value=insc.perfil.instituicao).border = thin_border
+            status_cell = ws.cell(row=i+1, column=5, value=status_label)
+            status_cell.border = thin_border
+            if status == 'lista_espera':
+                status_cell.font = Font(italic=True, color='D97706')
+            else:
+                status_cell.font = Font(color='059669')
+
+        for col in ws.columns:
+            max_length = 0
+            for cell in col:
+                if cell.value:
+                    max_length = max(max_length, len(str(cell.value)))
+            ws.column_dimensions[col[0].column_letter].width = max_length + 2
+
+    if trecho == 'ida':
+        write_sheet(wb.active, 'ida')
+    elif trecho == 'volta':
+        write_sheet(wb.active, 'volta')
+    else:
+        write_sheet(wb.active, 'ida')
+        ws2 = wb.create_sheet()
+        write_sheet(ws2, 'volta')
+
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    filename = f'lista_{trecho}_{timezone.localdate()}.xlsx'
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    wb.save(response)
+    return response
+
+
+def gerar_csv_lista_passageiros(trecho):
+    """Gera e retorna um HttpResponse com arquivo CSV para download direto."""
+    trecho = (trecho or 'ida').lower()
+    if trecho not in ('ida', 'volta', 'ambos'):
+        trecho = 'ida'
+
+    lines = []
+    lines.append(f'LISTA DE PASSAGEIROS — {trecho.upper()}')
+    lines.append(f'Gerado em: {timezone.localtime().strftime("%d/%m/%Y %H:%M")}')
+
+    if trecho in ('ida', 'volta'):
+        inscricoes = Inscricao.objects.filter(**{
+            f'status_{trecho}__in': ['confirmado', 'lista_espera']
+        }).select_related('perfil', f'ponto_{trecho}').order_by(f'ordem_chegada_{trecho}', 'id')
+        lines.append(f'Total: {inscricoes.count()} passageiros')
+        lines.append('')
+        lines.append('Nº,Nome,Ponto de Embarque,Status')
+        for i, insc in enumerate(inscricoes, 1):
+            ponto_obj = getattr(insc, f'ponto_{trecho}')
+            ponto = ponto_obj.nome if ponto_obj else ''
+            status = getattr(insc, f'status_{trecho}', '')
+            status_label = 'Confirmado' if status == 'confirmado' else 'Lista de Espera'
+            lines.append(f'{i},{insc.perfil.nome_completo},{ponto},{status_label}')
+    else:
+        # Ambos
+        lines.append('')
+        lines.append('--- IDA ---')
+        lines.append('Nº,Nome,Ponto de Embarque,Status')
+        for i, insc in enumerate(Inscricao.objects.filter(status_ida__in=['confirmado', 'lista_espera']).select_related('perfil', 'ponto_ida').order_by('ordem_chegada_ida', 'id'), 1):
+            ponto = insc.ponto_ida.nome if insc.ponto_ida else ''
+            status_label = 'Confirmado' if insc.status_ida == 'confirmado' else 'Lista de Espera'
+            lines.append(f'{i},{insc.perfil.nome_completo},{ponto},{status_label}')
+        lines.append('')
+        lines.append('--- VOLTA ---')
+        lines.append('Nº,Nome,Ponto de Embarque,Status')
+        for i, insc in enumerate(Inscricao.objects.filter(status_volta__in=['confirmado', 'lista_espera']).select_related('perfil', 'ponto_volta').order_by('ordem_chegada_volta', 'id'), 1):
+            ponto = insc.ponto_volta.nome if insc.ponto_volta else ''
+            status_label = 'Confirmado' if insc.status_volta == 'confirmado' else 'Lista de Espera'
+            lines.append(f'{i},{insc.perfil.nome_completo},{ponto},{status_label}')
+
+    content = '\n'.join(lines)
+    response = HttpResponse(content, content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = f'attachment; filename="lista_{trecho}_{timezone.localdate()}.csv"'
+    return response

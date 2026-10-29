@@ -87,13 +87,13 @@
         <div class="rounded-2xl p-4 mb-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
             <p class="text-[10px] font-bold mb-3 text-white">Exportar lista (XLSX)</p>
             <div class="grid grid-cols-3 gap-2">
-                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=ida" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.15); color: #10B981;">
+                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=ida" onclick="return handleExportClick('ida', 'xlsx', event)" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.15); color: #10B981;">
                     IDA
                 </a>
-                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=volta" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.15); color: #3B82F6;">
+                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=volta" onclick="return handleExportClick('volta', 'xlsx', event)" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.15); color: #3B82F6;">
                     VOLTA
                 </a>
-                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=ambos" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.15); color: #8B5CF6;">
+                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=ambos" onclick="return handleExportClick('ambos', 'xlsx', event)" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.15); color: #8B5CF6;">
                     Ambos
                 </a>
             </div>
@@ -103,13 +103,13 @@
         <div class="rounded-2xl p-4 mb-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
             <p class="text-[10px] font-bold mb-3 text-white">Exportar lista (PDF)</p>
             <div class="grid grid-cols-3 gap-2">
-                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=ida&formato=pdf" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">
+                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=ida&formato=pdf" onclick="return handleExportClick('ida', 'pdf', event)" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">
                     IDA
                 </a>
-                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=volta&formato=pdf" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">
+                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=volta&formato=pdf" onclick="return handleExportClick('volta', 'pdf', event)" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">
                     VOLTA
                 </a>
-                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=ambos&formato=pdf" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">
+                <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=ambos&formato=pdf" onclick="return handleExportClick('ambos', 'pdf', event)" class="py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #A1A1AA;">
                     Ambos
                 </a>
             </div>
@@ -117,13 +117,97 @@
 
         <!-- Exportar CSV (legado) -->
         <div class="flex gap-2 mt-3">
-            <a href="{% url 'admin_panel:admin_exportar_lista' %}?trecho=ida" class="flex-1 py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); color: #52525B;">
+            <a href="{% url 'admin_panel:admin_exportar_lista' %}?trecho=ida" onclick="return handleExportClick('ida', 'csv', event)" class="flex-1 py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); color: #52525B;">
                 CSV IDA
             </a>
-            <a href="{% url 'admin_panel:admin_exportar_lista' %}?trecho=volta" class="flex-1 py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); color: #52525B;">
+            <a href="{% url 'admin_panel:admin_exportar_lista' %}?trecho=volta" onclick="return handleExportClick('volta', 'csv', event)" class="flex-1 py-2.5 rounded-xl text-[10px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); color: #52525B;">
                 CSV VOLTA
             </a>
         </div>
     </div>
 </div>
+
+<script>
+function showExportToast(msg, duration = 3500) {
+    let toast = document.getElementById('export-toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'export-toast';
+        toast.className = 'fixed bottom-8 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-semibold text-white shadow-2xl transition-all duration-300 pointer-events-none opacity-0';
+        toast.style.background = 'rgba(24, 24, 27, 0.95)';
+        toast.style.border = '1px solid rgba(255, 255, 255, 0.15)';
+        toast.style.backdropFilter = 'blur(10px)';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.opacity = '1';
+    toast.style.transform = 'translate(-50%, 0)';
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, 10px)';
+    }, duration);
+}
+
+async function handleExportClick(trecho, formato, e) {
+    const ua = navigator.userAgent || '';
+    const isApp = ua.includes('NimbusApp') || 
+                  ua.includes('; wv)') || 
+                  (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+
+    // Se estiver no navegador Web normal (desktop ou celular), mant?m o clique direto nativo
+    if (!isApp) {
+        return true;
+    }
+
+    // No aplicativo m?vel WebView sem DownloadListener nativo:
+    if (e) e.preventDefault();
+    showExportToast('Preparando download...');
+
+    try {
+        const tokenRes = await fetch(`{% url 'admin_panel:admin_gerar_download_token' %}?trecho=${trecho}&formato=${formato}`);
+        const data = await tokenRes.json();
+
+        if (!data.success) {
+            showExportToast('Erro ao preparar download: ' + (data.error || 'tente novamente.'));
+            return false;
+        }
+
+        // Tenta Web Share API com arquivos se o Android suportar
+        if (navigator.canShare) {
+            try {
+                showExportToast('Baixando arquivo...');
+                const fileRes = await fetch(data.direct_url);
+                const blob = await fileRes.blob();
+                const mimeType = formato === 'pdf' 
+                    ? 'application/pdf' 
+                    : (formato === 'xlsx' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv');
+                const file = new File([blob], data.filename, { type: mimeType });
+
+                if (navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: data.filename
+                    });
+                    showExportToast('Arquivo pronto!');
+                    return false;
+                }
+            } catch (shareErr) {
+                console.log('Share com arquivo n?o acionado ou cancelado:', shareErr);
+            }
+        }
+
+        // Fallback para o app compilado:
+        // Abre via intent no navegador padr?o (Chrome), que baixa o arquivo diretamente na pasta Downloads
+        showExportToast('Baixando no armazenamento local...');
+        window.location.href = data.external_url;
+
+    } catch (err) {
+        console.error('Falha no processo de exporta??o no app:', err);
+        showExportToast('Iniciando download...');
+        window.location.href = `{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=${trecho}&formato=${formato}`;
+    }
+
+    return false;
+}
+</script>
 {% endblock %}

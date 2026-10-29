@@ -1863,79 +1863,89 @@ class ExportarListaXLSXView(AdminRequiredMixin, View):
             return render(request, 'admin_panel/lista_print_multi.html', context)
 
         # XLSX export
-        wb = openpyxl.Workbook()
+        from core.pdf_utils import gerar_xlsx_lista_passageiros
+        return gerar_xlsx_lista_passageiros(trecho)
 
-        header_font = Font(bold=True, size=11)
-        header_fill = PatternFill(start_color='10B981', end_color='10B981', fill_type='solid')
-        header_font_white = Font(bold=True, size=11, color='FFFFFF')
-        thin_border = Border(
-            left=Side(style='thin'),
-            right=Side(style='thin'),
-            top=Side(style='thin'),
-            bottom=Side(style='thin'),
-        )
 
-        def write_sheet(ws, sheet_trecho):
-            ws.title = f'{sheet_trecho.upper()}'
-            if sheet_trecho == 'ida':
-                inscricoes = Inscricao.objects.filter(
-                    status_ida__in=['confirmado', 'lista_espera']
-                ).select_related('perfil', 'ponto_ida').order_by('ponto_ida__ordem', 'perfil__nome_civil')
-            else:
-                inscricoes = Inscricao.objects.filter(
-                    status_volta__in=['confirmado', 'lista_espera']
-                ).select_related('perfil', 'ponto_volta').order_by('ponto_volta__ordem', 'perfil__nome_civil')
+class GerarDownloadTokenView(AdminRequiredMixin, View):
+    """API para gerar token tempor?rio assinado para download no aplicativo Android."""
 
-            # Header
-            headers = ['Nº', 'Nome', 'Ponto de Embarque', 'Instituição', 'Status']
-            for col, header in enumerate(headers, 1):
-                cell = ws.cell(row=1, column=col, value=header)
-                cell.font = header_font_white
-                cell.fill = header_fill
-                cell.alignment = Alignment(horizontal='center')
-                cell.border = thin_border
+    def get(self, request):
+        trecho = request.GET.get('trecho', 'ambos')
+        formato = request.GET.get('formato', 'xlsx')
+        if trecho not in ('ida', 'volta', 'ambos'):
+            trecho = 'ambos'
+        if formato not in ('xlsx', 'pdf', 'print', 'csv'):
+            formato = 'xlsx'
 
-            # Data
-            for i, insc in enumerate(inscricoes, 1):
-                ponto = insc.ponto_ida.nome if sheet_trecho == 'ida' else insc.ponto_volta.nome
-                status = getattr(insc, f'status_{sheet_trecho}', '')
-                status_label = 'Confirmado' if status == 'confirmado' else 'Lista de Espera'
-                ws.cell(row=i+1, column=1, value=i).border = thin_border
-                ws.cell(row=i+1, column=2, value=insc.perfil.nome_completo).border = thin_border
-                ws.cell(row=i+1, column=3, value=ponto).border = thin_border
-                ws.cell(row=i+1, column=4, value=insc.perfil.instituicao).border = thin_border
-                status_cell = ws.cell(row=i+1, column=5, value=status_label)
-                status_cell.border = thin_border
-                if status == 'lista_espera':
-                    status_cell.font = Font(italic=True, color='D97706')
-                else:
-                    status_cell.font = Font(color='059669')
+        from django.core.signing import TimestampSigner
+        from django.http import JsonResponse
+        from django.utils import timezone
 
-            # Auto-width
-            for col in ws.columns:
-                max_length = 0
-                for cell in col:
-                    if cell.value:
-                        max_length = max(max_length, len(str(cell.value)))
-                ws.column_dimensions[col[0].column_letter].width = max_length + 2
+        signer = TimestampSigner(salt='nimbus-export-download')
+        payload = f"{request.user.id}:{trecho}:{formato}"
+        token = signer.sign(payload)
 
-        if trecho == 'ida':
-            write_sheet(wb.active, 'ida')
-        elif trecho == 'volta':
-            write_sheet(wb.active, 'volta')
-        else:
-            write_sheet(wb.active, 'ida')
-            ws2 = wb.create_sheet()
-            write_sheet(ws2, 'volta')
+        data_str = timezone.localdate().strftime('%Y-%m-%d')
+        ext = 'pdf' if formato in ('pdf', 'print') else ('xlsx' if formato == 'xlsx' else 'csv')
+        filename = f"lista_{trecho}_{data_str}.{ext}"
 
-        # Response
-        response = HttpResponse(
-            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        )
-        filename = f'lista_{trecho}_{timezone.localdate()}.xlsx'
-        response['Content-Disposition'] = f'attachment; filename="{filename}"'
-        wb.save(response)
-        return response
+        # http:// aciona launchIntent -> Intent.ACTION_VIEW na Bridge do Capacitor
+        # abrindo o Chrome/navegador padr?o que baixa diretamente no armazenamento local
+        host = request.get_host()
+        external_url = f"http://{host}/admin-painel/download-token/{token}/"
+        direct_url = f"/admin-painel/exportar-xlsx/?trecho={trecho}&formato={formato}"
+
+        return JsonResponse({
+            'success': True,
+            'token': token,
+            'filename': filename,
+            'external_url': external_url,
+            'direct_url': direct_url,
+        })
+
+
+class DownloadArquivoTokenView(View):
+    """
+    Consome o token assinado gerado pelo app e entrega o arquivo para download.
+    N?o requer sess?o HTTP porque o token criptogr?fico valida a autoriza??o.
+    """
+
+    def get(self, request, token):
+        from django.core.signing import TimestampSigner, BadSignature, SignatureExpired
+        from django.http import HttpResponse
+        from django.contrib.auth.models import User
+        from accounts.models import Perfil
+
+        signer = TimestampSigner(salt='nimbus-export-download')
+        try:
+            value = signer.unsign(token, max_age=120)
+        except (BadSignature, SignatureExpired):
+            return HttpResponse(
+                "Link de download expirado ou inv?lido. Por favor, solicite o download novamente no aplicativo.",
+                status=403
+            )
+
+        try:
+            user_id_str, trecho, formato = value.split(':')
+            user_id = int(user_id_str)
+            user = User.objects.get(id=user_id, is_active=True)
+            if not hasattr(user, 'perfil') or user.perfil.role != Perfil.Role.ADMIN:
+                return HttpResponse("Acesso negado: usu?rio n?o ? administrador.", status=403)
+        except Exception:
+            return HttpResponse("Token de download inv?lido.", status=400)
+
+        if formato in ('pdf', 'print'):
+            from core.pdf_utils import gerar_pdf_lista_passageiros
+            return gerar_pdf_lista_passageiros(trecho)
+        elif formato == 'xlsx':
+            from core.pdf_utils import gerar_xlsx_lista_passageiros
+            return gerar_xlsx_lista_passageiros(trecho)
+        elif formato == 'csv':
+            from core.pdf_utils import gerar_csv_lista_passageiros
+            return gerar_csv_lista_passageiros(trecho)
+
+        return HttpResponse("Formato inv?lido.", status=400)
 
 
 class AdminActivityLogView(AdminRequiredMixin, View):

@@ -56,7 +56,7 @@
 </head>
 <body>
     <div class="no-print action-buttons">
-        <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho={{ trecho }}&formato=pdf" class="btn btn-primary">
+        <a href="{% url 'admin_panel:admin_exportar_xlsx' %}?trecho={{ trecho }}&formato=pdf" onclick="return handleExportClick('{{ trecho }}', 'pdf', event)" class="btn btn-primary">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             Baixar PDF
         </a>
@@ -250,5 +250,30 @@
         <p>Nimbus — Transporte Universitario</p>
     </div>
 
+
+    <script>
+    async function handleExportClick(trecho, formato, e) {
+        const ua = navigator.userAgent || '';
+        const isApp = ua.includes('NimbusApp') || 
+                      ua.includes('; wv)') || 
+                      (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+
+        if (!isApp) return true;
+
+        if (e) e.preventDefault();
+        try {
+            const tokenRes = await fetch(`{% url 'admin_panel:admin_gerar_download_token' %}?trecho=${trecho}&formato=${formato}`);
+            const data = await tokenRes.json();
+            if (data.success && data.external_url) {
+                window.location.href = data.external_url;
+                return false;
+            }
+        } catch (err) {
+            console.error(err);
+        }
+        window.location.href = `{% url 'admin_panel:admin_exportar_xlsx' %}?trecho=${trecho}&formato=${formato}`;
+        return false;
+    }
+    </script>
 </body>
 </html>

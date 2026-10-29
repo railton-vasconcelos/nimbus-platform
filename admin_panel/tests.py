@@ -126,3 +126,38 @@ class ExportarListaTests(TestCase):
         self.assertNotIn('Compartilhar no WhatsApp', rendered)
         self.assertNotIn('compartilharWhatsApp', rendered)
         self.assertNotIn('btn-whatsapp', rendered)
+
+    def test_gerar_download_token_e_consumo(self):
+        # 1. Gera token
+        url_token = f"{reverse('admin_panel:admin_gerar_download_token')}?trecho=ida&formato=pdf"
+        response = self.client.get(url_token, secure=True)
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data['success'])
+        self.assertIn('token', data)
+        self.assertIn('http://', data['external_url'])
+        self.assertIn('download-token', data['external_url'])
+
+        token = data['token']
+
+        # 2. Consome o token sem autenticação (como faria o navegador externo)
+        unauth_client = Client()
+        url_download = reverse('admin_panel:admin_download_token', kwargs={'token': token})
+        resp_download = unauth_client.get(url_download, secure=True)
+        self.assertEqual(resp_download.status_code, 200)
+        self.assertEqual(resp_download['Content-Type'], 'application/pdf')
+        self.assertTrue(resp_download.content.startswith(b'%PDF'))
+
+    def test_download_token_invalido_ou_expirado(self):
+        unauth_client = Client()
+        url_download = reverse('admin_panel:admin_download_token', kwargs={'token': 'token-falso-invalido'})
+        resp_download = unauth_client.get(url_download, secure=True)
+        self.assertEqual(resp_download.status_code, 403)
+
+    def test_metricas_template_possui_script_download_app(self):
+        url = reverse('admin_panel:admin_metricas')
+        response = self.client.get(url, secure=True)
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode('utf-8')
+        self.assertIn('handleExportClick', content)
+        self.assertIn('admin_gerar_download_token', content)

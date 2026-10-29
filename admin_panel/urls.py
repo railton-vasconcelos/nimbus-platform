@@ -45,6 +45,8 @@ from .views import (
     AdminZerarInscricaoIndividualView,
     AdminReinserirInscricaoView,
     ExportarListaXLSXView,
+    GerarDownloadTokenView,
+    DownloadArquivoTokenView,
     AdminActivityLogView,
     AdminHistoricoViagensGlobalView,
     AdminRelatorioView,
@@ -118,8 +120,10 @@ urlpatterns = [
     path('inscricoes/<int:perfil_id>/zerar/', AdminZerarInscricaoIndividualView.as_view(), name='admin_zerar_inscricao_individual'),
     path('inscricoes/<int:perfil_id>/reinserir/', AdminReinserirInscricaoView.as_view(), name='admin_reinserir_inscricao'),
 
-    # Exportar XLSX
+    # Exportar XLSX & Download no App
     path('exportar-xlsx/', ExportarListaXLSXView.as_view(), name='admin_exportar_xlsx'),
+    path('exportar-token/', GerarDownloadTokenView.as_view(), name='admin_gerar_download_token'),
+    path('download-token/<str:token>/', DownloadArquivoTokenView.as_view(), name='admin_download_token'),
 
     # Activity Log
     path('logs/', AdminActivityLogView.as_view(), name='admin_activity_log'),

@@ -9,3 +9,4 @@ __pycache__/
 *.sqlite3
 capacitor/node_modules/
 capacitor/android/
+
