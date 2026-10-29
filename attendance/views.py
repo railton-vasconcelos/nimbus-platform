@@ -4,6 +4,7 @@ from django.http import HttpResponseForbidden
 from django.views import View
 from django.utils import timezone
 from django.db import transaction
+from django.db.models import Count, Q
 from datetime import timedelta
 
 from core.models import Inscricao, PontoEmbarque
@@ -84,6 +85,12 @@ class ChamadaView(LoginRequiredMixin, View):
         # Contadores
         total, presentes, ausentes = _get_chamada_counters(passageiros, chamadas_existentes)
 
+        # Totais de cada trecho para as abas IDA / VOLTA (idêntico à Lista de Passageiros)
+        totals = Inscricao.objects.aggregate(
+            total_ida=Count('id', filter=Q(status_ida__in=['confirmado', 'lista_espera'])),
+            total_volta=Count('id', filter=Q(status_volta__in=['confirmado', 'lista_espera'])),
+        )
+
         pontos = PontoEmbarque.ativos_ida() if trecho == 'ida' else PontoEmbarque.ativos_volta()
 
         # Se HTMX request, retorna fragmento
@@ -97,6 +104,7 @@ class ChamadaView(LoginRequiredMixin, View):
             'passageiros': passageiros, 'chamadas': chamadas_existentes,
             'trecho': trecho, 'consolidada': consolidada,
             'total': total, 'presentes': presentes, 'ausentes': ausentes,
+            'total_ida': totals['total_ida'], 'total_volta': totals['total_volta'],
             'pontos': pontos, 'ponto_filter': ponto_filter, 'busca': busca,
             'show_navbar': True,
             'active_tab': 'chamada',

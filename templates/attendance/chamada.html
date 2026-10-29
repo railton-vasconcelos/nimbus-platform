@@ -1,88 +1,106 @@
 {% extends 'base.html' %}
 {% block title %}Chamada — Nimbus{% endblock %}
-{% block content %}
-<div class="px-5 pt-10 pb-24" style="min-height: 100vh; background-color: #050506;">
 
-    <!-- Header -->
-    <div class="flex items-center justify-between mb-8">
-        <div>
-            <h1 class="text-2xl font-black text-white">Chamada</h1>
-            <p class="text-xs mt-0.5" style="color: #52525B;">Registrar presença</p>
-        </div>
-        {% if not consolidada %}
-        {% if request.user.perfil.role == 'admin' %}
-        <button onclick="document.getElementById('consolidar-modal').classList.remove('hidden')"
-                class="px-4 py-2.5 rounded-xl text-xs font-bold transition-transform active:scale-95" style="background: rgba(220,38,38,0.1); color: #FCA5A5; border: 1px solid rgba(220,38,38,0.25);">
-            Consolidar
-        </button>
-        {% endif %}
-        {% else %}
-        <div class="flex items-center gap-2">
-            <span class="px-3 py-2 rounded-xl text-xs font-bold" style="background: rgba(16,185,129,0.08); color: #10B981; border: 1px solid rgba(16,185,129,0.2);">
-                ✓ Consolidada
-            </span>
+{% block main_class %}!pb-0 !flex-none{% endblock %}
+
+{% block content %}
+<div class="fixed inset-0 flex flex-col tab-page-enter" style="background: #050506; padding-bottom: 64px;">
+
+    <!-- Ambient glow (Zero-GPU radial gradients) -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-32 -right-32 w-72 h-72 rounded-full {% if trecho == 'ida' %}glow-emerald{% else %}glow-blue{% endif %}"></div>
+    </div>
+
+    <!-- Fixed header area -->
+    <div class="relative z-10 px-5 pt-10 shrink-0">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <div class="w-2 h-2 rounded-full" style="background: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %};"></div>
+                    <span class="text-[10px] font-bold uppercase tracking-[3px]" style="color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %};">Chamada</span>
+                </div>
+                <h1 class="text-xl font-extrabold text-white">Presença de {{ trecho|upper }}</h1>
+            </div>
+            {% if not consolidada %}
             {% if request.user.perfil.role == 'admin' %}
-            <form method="post" action="{% url 'desconsolidar' trecho %}">
-                {% csrf_token %}
-                <button type="submit" class="px-3 py-2 rounded-xl text-xs font-bold transition-transform active:scale-95" style="background: rgba(251,191,36,0.08); color: #FBBF24; border: 1px solid rgba(251,191,36,0.2);">
-                    Desfazer
-                </button>
-            </form>
+            <button onclick="document.getElementById('consolidar-modal').classList.remove('hidden')"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95" style="background: rgba(220,38,38,0.1); color: #FCA5A5; border: 1px solid rgba(220,38,38,0.25);">
+                Consolidar
+            </button>
+            {% endif %}
+            {% else %}
+            <div class="flex items-center gap-2">
+                <span class="px-3 py-1.5 rounded-xl text-[11px] font-bold" style="background: rgba(16,185,129,0.08); color: #10B981; border: 1px solid rgba(16,185,129,0.2);">
+                    ✓ Consolidada
+                </span>
+                {% if request.user.perfil.role == 'admin' %}
+                <form method="post" action="{% url 'desconsolidar' trecho %}">
+                    {% csrf_token %}
+                    <button type="submit" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all active:scale-95" style="background: rgba(251,191,36,0.08); color: #FBBF24; border: 1px solid rgba(251,191,36,0.2);">
+                        Desfazer
+                    </button>
+                </form>
+                {% endif %}
+            </div>
             {% endif %}
         </div>
+
+        <!-- Abas IDA/VOLTA -->
+        <div class="flex rounded-2xl p-1 mb-4" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+            <a href="/chamada/?trecho=ida"
+               class="flex-1 py-2.5 text-center text-xs font-bold rounded-xl transition-all"
+               style="{% if trecho == 'ida' %}background: rgba(16,185,129,0.12); color: #10B981; border: 1px solid rgba(16,185,129,0.2);{% else %}color: #52525B;{% endif %}">
+                IDA <span class="ml-1 text-[10px] opacity-70">{{ total_ida }}</span>
+            </a>
+            <a href="/chamada/?trecho=volta"
+               class="flex-1 py-2.5 text-center text-xs font-bold rounded-xl transition-all"
+               style="{% if trecho == 'volta' %}background: rgba(59,130,246,0.12); color: #3B82F6; border: 1px solid rgba(59,130,246,0.2);{% else %}color: #52525B;{% endif %}">
+                VOLTA <span class="ml-1 text-[10px] opacity-70">{{ total_volta }}</span>
+            </a>
+        </div>
+
+        <!-- Contadores Globais no Topo (Summary Cards) -->
+        <div id="chamada-counters" class="mb-4"
+             hx-get="{% url 'htmx_chamada_counters' trecho %}"
+             hx-trigger="presenca-changed from:body"
+             hx-swap="innerHTML">
+            {% include 'attendance/partials/counters.html' %}
+        </div>
+
+        <!-- Filtro por ponto (pills multi-select) -->
+        {% if pontos %}
+        <div class="flex gap-2 mb-2 overflow-x-auto pb-1 -mx-1 px-1" id="ponto-filters">
+            <button onclick="togglePonto(this, '')" data-ponto="" class="ponto-pill shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all active:scale-95"
+                    style="{% if not ponto_filter %}background: {% if trecho == 'ida' %}rgba(16,185,129,0.12){% else %}rgba(59,130,246,0.12){% endif %}; color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %}; border: 1px solid {% if trecho == 'ida' %}rgba(16,185,129,0.2){% else %}rgba(59,130,246,0.2){% endif %};{% else %}background: rgba(255,255,255,0.03); color: #52525B; border: 1px solid rgba(255,255,255,0.06);{% endif %}">
+                Todos
+            </button>
+            {% for p in pontos %}
+            <button onclick="togglePonto(this, '{{ p.id }}')" data-ponto="{{ p.id }}" class="ponto-pill shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all active:scale-95"
+                    style="{% if p.id|stringformat:'d' in ponto_filter %}background: {% if trecho == 'ida' %}rgba(16,185,129,0.12){% else %}rgba(59,130,246,0.12){% endif %}; color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %}; border: 1px solid {% if trecho == 'ida' %}rgba(16,185,129,0.2){% else %}rgba(59,130,246,0.2){% endif %};{% else %}background: rgba(255,255,255,0.03); color: #52525B; border: 1px solid rgba(255,255,255,0.06);{% endif %}">
+                {{ p.nome }}
+            </button>
+            {% endfor %}
+        </div>
         {% endif %}
+
+        <!-- Busca com ícone SVG -->
+        <div class="mb-3">
+            <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" fill="none" stroke="#52525B" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" id="search-input" placeholder="Buscar por nome..." value="{{ busca }}"
+                       class="w-full rounded-xl pl-10 pr-4 py-2.5 text-xs outline-none"
+                       style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: white;"
+                       oninput="debounceSearch()">
+            </div>
+        </div>
     </div>
 
-    <!-- Abas IDA/VOLTA -->
-    <div class="flex rounded-2xl p-1 mb-5" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
-        <a href="/chamada/?trecho=ida"
-           class="flex-1 py-3 rounded-xl text-sm font-bold text-center transition-all"
-           style="{% if trecho == 'ida' %}background: #10B981; color: white;{% else %}color: #52525B;{% endif %}">
-            IDA
-        </a>
-        <a href="/chamada/?trecho=volta"
-           class="flex-1 py-3 rounded-xl text-sm font-bold text-center transition-all"
-           style="{% if trecho == 'volta' %}background: #3B82F6; color: white;{% else %}color: #52525B;{% endif %}">
-            VOLTA
-        </a>
-    </div>
-
-    <!-- Contadores Globais no Topo da Viagem -->
-    <div id="chamada-counters" class="mb-5"
-         hx-get="{% url 'htmx_chamada_counters' trecho %}"
-         hx-trigger="presenca-changed from:body"
-         hx-swap="innerHTML">
-        {% include 'attendance/partials/counters.html' %}
-    </div>
-
-    <!-- Busca -->
-    <div class="mb-4">
-        <input type="text" placeholder="Buscar passageiro..."
-               oninput="clearTimeout(this._t); this._t = setTimeout(fetchFiltered, 300)"
-               name="q"
-               class="w-full rounded-xl px-4 py-3 text-sm outline-none"
-               style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;">
-    </div>
-
-    <!-- Filtro por ponto (pills multi-select) -->
-    {% if pontos %}
-    <div class="flex gap-2 mb-5 overflow-x-auto pb-1 -mx-1 px-1" style="scrollbar-width: none;" id="ponto-filters">
-        <button onclick="togglePonto(this, '')" data-ponto="" class="ponto-pill shrink-0 px-3.5 py-2 rounded-full text-[11px] font-semibold transition-all active:scale-95"
-                style="{% if not ponto_filter %}background: {% if trecho == 'ida' %}rgba(16,185,129,0.15){% else %}rgba(59,130,246,0.15){% endif %}; color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %}; border: 1px solid {% if trecho == 'ida' %}rgba(16,185,129,0.3){% else %}rgba(59,130,246,0.3){% endif %};{% else %}background: rgba(255,255,255,0.02); color: #71717A; border: 1px solid rgba(255,255,255,0.06);{% endif %}">
-            Todos
-        </button>
-        {% for p in pontos %}
-        <button onclick="togglePonto(this, '{{ p.id }}')" data-ponto="{{ p.id }}" class="ponto-pill shrink-0 px-3.5 py-2 rounded-full text-[11px] font-semibold transition-all active:scale-95"
-                style="{% if p.id|stringformat:'d' in ponto_filter %}background: {% if trecho == 'ida' %}rgba(16,185,129,0.15){% else %}rgba(59,130,246,0.15){% endif %}; color: {% if trecho == 'ida' %}#10B981{% else %}#3B82F6{% endif %}; border: 1px solid {% if trecho == 'ida' %}rgba(16,185,129,0.3){% else %}rgba(59,130,246,0.3){% endif %};{% else %}background: rgba(255,255,255,0.02); color: #71717A; border: 1px solid rgba(255,255,255,0.06);{% endif %}">
-            {{ p.nome }}
-        </button>
-        {% endfor %}
-    </div>
-    {% endif %}
-
-    <!-- Lista de passageiros -->
-    <div id="chamada-list" class="space-y-2">
-        {% include 'attendance/partials/chamada_list.html' %}
+    <!-- Scrollable list ONLY -->
+    <div class="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-2" id="chamada-scroll-container">
+        <div id="chamada-list" class="space-y-2">
+            {% include 'attendance/partials/chamada_list.html' %}
+        </div>
     </div>
 </div>
 
@@ -108,7 +126,7 @@
         </div>
         <form method="post" action="{% url 'consolidar' trecho %}">
             {% csrf_token %}
-            <button type="submit" class="w-full py-4 rounded-2xl text-white font-bold text-sm transition-all active:scale-[0.97]" style="background: #DC2626;">
+            <button type="submit" class="w-full py-3.5 rounded-xl text-white font-bold text-sm transition-all active:scale-[0.97]" style="background: #DC2626;">
                 Confirmar — Atribuir faltas
             </button>
         </form>
@@ -118,10 +136,14 @@
     </div>
 </div>
 {% endif %}
+{% endblock %}
 
+{% block scripts_extra %}
 <script nonce="{{ csp_nonce }}">
 var selectedPontos = [{% for p in ponto_filter %}'{{ p }}',{% endfor %}];
 var currentTrecho = '{{ trecho }}';
+var searchTimeout = null;
+
 function optimisticTogglePresenca(btn) {
     if (btn.disabled) return;
     var isPresent = btn.getAttribute('data-presente') === '1';
@@ -166,6 +188,10 @@ document.body.addEventListener('htmx:responseError', function(evt) {
     }
 });
 
+function debounceSearch() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(fetchFiltered, 300);
+}
 
 function togglePonto(btn, pontoId) {
     if (pontoId === '') {
@@ -184,8 +210,8 @@ function togglePonto(btn, pontoId) {
 
 function updatePillStyles() {
     var activeColor = currentTrecho === 'ida' ? '#10B981' : '#3B82F6';
-    var activeBg = currentTrecho === 'ida' ? 'rgba(16,185,129,0.15)' : 'rgba(59,130,246,0.15)';
-    var activeBorder = currentTrecho === 'ida' ? 'rgba(16,185,129,0.3)' : 'rgba(59,130,246,0.3)';
+    var activeBg = currentTrecho === 'ida' ? 'rgba(16,185,129,0.12)' : 'rgba(59,130,246,0.12)';
+    var activeBorder = currentTrecho === 'ida' ? 'rgba(16,185,129,0.2)' : 'rgba(59,130,246,0.2)';
 
     document.querySelectorAll('.ponto-pill').forEach(function(pill) {
         var id = pill.getAttribute('data-ponto');
@@ -198,16 +224,16 @@ function updatePillStyles() {
             pill.style.color = activeColor;
             pill.style.borderColor = activeBorder;
         } else {
-            pill.style.background = 'rgba(255,255,255,0.02)';
-            pill.style.color = '#71717A';
+            pill.style.background = 'rgba(255,255,255,0.03)';
+            pill.style.color = '#52525B';
             pill.style.borderColor = 'rgba(255,255,255,0.06)';
         }
     });
 }
 
 function fetchFiltered() {
-    var params = selectedPontos.map(function(p) { return 'ponto=' + p; }).join('&');
-    var searchInput = document.querySelector('input[name="q"]');
+    var params = selectedPontos.map(function(p) { return 'ponto=' + encodeURIComponent(p); }).join('&');
+    var searchInput = document.getElementById('search-input');
     var q = searchInput ? searchInput.value.trim() : '';
     if (q) params += (params ? '&' : '') + 'q=' + encodeURIComponent(q);
     var listUrl = '/chamada/htmx/lista/' + currentTrecho + '/' + (params ? '?' + params : '');
@@ -215,7 +241,6 @@ function fetchFiltered() {
 
     htmx.ajax('GET', listUrl, {target: '#chamada-list', swap: 'innerHTML'});
 
-    // Atualizar URL de polling dos contadores
     var counters = document.getElementById('chamada-counters');
     if (counters) {
         counters.setAttribute('hx-get', countersUrl);

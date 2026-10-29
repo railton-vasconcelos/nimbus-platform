@@ -1,36 +1,44 @@
 {% load attendance_tags %}
 {% for insc in passageiros %}
 {% with chamada_obj=chamadas|get_item:insc.perfil_id %}
-{% if trecho == 'ida' %}{% with status_atual=insc.status_ida %}
-<div class="rounded-2xl px-4 py-3.5 flex items-center gap-3 transition-all" style="background: rgba(255,255,255,0.02); border: 1px solid {% if status_atual == 'lista_espera' %}rgba(251,191,36,0.15){% else %}rgba(255,255,255,0.06){% endif %};">
+{% if trecho == 'ida' %}{% with status_atual=insc.status_ida ponto_nome=insc.ponto_ida.nome %}
+<div class="flex items-center gap-3 px-4 py-3 transition-all"
+     style="background: rgba(255,255,255,0.02); border: 1px solid {% if status_atual == 'lista_espera' %}rgba(251,191,36,0.15){% else %}rgba(255,255,255,0.04){% endif %}; border-radius: 16px;">
     <!-- Número -->
-    <div class="w-8 h-8 rounded-xl flex items-center justify-center text-[11px] font-bold shrink-0" style="background: {% if status_atual == 'lista_espera' %}rgba(251,191,36,0.08){% else %}rgba(255,255,255,0.04){% endif %}; color: {% if status_atual == 'lista_espera' %}#FBBF24{% else %}#52525B{% endif %};">
+    <div class="w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0"
+         style="background: {% if status_atual == 'lista_espera' %}rgba(251,191,36,0.1){% else %}rgba(16,185,129,0.1){% endif %}; color: {% if status_atual == 'lista_espera' %}#FBBF24{% else %}#10B981{% endif %};">
         {{ forloop.counter }}
     </div>
     <!-- Info -->
     <div class="flex-1 min-w-0">
-        <div class="flex items-center gap-2">
-            <p class="text-sm font-semibold text-white truncate">{{ insc.perfil.nome_completo }}</p>
-            {% if status_atual == 'lista_espera' %}<span class="shrink-0 px-1.5 py-0.5 rounded text-[8px] font-bold" style="background: rgba(251,191,36,0.1); color: #FBBF24;">ESPERA</span>{% endif %}
+        <div class="flex items-center gap-1.5">
+            <span class="text-[13px] font-semibold truncate" style="color: #E4E4E7;">{{ insc.perfil.nome_completo }}</span>
+            {% if status_atual == 'lista_espera' %}
+            <span class="px-1.5 py-0.5 rounded text-[8px] font-bold shrink-0" style="background: rgba(251,191,36,0.15); color: #FBBF24;">ESPERA</span>
+            {% endif %}
         </div>
-        <p class="text-[10px] mt-0.5" style="color: #3F3F46;">{{ insc.ponto_ida.nome }}</p>
+        <span class="text-[10px]" style="color: #3F3F46;">{{ ponto_nome }}</span>
     </div>
     <!-- Toggle -->
     {% include 'attendance/partials/checkbox.html' with chamada=chamada_obj perfil_id=insc.perfil_id trecho=trecho %}
 </div>
-{% endwith %}{% else %}{% with status_atual=insc.status_volta %}
-<div class="rounded-2xl px-4 py-3.5 flex items-center gap-3 transition-all" style="background: rgba(255,255,255,0.02); border: 1px solid {% if status_atual == 'lista_espera' %}rgba(251,191,36,0.15){% else %}rgba(255,255,255,0.06){% endif %};">
+{% endwith %}{% else %}{% with status_atual=insc.status_volta ponto_nome=insc.ponto_volta.nome %}
+<div class="flex items-center gap-3 px-4 py-3 transition-all"
+     style="background: rgba(255,255,255,0.02); border: 1px solid {% if status_atual == 'lista_espera' %}rgba(251,191,36,0.15){% else %}rgba(255,255,255,0.04){% endif %}; border-radius: 16px;">
     <!-- Número -->
-    <div class="w-8 h-8 rounded-xl flex items-center justify-center text-[11px] font-bold shrink-0" style="background: {% if status_atual == 'lista_espera' %}rgba(251,191,36,0.08){% else %}rgba(255,255,255,0.04){% endif %}; color: {% if status_atual == 'lista_espera' %}#FBBF24{% else %}#52525B{% endif %};">
+    <div class="w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0"
+         style="background: {% if status_atual == 'lista_espera' %}rgba(251,191,36,0.1){% else %}rgba(16,185,129,0.1){% endif %}; color: {% if status_atual == 'lista_espera' %}#FBBF24{% else %}#10B981{% endif %};">
         {{ forloop.counter }}
     </div>
     <!-- Info -->
     <div class="flex-1 min-w-0">
-        <div class="flex items-center gap-2">
-            <p class="text-sm font-semibold text-white truncate">{{ insc.perfil.nome_completo }}</p>
-            {% if status_atual == 'lista_espera' %}<span class="shrink-0 px-1.5 py-0.5 rounded text-[8px] font-bold" style="background: rgba(251,191,36,0.1); color: #FBBF24;">ESPERA</span>{% endif %}
+        <div class="flex items-center gap-1.5">
+            <span class="text-[13px] font-semibold truncate" style="color: #E4E4E7;">{{ insc.perfil.nome_completo }}</span>
+            {% if status_atual == 'lista_espera' %}
+            <span class="px-1.5 py-0.5 rounded text-[8px] font-bold shrink-0" style="background: rgba(251,191,36,0.15); color: #FBBF24;">ESPERA</span>
+            {% endif %}
         </div>
-        <p class="text-[10px] mt-0.5" style="color: #3F3F46;">{{ insc.ponto_volta.nome }}</p>
+        <span class="text-[10px]" style="color: #3F3F46;">{{ ponto_nome }}</span>
     </div>
     <!-- Toggle -->
     {% include 'attendance/partials/checkbox.html' with chamada=chamada_obj perfil_id=insc.perfil_id trecho=trecho %}
@@ -39,9 +47,11 @@
 {% endwith %}
 {% empty %}
 <div class="text-center py-16">
-    <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style="background: rgba(255,255,255,0.03);">
-        <svg class="w-7 h-7" fill="none" stroke="#27272A" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+    <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+        <svg class="w-6 h-6" fill="none" stroke="#27272A" viewBox="0 0 24 24" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
     </div>
-    <p class="text-xs" style="color: #3F3F46;">Nenhum passageiro neste filtro.</p>
+    <p class="text-xs" style="color: #27272A;">Nenhum passageiro encontrado</p>
 </div>
 {% endfor %}
