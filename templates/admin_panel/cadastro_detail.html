@@ -289,64 +289,42 @@
 </div>
 
 <!-- ======================================================== -->
-<!-- MODAL DE VISUALIZAÇÃO DE DOCUMENTO COM ZOOM & PAN TOTAL -->
+<!-- MODAL POPUP DE VISUALIZAÇÃO DE DOCUMENTO (TELA CHEIA ESCURA) -->
 <!-- ======================================================== -->
-<div id="doc-modal" class="hidden fixed inset-0 z-[300] select-none">
-    <!-- Backdrop com blur -->
-    <div class="absolute inset-0 bg-black/95 backdrop-blur-md" onclick="closeDocModal()"></div>
+<div id="doc-modal" class="hidden"
+     style="position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 99999; background: #000000; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none;">
+    <!-- Backdrop 100% preto opaco -->
+    <div style="position: absolute; inset: 0; background: #000000;" onclick="closeDocModal()"></div>
 
-    <div class="relative w-full h-full flex flex-col z-10 pointer-events-none">
-        <!-- Top bar (Header + Zoom Toolbar) -->
-        <div class="flex items-center justify-between gap-2 px-3 sm:px-5 py-3 shrink-0 pointer-events-auto z-20"
-             style="background: rgba(10, 10, 12, 0.95); border-bottom: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
+    <div class="relative w-full h-full flex flex-col pointer-events-none" style="z-index: 10;">
+        <!-- Top bar: Apenas Título + Abrir Externo + Fechar -->
+        <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 shrink-0 pointer-events-auto"
+             style="background: #0d1117; border-bottom: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7); z-index: 20;">
             <div class="flex items-center gap-2 min-w-0">
-                <span id="doc-modal-title" class="text-xs sm:text-sm font-bold text-white truncate max-w-[150px] sm:max-w-md"></span>
+                <span id="doc-modal-title" class="text-sm sm:text-base font-bold text-white truncate max-w-[200px] sm:max-w-md"></span>
             </div>
 
-            <!-- Controls -->
-            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-                <!-- Toolbar de Zoom para imagens -->
-                <div id="doc-zoom-controls" class="flex items-center gap-1 bg-white/5 rounded-xl p-1 border border-white/10">
-                    <button type="button" id="btn-zoom-out" onclick="docZoom(-0.25)" title="Diminuir Zoom (-)"
-                            class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/></svg>
-                    </button>
-                    <button type="button" onclick="docZoomReset()" id="doc-zoom-level" title="Clique para redefinir zoom para 100%"
-                            class="px-2 h-8 flex items-center justify-center text-xs font-mono font-bold text-emerald-400 hover:bg-white/10 rounded-lg transition-all cursor-pointer">
-                        100%
-                    </button>
-                    <button type="button" id="btn-zoom-in" onclick="docZoom(0.25)" title="Aumentar Zoom (+)"
-                            class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                    </button>
-                    <button type="button" id="btn-zoom-reset" onclick="docZoomReset()" title="Ajustar à tela"
-                            class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
-                    </button>
-                </div>
-
-                <!-- Open original file in new tab -->
-                <a id="doc-modal-external" href="#" target="_blank" title="Abrir arquivo original"
-                   class="w-9 h-9 rounded-xl flex items-center justify-center text-zinc-300 hover:text-white bg-white/5 border border-white/10 hover:bg-white/10 active:scale-95 transition-all cursor-pointer">
+            <!-- Botões discretos: Abrir Original + Fechar -->
+            <div class="flex items-center gap-2 shrink-0">
+                <a id="doc-modal-external" href="#" target="_blank" title="Abrir arquivo original em nova aba"
+                   class="w-9 h-9 rounded-xl flex items-center justify-center text-zinc-300 hover:text-white transition-all active:scale-95 cursor-pointer"
+                   style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                 </a>
-
-                <!-- Close button -->
-                <button type="button" onclick="closeDocModal()" title="Fechar (Esc)"
-                        class="w-9 h-9 rounded-xl flex items-center justify-center text-white bg-red-500/20 border border-red-500/30 hover:bg-red-500/30 active:scale-95 transition-all cursor-pointer">
+                <button type="button" onclick="closeDocModal()" title="Fechar"
+                        class="h-9 px-3.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold transition-all active:scale-95 cursor-pointer"
+                        style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #EF4444;">
                     <svg class="w-4 h-4" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <span>Fechar</span>
                 </button>
             </div>
         </div>
 
-        <!-- Hint bar -->
-        <div id="doc-zoom-hint" class="pointer-events-none text-center py-1 px-4 text-[10px] text-zinc-400 bg-black/60 backdrop-blur-sm border-b border-white/5 transition-opacity duration-300">
-            Dica: Use os botões (+ / -), roda do mouse ou pinça com 2 dedos no celular para dar zoom. Arraste para mover. Toque duplo alterna 100% / 250%.
-        </div>
-
-        <!-- Interactive Stage Viewport -->
-        <div id="doc-viewport" class="flex-1 relative overflow-hidden flex items-center justify-center pointer-events-auto touch-none" style="cursor: default;">
-            <div id="doc-stage" class="relative inline-block transition-transform duration-75 ease-out select-none" style="transform-origin: center center;">
+        <!-- Interactive Stage Viewport (Pinch-to-zoom com 2 dedos, pan com 1 dedo e duplo toque) -->
+        <div id="doc-viewport" class="flex-1 relative overflow-hidden flex items-center justify-center pointer-events-auto"
+             style="cursor: default; touch-action: none; -webkit-user-select: none; user-select: none; width: 100%; height: 100%; background: #000000;">
+            <div id="doc-stage" class="relative inline-block select-none"
+                 style="transform-origin: center center; touch-action: none; will-change: transform;">
                 <!-- Imagem ou PDF inserido dinamicamente -->
             </div>
         </div>
@@ -360,40 +338,22 @@ let panY = 0;
 let isPanning = false;
 let startX = 0;
 let startY = 0;
-let lastTouchDist = 0;
+let initialPinchDist = 0;
+let initialPinchZoom = 1.0;
 let lastTapTime = 0;
 let currentDocIsImage = false;
 
-function applyTransform(animate = false) {
+function applyTransform(animate) {
     const stage = document.getElementById('doc-stage');
-    const zoomLabel = document.getElementById('doc-zoom-level');
     const viewport = document.getElementById('doc-viewport');
     if (!stage) return;
 
-    if (animate) {
-        stage.style.transition = 'transform 0.15s ease-out';
-    } else {
-        stage.style.transition = 'none';
-    }
-
-    stage.style.transform = 'translate(' + panX + 'px, ' + panY + 'px) scale(' + currentZoom + ')';
-    if (zoomLabel) {
-        zoomLabel.textContent = Math.round(currentZoom * 100) + '%';
-    }
+    stage.style.transition = animate ? 'transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none';
+    stage.style.transform = 'translate3d(' + panX + 'px, ' + panY + 'px, 0) scale(' + currentZoom + ')';
 
     if (viewport && currentDocIsImage) {
         viewport.style.cursor = currentZoom > 1.05 ? (isPanning ? 'grabbing' : 'grab') : 'default';
     }
-}
-
-function docZoom(delta) {
-    if (!currentDocIsImage) return;
-    currentZoom = Math.min(Math.max(0.5, currentZoom + delta), 5.0);
-    if (currentZoom <= 1.0) {
-        panX = 0;
-        panY = 0;
-    }
-    applyTransform(true);
 }
 
 function docZoomReset() {
@@ -403,46 +363,28 @@ function docZoomReset() {
     applyTransform(true);
 }
 
-// Mouse wheel zoom
+function getTouchDistance(touches) {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.hypot(dx, dy);
+}
+
 const viewportEl = document.getElementById('doc-viewport');
-viewportEl.addEventListener('wheel', function(e) {
-    if (!currentDocIsImage) return;
-    e.preventDefault();
-    const delta = e.deltaY < 0 ? 0.2 : -0.2;
-    docZoom(delta);
-}, { passive: false });
 
-// Mouse drag pan
-viewportEl.addEventListener('mousedown', function(e) {
-    if (!currentDocIsImage || currentZoom <= 1.02) return;
-    isPanning = true;
-    startX = e.clientX - panX;
-    startY = e.clientY - panY;
-    applyTransform(false);
-});
-
-window.addEventListener('mousemove', function(e) {
-    if (!isPanning || !currentDocIsImage) return;
-    panX = e.clientX - startX;
-    panY = e.clientY - startY;
-    applyTransform(false);
-});
-
-window.addEventListener('mouseup', function() {
-    if (isPanning) {
-        isPanning = false;
-        applyTransform(false);
-    }
-});
-
-// Mobile touch handlers (Pinch-to-zoom, Pan, and Double-tap)
+// Mobile touch handlers: Gesto de Pinça (Pinch-to-zoom), Arrastar (Pan) e Toque Duplo (Double Tap)
 viewportEl.addEventListener('touchstart', function(e) {
     if (!currentDocIsImage) return;
-    const now = Date.now();
 
-    if (e.touches.length === 1) {
-        // Double-tap to toggle zoom
-        if (now - lastTapTime < 300) {
+    if (e.touches.length === 2) {
+        // Início do gesto de pinça (2 dedos)
+        e.preventDefault();
+        isPanning = false;
+        initialPinchDist = getTouchDistance(e.touches);
+        initialPinchZoom = currentZoom;
+    } else if (e.touches.length === 1) {
+        const now = Date.now();
+        // Duplo toque para alternar rapidamente entre zoom e tamanho original
+        if (now - lastTapTime < 320) {
             e.preventDefault();
             if (currentZoom > 1.2) {
                 docZoomReset();
@@ -457,51 +399,81 @@ viewportEl.addEventListener('touchstart', function(e) {
         }
         lastTapTime = now;
 
-        if (currentZoom > 1.02) {
+        if (currentZoom > 1.05) {
             isPanning = true;
             startX = e.touches[0].clientX - panX;
             startY = e.touches[0].clientY - panY;
         }
-    } else if (e.touches.length === 2) {
-        // Pinch-to-zoom start
-        isPanning = false;
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
-        lastTouchDist = Math.hypot(dx, dy);
     }
 }, { passive: false });
 
 viewportEl.addEventListener('touchmove', function(e) {
     if (!currentDocIsImage) return;
 
-    if (e.touches.length === 1 && isPanning) {
+    if (e.touches.length === 2 && initialPinchDist > 0) {
+        // Pinçando com 2 dedos: calcula escala fluida em tempo real
+        e.preventDefault();
+        const currentDist = getTouchDistance(e.touches);
+        if (currentDist > 0) {
+            const factor = currentDist / initialPinchDist;
+            currentZoom = Math.min(Math.max(0.7, initialPinchZoom * factor), 5.0);
+            applyTransform(false);
+        }
+    } else if (e.touches.length === 1 && isPanning) {
+        // 1 dedo: arrastar pela imagem quando estiver com zoom
         e.preventDefault();
         panX = e.touches[0].clientX - startX;
         panY = e.touches[0].clientY - startY;
-        applyTransform(false);
-    } else if (e.touches.length === 2 && lastTouchDist > 0) {
-        e.preventDefault();
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
-        const dist = Math.hypot(dx, dy);
-        const factor = dist / lastTouchDist;
-        currentZoom = Math.min(Math.max(0.5, currentZoom * factor), 5.0);
-        lastTouchDist = dist;
         applyTransform(false);
     }
 }, { passive: false });
 
 viewportEl.addEventListener('touchend', function(e) {
     if (e.touches.length < 2) {
-        lastTouchDist = 0;
+        initialPinchDist = 0;
     }
     if (e.touches.length === 0) {
         isPanning = false;
-        if (currentZoom <= 1.0) {
-            panX = 0;
-            panY = 0;
-            applyTransform(true);
+        if (currentZoom < 1.0) {
+            docZoomReset();
         }
+    }
+}, { passive: false });
+
+// Suporte Desktop (Roda do Mouse e Arraste com Clique)
+viewportEl.addEventListener('wheel', function(e) {
+    if (!currentDocIsImage) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.25 : -0.25;
+    currentZoom = Math.min(Math.max(1.0, currentZoom + delta), 5.0);
+    if (currentZoom <= 1.0) {
+        panX = 0;
+        panY = 0;
+    }
+    applyTransform(true);
+}, { passive: false });
+
+let mousePanning = false;
+viewportEl.addEventListener('mousedown', function(e) {
+    if (!currentDocIsImage || currentZoom <= 1.05) return;
+    mousePanning = true;
+    startX = e.clientX - panX;
+    startY = e.clientY - panY;
+    viewportEl.style.cursor = 'grabbing';
+});
+
+window.addEventListener('mousemove', function(e) {
+    if (!mousePanning) return;
+    e.preventDefault();
+    panX = e.clientX - startX;
+    panY = e.clientY - startY;
+    applyTransform(false);
+});
+
+window.addEventListener('mouseup', function() {
+    if (mousePanning) {
+        mousePanning = false;
+        if (viewportEl) viewportEl.style.cursor = currentZoom > 1.05 ? 'grab' : 'default';
     }
 });
 
@@ -510,8 +482,6 @@ function openDocModal(url, title) {
     const stage = document.getElementById('doc-stage');
     const titleEl = document.getElementById('doc-modal-title');
     const externalLink = document.getElementById('doc-modal-external');
-    const zoomControls = document.getElementById('doc-zoom-controls');
-    const zoomHint = document.getElementById('doc-zoom-hint');
 
     titleEl.textContent = title;
     externalLink.href = url;
@@ -519,10 +489,8 @@ function openDocModal(url, title) {
     modal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
 
-    // Reset zoom state
     docZoomReset();
 
-    // Determinar extensão
     const parts = url.replace(/\/$/, '').split('/');
     const fname = parts[parts.length - 1];
     const ext = fname.split('.').pop().toLowerCase();
@@ -530,9 +498,6 @@ function openDocModal(url, title) {
 
     if (ext === 'pdf') {
         currentDocIsImage = false;
-        zoomControls.classList.add('hidden');
-        zoomHint.classList.add('hidden');
-
         if (isMobile) {
             stage.innerHTML = '<div id="pdf-container" class="w-[92vw] max-w-xl max-h-[75vh] overflow-auto rounded-xl bg-zinc-900 border border-white/10 p-4 text-center">' +
                 '<p class="text-xs text-zinc-400 mb-3">Carregando visualizador de PDF...</p>' +
@@ -572,12 +537,14 @@ function openDocModal(url, title) {
     } else {
         // Imagem (JPG, JPEG, PNG, WEBP)
         currentDocIsImage = true;
-        zoomControls.classList.remove('hidden');
-        zoomHint.classList.remove('hidden');
 
         const img = document.createElement('img');
         img.src = url;
-        img.className = 'max-w-[88vw] max-h-[75vh] object-contain rounded-xl shadow-2xl pointer-events-none';
+        img.className = 'max-w-[94vw] max-h-[82vh] object-contain rounded-xl shadow-2xl';
+        img.style.touchAction = 'none';
+        img.style.userSelect = 'none';
+        img.style.webkitUserSelect = 'none';
+        img.style.pointerEvents = 'none';
         img.alt = title;
         img.onload = function() {
             stage.innerHTML = '';
@@ -585,7 +552,7 @@ function openDocModal(url, title) {
             docZoomReset();
         };
         img.onerror = function() {
-            stage.innerHTML = '<div class="text-center p-6 bg-red-500/10 rounded-2xl border border-red-500/20">' +
+            stage.innerHTML = '<div class="text-center p-6 rounded-2xl" style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2);">' +
                 '<p class="text-sm text-red-400 font-semibold mb-2">Erro ao carregar imagem.</p>' +
                 '<a href="' + url + '" target="_blank" class="text-xs text-purple-400 underline">Tentar abrir arquivo diretamente</a></div>';
         };
@@ -602,11 +569,6 @@ function closeDocModal() {
 
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeDocModal();
-    if (currentDocIsImage && !document.getElementById('doc-modal').classList.contains('hidden')) {
-        if (e.key === '+' || e.key === '=') docZoom(0.25);
-        if (e.key === '-' || e.key === '_') docZoom(-0.25);
-        if (e.key === '0') docZoomReset();
-    }
 });
 </script>
 {% endblock %}

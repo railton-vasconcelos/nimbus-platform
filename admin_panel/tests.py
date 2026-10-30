@@ -304,12 +304,12 @@ class CadastroDetailMultiDocTests(TestCase):
 
         # HTML checks
         content = response.content.decode('utf-8')
-        # Zoom modal controls
+        # Modal popup de visualização com fundo escuro e pinch-to-zoom
         self.assertIn('id="doc-modal"', content)
-        self.assertIn('id="btn-zoom-in"', content)
-        self.assertIn('id="btn-zoom-out"', content)
-        self.assertIn('id="btn-zoom-reset"', content)
-        self.assertIn('id="doc-zoom-level"', content)
+        self.assertIn('id="doc-viewport"', content)
+        self.assertIn('id="doc-stage"', content)
+        self.assertIn('getTouchDistance', content)
+        self.assertIn('z-index: 99999', content)
 
         # Action bar pinned with safe area and solid #0d1117 background
         self.assertIn('fixed bottom-0 inset-x-0', content)
