@@ -246,14 +246,14 @@ class MultiDocumentOnboardingTest(TestCase):
 
         # Reenvio: usuario corrige anexando novas imagens para RG
         novo_rg_frente = SimpleUploadedFile(
-            'novo_rg_frente.png',
-            b'\x89PNG\r\n\x1a\n' + b'fake_png_frente',
-            content_type='image/png'
+            'novo_rg_frente.jpg',
+            b'\xff\xd8\xff\xe0' + b'fake_jpeg_content_frente_novo',
+            content_type='image/jpeg'
         )
         novo_rg_verso = SimpleUploadedFile(
-            'novo_rg_verso.png',
-            b'\x89PNG\r\n\x1a\n' + b'fake_png_verso',
-            content_type='image/png'
+            'novo_rg_verso.jpg',
+            b'\xff\xd8\xff\xe0' + b'fake_jpeg_content_verso_novo',
+            content_type='image/jpeg'
         )
 
         post_data_resubmit = {
