@@ -150,7 +150,8 @@
                 {% endif %}
 
                 <div class="space-y-3">
-                    {% for tipo in tipos_exigidos %}
+                    {% for item in tipos_exigidos_data %}
+                    {% with tipo=item.tipo %}
                     <div>
                         <label class="block text-[10px] font-medium mb-1.5" style="color: #52525B;">{{ tipo.nome }} <span style="color: #EF4444;">*</span></label>
                         {% if tipo.descricao %}
@@ -160,18 +161,19 @@
                              style="border: 1.5px dashed rgba(139,92,246,0.2); background: rgba(139,92,246,0.03);"
                              onclick="document.getElementById('doc-input-{{ tipo.pk }}').click()">
                             <div id="doc-preview-{{ tipo.pk }}" class="flex flex-col items-center gap-1.5">
-                                {% if tipo.pk in docs_existentes %}
+                                {% if item.tem_doc %}
                                 <svg class="w-6 h-6" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                <p class="text-[10px] font-medium" style="color: #10B981;">Enviado — toque para substituir</p>
+                                <p class="text-[10px] font-medium" style="color: #10B981;">Enviado{% if item.doc_count > 1 %} ({{ item.doc_count }} arquivos){% endif %} — toque para substituir</p>
                                 {% else %}
                                 <svg class="w-6 h-6" fill="none" stroke="#8B5CF6" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                                <p class="text-[10px]" style="color: #8B5CF6;">Toque para enviar</p>
-                                <p class="text-[9px]" style="color: #3F3F46;">{{ tipo.extensoes_aceitas|upper }} — máx. 10MB</p>
+                                <p class="text-[10px]" style="color: #8B5CF6;">Toque para enviar (permite múltiplos arquivos)</p>
+                                <p class="text-[9px]" style="color: #3F3F46;">{{ tipo.extensoes_aceitas|upper }} — máx. 10MB por arquivo</p>
                                 {% endif %}
                             </div>
-                            <input type="file" name="doc_{{ tipo.pk }}" id="doc-input-{{ tipo.pk }}" accept="{{ tipo.extensoes_aceitas }}" {% if tipo.formato_aceito != 'pdf' %}multiple{% endif %} class="hidden">
+                            <input type="file" name="doc_{{ tipo.pk }}" id="doc-input-{{ tipo.pk }}" accept="{{ tipo.extensoes_aceitas }}" multiple class="hidden">
                         </div>
                     </div>
+                    {% endwith %}
                     {% endfor %}
                 </div>
             </div>
@@ -210,9 +212,13 @@ function setupPreview(inputId, previewId) {
                 preview.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><p class="text-[10px] font-medium" style="color:#10B981;">'+f.name+'</p><p class="text-[9px]" style="color:#3F3F46;">'+mb+' MB</p>';
             } else {
                 var totalSize = 0;
-                for (var i = 0; i < this.files.length; i++) totalSize += this.files[i].size;
+                var names = [];
+                for (var i = 0; i < this.files.length; i++) {
+                    totalSize += this.files[i].size;
+                    names.push(this.files[i].name);
+                }
                 var mb = (totalSize / 1048576).toFixed(1);
-                preview.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><p class="text-[10px] font-medium" style="color:#10B981;">'+this.files.length+' arquivos selecionados</p><p class="text-[9px]" style="color:#3F3F46;">'+mb+' MB total</p>';
+                preview.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="#10B981" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><p class="text-[10px] font-medium" style="color:#10B981;">'+this.files.length+' arquivos selecionados</p><p class="text-[9px]" style="color:#A1A1AA;">'+names.join(', ')+' ('+mb+' MB)</p>';
             }
         }
     });

@@ -3,12 +3,12 @@
 {% block title %}{{ perfil.nome_completo }} — Admin{% endblock %}
 
 {% block content %}
-<div class="relative min-h-screen pb-52" style="background: #050506;">
+<div class="relative min-h-screen pb-48" style="background: #050506;">
     <div class="absolute inset-0 overflow-hidden pointer-events-none">
         <div class="absolute -top-20 -left-20 w-48 h-48 rounded-full opacity-[0.05]" style="background: {% if perfil.status_analise == 'pendente' %}#FBBF24{% elif perfil.status_analise == 'aprovado' %}#10B981{% else %}#EF4444{% endif %}; filter: blur(60px);"></div>
     </div>
 
-    <div class="relative z-10 px-5 pt-12">
+    <div class="relative z-10 px-4 sm:px-6 pt-8 max-w-2xl mx-auto">
         <!-- Header -->
         <div class="flex items-center gap-3 mb-6">
             <a href="{% url 'admin_panel:admin_cadastros' %}" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-90" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
@@ -16,7 +16,7 @@
             </a>
             <div class="flex-1 min-w-0">
                 <h1 class="text-base font-bold text-white truncate">{{ perfil.nome_civil|default:"Sem nome" }}</h1>
-                <p class="text-[10px]" style="color: #3F3F46;">{{ perfil.user.email }}</p>
+                <p class="text-[10px]" style="color: #71717A;">{{ perfil.user.email }}</p>
             </div>
             <!-- Status -->
             <div class="px-2.5 py-1 rounded-lg shrink-0" style="background: {% if perfil.status_analise == 'pendente' %}rgba(251,191,36,0.1){% elif perfil.status_analise == 'aprovado' %}rgba(16,185,129,0.1){% else %}rgba(239,68,68,0.1){% endif %};">
@@ -32,20 +32,20 @@
             </div>
             <div class="space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px]" style="color: #52525B;">Nome civil</span>
+                    <span class="text-[11px]" style="color: #71717A;">Nome civil</span>
                     <span class="text-xs font-medium text-white">{{ perfil.nome_civil|default:"—" }}</span>
                 </div>
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px]" style="color: #52525B;">CPF</span>
+                    <span class="text-[11px]" style="color: #71717A;">CPF</span>
                     <span class="text-xs font-medium text-white">{{ perfil.cpf_mascarado|default:"—" }}</span>
                 </div>
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px]" style="color: #52525B;">Email</span>
+                    <span class="text-[11px]" style="color: #71717A;">Email</span>
                     <span class="text-xs font-medium text-white truncate ml-4">{{ perfil.user.email }}</span>
                 </div>
                 {% if perfil.whatsapp %}
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px]" style="color: #52525B;">WhatsApp</span>
+                    <span class="text-[11px]" style="color: #71717A;">WhatsApp</span>
                     <a href="https://wa.me/55{{ perfil.whatsapp }}" target="_blank" class="text-xs font-medium flex items-center gap-1" style="color: #25D366;">
                         {{ perfil.whatsapp }}
                         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
@@ -63,15 +63,15 @@
             </div>
             <div class="space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px]" style="color: #52525B;">Instituição</span>
+                    <span class="text-[11px]" style="color: #71717A;">Instituição</span>
                     <span class="text-xs font-medium text-white">{{ perfil.instituicao|default:"—" }}</span>
                 </div>
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px]" style="color: #52525B;">Curso</span>
+                    <span class="text-[11px]" style="color: #71717A;">Curso</span>
                     <span class="text-xs font-medium text-white">{{ perfil.curso|default:"—" }}</span>
                 </div>
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px]" style="color: #52525B;">Ingresso / Formatura</span>
+                    <span class="text-[11px]" style="color: #71717A;">Ingresso / Formatura</span>
                     <span class="text-xs font-medium text-white">{{ perfil.ano_ingresso|default:"—" }} — {{ perfil.ano_formatura|default:"—" }}</span>
                 </div>
             </div>
@@ -85,39 +85,64 @@
             </div>
             <div class="space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px]" style="color: #52525B;">Última viagem</span>
+                    <span class="text-[11px]" style="color: #71717A;">Última viagem</span>
                     <span class="text-xs font-medium text-white">{% if ultima_viagem %}{{ ultima_viagem.timestamp|date:"d/m/Y" }} ({{ dias_sem_viagem }}d atrás){% else %}Nunca{% endif %}</span>
                 </div>
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px]" style="color: #52525B;">Total de viagens</span>
+                    <span class="text-[11px]" style="color: #71717A;">Total de viagens</span>
                     <span class="text-xs font-medium text-white">{{ total_viagens }}</span>
                 </div>
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px]" style="color: #52525B;">Viagens (últimos 30 dias)</span>
+                    <span class="text-[11px]" style="color: #71717A;">Viagens (últimos 30 dias)</span>
                     <span class="text-xs font-medium text-white">{{ viagens_recentes }}</span>
                 </div>
             </div>
         </div>
 
-        <!-- Documentos -->
+        <!-- Documentos Anexados -->
         <div class="rounded-2xl p-4 mb-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
-            <div class="flex items-center gap-2 mb-3">
-                <svg class="w-4 h-4" fill="none" stroke="#8B5CF6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span class="text-[11px] font-bold" style="color: #8B5CF6;">Documentos</span>
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="#8B5CF6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span class="text-[11px] font-bold" style="color: #8B5CF6;">Documentos Anexados</span>
+                </div>
+                {% if documentos_detalhe %}
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full" style="background: rgba(139,92,246,0.12); color: #C4B5FD;">
+                    {{ documentos_detalhe|length }} arquivo{{ documentos_detalhe|length|pluralize }}
+                </span>
+                {% endif %}
             </div>
+
             <div class="space-y-2">
-                {% for doc in documentos %}
-                <button onclick="openDocModal('{% url 'serve_document' doc.arquivo_url %}', '{{ doc.tipo_documento.nome }}')"
-                        class="w-full flex items-center justify-between p-3 rounded-xl transition-all active:scale-[0.98]" style="background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.12);">
-                    <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="#8B5CF6" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                        <span class="text-xs font-medium text-white">{{ doc.tipo_documento.nome }}</span>
+                {% for doc in documentos_detalhe %}
+                <button type="button" onclick="openDocModal('{% url 'serve_document' doc.arquivo_url %}', '{{ doc.label|escapejs }}')"
+                        class="w-full flex items-center justify-between p-3.5 rounded-xl transition-all hover:bg-purple-500/[0.08] active:scale-[0.98] text-left"
+                        style="background: rgba(139,92,246,0.05); border: 1px solid rgba(139,92,246,0.18);">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(139,92,246,0.15);">
+                            {% if doc.is_pdf %}
+                            <svg class="w-4 h-4" fill="none" stroke="#F87171" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                            {% else %}
+                            <svg class="w-4 h-4" fill="none" stroke="#C084FC" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            {% endif %}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-semibold text-white truncate">{{ doc.label }}</p>
+                            <p class="text-[10px] text-zinc-400 flex items-center gap-1.5 mt-0.5">
+                                <span class="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-white/10 text-zinc-300">{{ doc.ext }}</span>
+                                {% if doc.total > 1 %}<span class="text-purple-300">Parte {{ doc.pos }} de {{ doc.total }}</span>{% endif %}
+                            </p>
+                        </div>
                     </div>
-                    <span class="text-[10px]" style="color: #8B5CF6;">Visualizar</span>
+                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg shrink-0 ml-2 shadow-sm transition-all" style="background: rgba(139,92,246,0.15); color: #C4B5FD; border: 1px solid rgba(139,92,246,0.25);">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
+                        <span class="text-[11px] font-semibold">Visualizar & Zoom</span>
+                    </div>
                 </button>
                 {% empty %}
-                <div class="p-3 rounded-xl" style="background: rgba(255,255,255,0.02);">
-                    <span class="text-[11px]" style="color: #52525B;">Nenhum documento enviado</span>
+                <div class="p-4 rounded-xl text-center" style="background: rgba(255,255,255,0.02);">
+                    <svg class="w-8 h-8 mx-auto mb-1 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span class="text-xs" style="color: #71717A;">Nenhum documento anexado</span>
                 </div>
                 {% endfor %}
             </div>
@@ -135,34 +160,34 @@
         {% endif %}
 
         <!-- Quick edit link -->
-        <a href="{% url 'admin_panel:admin_editar_cadastro' perfil.pk %}" class="flex items-center gap-2 rounded-xl p-3 mb-3 transition-all active:scale-[0.98]" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+        <a href="{% url 'admin_panel:admin_editar_cadastro' perfil.pk %}" class="flex items-center gap-2 rounded-xl p-3.5 mb-3 transition-all hover:bg-white/[0.04] active:scale-[0.98]" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
             <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-            <span class="text-xs font-medium" style="color: #71717A;">Editar dados manualmente</span>
+            <span class="text-xs font-medium" style="color: #A1A1AA;">Editar dados manualmente</span>
         </a>
 
         <!-- Delete button -->
-        <button onclick="document.getElementById('delete-modal').classList.remove('hidden')" class="flex items-center gap-2 rounded-xl p-3 mb-3 w-full transition-all active:scale-[0.98]" style="background: rgba(239,68,68,0.04); border: 1px solid rgba(239,68,68,0.12);">
+        <button type="button" onclick="document.getElementById('delete-modal').classList.remove('hidden')" class="flex items-center gap-2 rounded-xl p-3.5 mb-3 w-full transition-all hover:bg-red-500/[0.08] active:scale-[0.98]" style="background: rgba(239,68,68,0.04); border: 1px solid rgba(239,68,68,0.12);">
             <svg class="w-4 h-4" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             <span class="text-xs font-medium" style="color: #EF4444;">Deletar cadastro permanentemente</span>
         </button>
     </div>
 
-    <!-- Sticky action bar -->
-    <div class="fixed bottom-16 inset-x-0 z-50 px-5 pb-3 pt-6" style="background: linear-gradient(to top, #050506 80%, transparent);">
-        <div class="max-w-lg mx-auto space-y-2">
+    <!-- Fixed Action Bar (Cleanly pinned to bottom, no overflow/overlap) -->
+    <div class="fixed bottom-0 inset-x-0 z-40 px-4 sm:px-6 pb-5 pt-3.5 bg-[#050506]/95 backdrop-blur-md border-t border-white/10 safe-area-bottom">
+        <div class="max-w-2xl mx-auto space-y-2">
             <!-- Approve full (primary) -->
             <form method="post" action="{% url 'admin_panel:admin_aprovar' perfil.pk %}">
                 {% csrf_token %}
-                <button type="submit" class="w-full py-4 rounded-2xl text-sm font-bold transition-all active:scale-[0.97]" style="background: linear-gradient(135deg, #10B981, #059669); color: white; box-shadow: 0 4px 20px rgba(16,185,129,0.3);">
-                    Aprovar
+                <button type="submit" class="w-full py-3.5 rounded-2xl text-sm font-bold transition-all active:scale-[0.97] hover:brightness-110 shadow-lg cursor-pointer" style="background: linear-gradient(135deg, #10B981, #059669); color: white; box-shadow: 0 4px 20px rgba(16,185,129,0.3);">
+                    Aprovar cadastro
                 </button>
             </form>
             <!-- Secondary row -->
             <div class="flex gap-2">
-                <button type="button" onclick="document.getElementById('prov-modal').classList.remove('hidden')" class="flex-1 py-3 rounded-xl text-[11px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2); color: #FBBF24;">
+                <button type="button" onclick="document.getElementById('prov-modal').classList.remove('hidden')" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-center transition-all active:scale-[0.97] cursor-pointer" style="background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.25); color: #FBBF24;">
                     Aprovar provisório
                 </button>
-                <button onclick="document.getElementById('reject-modal').classList.remove('hidden')" class="flex-1 py-3 rounded-xl text-[11px] font-bold text-center transition-all active:scale-[0.97]" style="background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: #EF4444;">
+                <button type="button" onclick="document.getElementById('reject-modal').classList.remove('hidden')" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-center transition-all active:scale-[0.97] cursor-pointer" style="background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); color: #EF4444;">
                     Reprovar
                 </button>
             </div>
@@ -172,7 +197,7 @@
     <!-- Delete confirmation modal -->
     <div id="delete-modal" class="hidden fixed inset-0 z-[200]">
         <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="document.getElementById('delete-modal').classList.add('hidden')"></div>
-        <div class="absolute inset-x-0 bottom-0 rounded-t-[28px] p-6" style="background: #111113; padding-bottom: 100px;">
+        <div class="absolute inset-x-0 bottom-0 rounded-t-[28px] p-6 max-w-lg mx-auto" style="background: #111113; padding-bottom: 80px;">
             <div class="w-10 h-1 rounded-full mx-auto mb-4" style="background: #3F3F46;"></div>
             <div class="text-center mb-6">
                 <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);">
@@ -185,11 +210,11 @@
             </div>
             <form method="post" action="{% url 'admin_panel:admin_deletar_cadastro' perfil.pk %}">
                 {% csrf_token %}
-                <button type="submit" class="w-full py-4 rounded-2xl text-sm font-bold transition-all active:scale-[0.97]" style="background: #DC2626; color: white;">
+                <button type="submit" class="w-full py-3.5 rounded-2xl text-sm font-bold transition-all active:scale-[0.97] cursor-pointer" style="background: #DC2626; color: white;">
                     Confirmar exclusão
                 </button>
             </form>
-            <button onclick="document.getElementById('delete-modal').classList.add('hidden')" class="w-full py-3 mt-2 rounded-xl text-sm text-zinc-400 text-center">
+            <button type="button" onclick="document.getElementById('delete-modal').classList.add('hidden')" class="w-full py-3 mt-2 rounded-xl text-sm text-zinc-400 text-center cursor-pointer">
                 Cancelar
             </button>
         </div>
@@ -198,12 +223,12 @@
     <!-- Provisional approve modal -->
     <div id="prov-modal" class="hidden fixed inset-0 z-[200]">
         <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="document.getElementById('prov-modal').classList.add('hidden')"></div>
-        <div class="absolute inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto rounded-t-[28px]" style="background: #111113; padding-bottom: 100px;">
+        <div class="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-[28px] max-w-lg mx-auto" style="background: #111113; padding-bottom: 80px;">
             <div class="sticky top-0 z-10 pt-3 pb-4 px-6" style="background: #111113;">
                 <div class="w-10 h-1 rounded-full mx-auto mb-4" style="background: #3F3F46;"></div>
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-bold text-white">Aprovar provisoriamente</h3>
-                    <button onclick="document.getElementById('prov-modal').classList.add('hidden')" class="w-8 h-8 rounded-full flex items-center justify-center" style="background: rgba(255,255,255,0.05);">
+                    <button type="button" onclick="document.getElementById('prov-modal').classList.add('hidden')" class="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" style="background: rgba(255,255,255,0.05);">
                         <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
@@ -211,9 +236,9 @@
             <form method="post" action="{% url 'admin_panel:admin_aprovar_prov' perfil.pk %}" class="px-6 pb-6">
                 {% csrf_token %}
                 <p class="text-xs mb-4" style="color: #A1A1AA;">O aluno poderá acessar o sistema, mas verá um aviso com a pendência até ser aprovado definitivamente.</p>
-                <label class="block text-[10px] font-medium mb-2" style="color: #52525B;">O que a pessoa precisa resolver?</label>
+                <label class="block text-[10px] font-medium mb-2" style="color: #71717A;">O que a pessoa precisa resolver?</label>
                 <textarea name="motivo_provisorio" required rows="3" placeholder="Ex: Enviar comprovante de matrícula atualizado" class="w-full rounded-xl px-4 py-3 text-xs outline-none resize-y" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white; min-height: 80px;"></textarea>
-                <button type="submit" class="w-full mt-4 py-3.5 rounded-xl text-sm font-bold transition-all active:scale-[0.97]" style="background: rgba(251,191,36,0.1); color: #FBBF24; border: 1px solid rgba(251,191,36,0.25);">
+                <button type="submit" class="w-full mt-4 py-3.5 rounded-xl text-sm font-bold transition-all active:scale-[0.97] cursor-pointer" style="background: rgba(251,191,36,0.12); color: #FBBF24; border: 1px solid rgba(251,191,36,0.3);">
                     Confirmar aprovação provisória
                 </button>
             </form>
@@ -223,12 +248,12 @@
     <!-- Reject modal -->
     <div id="reject-modal" class="hidden fixed inset-0 z-[200]">
         <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="document.getElementById('reject-modal').classList.add('hidden')"></div>
-        <div class="absolute inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto rounded-t-[28px]" style="background: #111113; padding-bottom: 100px;">
+        <div class="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-[28px] max-w-lg mx-auto" style="background: #111113; padding-bottom: 80px;">
             <div class="sticky top-0 z-10 pt-3 pb-4 px-6" style="background: #111113;">
                 <div class="w-10 h-1 rounded-full mx-auto mb-4" style="background: #3F3F46;"></div>
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-bold text-white">Reprovar cadastro</h3>
-                    <button onclick="document.getElementById('reject-modal').classList.add('hidden')" class="w-8 h-8 rounded-full flex items-center justify-center" style="background: rgba(255,255,255,0.05);">
+                    <button type="button" onclick="document.getElementById('reject-modal').classList.add('hidden')" class="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" style="background: rgba(255,255,255,0.05);">
                         <svg class="w-4 h-4" fill="none" stroke="#71717A" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
@@ -236,7 +261,7 @@
             <div class="px-6 pb-6">
                 <form method="post" action="{% url 'admin_panel:admin_rejeitar' perfil.pk %}">
                     {% csrf_token %}
-                    <p class="text-xs mb-4" style="color: #52525B;">Selecione os motivos:</p>
+                    <p class="text-xs mb-3 text-zinc-400">Selecione os motivos de reprovação:</p>
                     <div class="flex flex-wrap gap-2 mb-4">
                         {% for motivo in motivos_chips %}
                         <label class="cursor-pointer">
@@ -249,10 +274,10 @@
                         </label>
                         {% endfor %}
                     </div>
-                    <textarea name="motivo_texto" rows="3" placeholder="Motivo adicional (opcional)..."
+                    <textarea name="motivo_texto" rows="3" placeholder="Motivo adicional ou detalhes (opcional)..."
                               class="w-full rounded-xl px-4 py-3 text-xs outline-none resize-none mb-4"
                               style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: white;"></textarea>
-                    <button type="submit" class="w-full py-4 rounded-2xl text-sm font-bold transition-all active:scale-[0.97]" style="background: #DC2626; color: white;">
+                    <button type="submit" class="w-full py-3.5 rounded-2xl text-sm font-bold transition-all active:scale-[0.97] cursor-pointer" style="background: #DC2626; color: white;">
                         Confirmar reprovação
                     </button>
                 </form>
@@ -261,103 +286,324 @@
     </div>
 </div>
 
-<style>.safe-pb { padding-bottom: env(safe-area-inset-bottom, 16px); }</style>
+<!-- ======================================================== -->
+<!-- MODAL DE VISUALIZAÇÃO DE DOCUMENTO COM ZOOM & PAN TOTAL -->
+<!-- ======================================================== -->
+<div id="doc-modal" class="hidden fixed inset-0 z-[300] select-none">
+    <!-- Backdrop com blur -->
+    <div class="absolute inset-0 bg-black/95 backdrop-blur-md" onclick="closeDocModal()"></div>
 
-<!-- Document viewer modal -->
-<div id="doc-modal" class="hidden fixed inset-0 z-[300]">
-    <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="closeDocModal()"></div>
-    <div class="absolute inset-0 flex flex-col">
-        <!-- Header -->
-        <div class="flex items-center justify-between px-5 py-4 shrink-0">
-            <span id="doc-modal-title" class="text-sm font-bold text-white"></span>
-            <button onclick="closeDocModal()" class="w-9 h-9 rounded-full flex items-center justify-center" style="background: rgba(255,255,255,0.1);">
-                <svg class="w-5 h-5" fill="none" stroke="white" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
+    <div class="relative w-full h-full flex flex-col z-10 pointer-events-none">
+        <!-- Top bar (Header + Zoom Toolbar) -->
+        <div class="flex items-center justify-between gap-2 px-3 sm:px-5 py-3 shrink-0 pointer-events-auto bg-[#0a0a0c]/90 backdrop-blur-md border-b border-white/10 z-20">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="doc-modal-title" class="text-xs sm:text-sm font-bold text-white truncate max-w-[150px] sm:max-w-md"></span>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                <!-- Toolbar de Zoom para imagens -->
+                <div id="doc-zoom-controls" class="flex items-center gap-1 bg-white/5 rounded-xl p-1 border border-white/10">
+                    <button type="button" onclick="docZoom(-0.25)" title="Diminuir Zoom (-)"
+                            class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/></svg>
+                    </button>
+                    <button type="button" onclick="docZoomReset()" id="doc-zoom-level" title="Clique para redefinir zoom para 100%"
+                            class="px-2 h-8 flex items-center justify-center text-xs font-mono font-bold text-emerald-400 hover:bg-white/10 rounded-lg transition-all cursor-pointer">
+                        100%
+                    </button>
+                    <button type="button" onclick="docZoom(0.25)" title="Aumentar Zoom (+)"
+                            class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    </button>
+                    <button type="button" onclick="docZoomReset()" title="Ajustar à tela"
+                            class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                    </button>
+                </div>
+
+                <!-- Open original file in new tab -->
+                <a id="doc-modal-external" href="#" target="_blank" title="Abrir arquivo original"
+                   class="w-9 h-9 rounded-xl flex items-center justify-center text-zinc-300 hover:text-white bg-white/5 border border-white/10 hover:bg-white/10 active:scale-95 transition-all cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
+
+                <!-- Close button -->
+                <button type="button" onclick="closeDocModal()" title="Fechar (Esc)"
+                        class="w-9 h-9 rounded-xl flex items-center justify-center text-white bg-red-500/20 border border-red-500/30 hover:bg-red-500/30 active:scale-95 transition-all cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="#EF4444" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
         </div>
-        <!-- Content -->
-        <div class="flex-1 flex items-center justify-center p-4 overflow-auto">
-            <div id="doc-modal-content" class="max-w-full max-h-full"></div>
+
+        <!-- Hint bar -->
+        <div id="doc-zoom-hint" class="pointer-events-none text-center py-1 px-4 text-[10px] text-zinc-400 bg-black/60 backdrop-blur-sm border-b border-white/5 transition-opacity duration-300">
+            Dica: Use os botões (+ / -), roda do mouse ou pinça com 2 dedos no celular para dar zoom. Arraste para mover. Toque duplo alterna 100% / 250%.
+        </div>
+
+        <!-- Interactive Stage Viewport -->
+        <div id="doc-viewport" class="flex-1 relative overflow-hidden flex items-center justify-center pointer-events-auto touch-none" style="cursor: default;">
+            <div id="doc-stage" class="relative inline-block transition-transform duration-75 ease-out select-none" style="transform-origin: center center;">
+                <!-- Imagem ou PDF inserido dinamicamente -->
+            </div>
         </div>
     </div>
 </div>
 
 <script nonce="{{ csp_nonce }}">
+let currentZoom = 1.0;
+let panX = 0;
+let panY = 0;
+let isPanning = false;
+let startX = 0;
+let startY = 0;
+let lastTouchDist = 0;
+let lastTapTime = 0;
+let currentDocIsImage = false;
+
+function applyTransform(animate = false) {
+    const stage = document.getElementById('doc-stage');
+    const zoomLabel = document.getElementById('doc-zoom-level');
+    const viewport = document.getElementById('doc-viewport');
+    if (!stage) return;
+
+    if (animate) {
+        stage.style.transition = 'transform 0.15s ease-out';
+    } else {
+        stage.style.transition = 'none';
+    }
+
+    stage.style.transform = 'translate(' + panX + 'px, ' + panY + 'px) scale(' + currentZoom + ')';
+    if (zoomLabel) {
+        zoomLabel.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    if (viewport && currentDocIsImage) {
+        viewport.style.cursor = currentZoom > 1.05 ? (isPanning ? 'grabbing' : 'grab') : 'default';
+    }
+}
+
+function docZoom(delta) {
+    if (!currentDocIsImage) return;
+    currentZoom = Math.min(Math.max(0.5, currentZoom + delta), 5.0);
+    if (currentZoom <= 1.0) {
+        panX = 0;
+        panY = 0;
+    }
+    applyTransform(true);
+}
+
+function docZoomReset() {
+    currentZoom = 1.0;
+    panX = 0;
+    panY = 0;
+    applyTransform(true);
+}
+
+// Mouse wheel zoom
+const viewportEl = document.getElementById('doc-viewport');
+viewportEl.addEventListener('wheel', function(e) {
+    if (!currentDocIsImage) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.2 : -0.2;
+    docZoom(delta);
+}, { passive: false });
+
+// Mouse drag pan
+viewportEl.addEventListener('mousedown', function(e) {
+    if (!currentDocIsImage || currentZoom <= 1.02) return;
+    isPanning = true;
+    startX = e.clientX - panX;
+    startY = e.clientY - panY;
+    applyTransform(false);
+});
+
+window.addEventListener('mousemove', function(e) {
+    if (!isPanning || !currentDocIsImage) return;
+    panX = e.clientX - startX;
+    panY = e.clientY - startY;
+    applyTransform(false);
+});
+
+window.addEventListener('mouseup', function() {
+    if (isPanning) {
+        isPanning = false;
+        applyTransform(false);
+    }
+});
+
+// Mobile touch handlers (Pinch-to-zoom, Pan, and Double-tap)
+viewportEl.addEventListener('touchstart', function(e) {
+    if (!currentDocIsImage) return;
+    const now = Date.now();
+
+    if (e.touches.length === 1) {
+        // Double-tap to toggle zoom
+        if (now - lastTapTime < 300) {
+            e.preventDefault();
+            if (currentZoom > 1.2) {
+                docZoomReset();
+            } else {
+                currentZoom = 2.5;
+                panX = 0;
+                panY = 0;
+                applyTransform(true);
+            }
+            lastTapTime = 0;
+            return;
+        }
+        lastTapTime = now;
+
+        if (currentZoom > 1.02) {
+            isPanning = true;
+            startX = e.touches[0].clientX - panX;
+            startY = e.touches[0].clientY - panY;
+        }
+    } else if (e.touches.length === 2) {
+        // Pinch-to-zoom start
+        isPanning = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        lastTouchDist = Math.hypot(dx, dy);
+    }
+}, { passive: false });
+
+viewportEl.addEventListener('touchmove', function(e) {
+    if (!currentDocIsImage) return;
+
+    if (e.touches.length === 1 && isPanning) {
+        e.preventDefault();
+        panX = e.touches[0].clientX - startX;
+        panY = e.touches[0].clientY - startY;
+        applyTransform(false);
+    } else if (e.touches.length === 2 && lastTouchDist > 0) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        const factor = dist / lastTouchDist;
+        currentZoom = Math.min(Math.max(0.5, currentZoom * factor), 5.0);
+        lastTouchDist = dist;
+        applyTransform(false);
+    }
+}, { passive: false });
+
+viewportEl.addEventListener('touchend', function(e) {
+    if (e.touches.length < 2) {
+        lastTouchDist = 0;
+    }
+    if (e.touches.length === 0) {
+        isPanning = false;
+        if (currentZoom <= 1.0) {
+            panX = 0;
+            panY = 0;
+            applyTransform(true);
+        }
+    }
+});
+
 function openDocModal(url, title) {
-    var modal = document.getElementById('doc-modal');
-    var content = document.getElementById('doc-modal-content');
-    var titleEl = document.getElementById('doc-modal-title');
+    const modal = document.getElementById('doc-modal');
+    const stage = document.getElementById('doc-stage');
+    const titleEl = document.getElementById('doc-modal-title');
+    const externalLink = document.getElementById('doc-modal-external');
+    const zoomControls = document.getElementById('doc-zoom-controls');
+    const zoomHint = document.getElementById('doc-zoom-hint');
+
     titleEl.textContent = title;
-    content.innerHTML = '<p class="text-sm text-zinc-400">Carregando...</p>';
+    externalLink.href = url;
+    stage.innerHTML = '<p class="text-sm text-zinc-400 py-12 text-center">Carregando...</p>';
     modal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
 
-    // Determinar tipo pelo nome do arquivo na URL
-    var parts = url.replace(/\/$/, '').split('/');
-    var fname = parts[parts.length - 1];
-    var ext = fname.split('.').pop().toLowerCase();
-    var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    // Reset zoom state
+    docZoomReset();
+
+    // Determinar extensão
+    const parts = url.replace(/\/$/, '').split('/');
+    const fname = parts[parts.length - 1];
+    const ext = fname.split('.').pop().toLowerCase();
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
     if (ext === 'pdf') {
+        currentDocIsImage = false;
+        zoomControls.classList.add('hidden');
+        zoomHint.classList.add('hidden');
+
         if (isMobile) {
-            // Mobile: renderiza PDF usando canvas via pdf.js (leve, sem iframe)
-            content.innerHTML = '<div id="pdf-container" class="w-full overflow-auto" style="max-height:80vh;"><p class="text-sm text-zinc-400 text-center py-4">Carregando PDF...</p></div>';
-            var script = document.createElement('script');
-            script.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs';
-            script.type = 'module';
-            document.head.appendChild(script);
-            // Use dynamic import
+            stage.innerHTML = '<div id="pdf-container" class="w-[92vw] max-w-xl max-h-[75vh] overflow-auto rounded-xl bg-zinc-900 border border-white/10 p-4 text-center">' +
+                '<p class="text-xs text-zinc-400 mb-3">Carregando visualizador de PDF...</p>' +
+                '<a href="' + url + '" target="_blank" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-500 active:scale-95 transition-all">' +
+                '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>' +
+                'Abrir PDF em tela cheia</a></div>';
+
             import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs').then(function(pdfjsLib) {
                 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs';
                 return pdfjsLib.getDocument(url).promise;
             }).then(function(pdf) {
-                var container = document.getElementById('pdf-container');
+                const container = document.getElementById('pdf-container');
+                if (!container) return;
                 container.innerHTML = '';
-                var renderPage = function(num) {
+                const renderPage = function(num) {
                     if (num > pdf.numPages) return;
                     pdf.getPage(num).then(function(page) {
-                        var viewport = page.getViewport({scale: 1.5});
-                        var canvas = document.createElement('canvas');
-                        canvas.className = 'w-full mb-2 rounded-lg';
+                        const viewport = page.getViewport({ scale: 1.5 });
+                        const canvas = document.createElement('canvas');
+                        canvas.className = 'w-full mb-3 rounded-lg shadow-lg';
                         canvas.width = viewport.width;
                         canvas.height = viewport.height;
                         container.appendChild(canvas);
-                        var ctx = canvas.getContext('2d');
-                        page.render({canvasContext: ctx, viewport: viewport}).promise.then(function() {
+                        const ctx = canvas.getContext('2d');
+                        page.render({ canvasContext: ctx, viewport: viewport }).promise.then(function() {
                             renderPage(num + 1);
                         });
                     });
                 };
                 renderPage(1);
             }).catch(function() {
-                document.getElementById('pdf-container').innerHTML = '<div class="text-center py-8"><p class="text-sm text-zinc-300 mb-4">' + title + '</p><a href="' + url + '" target="_blank" class="inline-block px-6 py-3 rounded-xl text-sm font-bold text-white" style="background: #8B5CF6;">Baixar PDF</a></div>';
+                // Fallback direct link already present
             });
         } else {
-            content.innerHTML = '<iframe src="' + url + '" class="rounded-xl" style="width:90vw; height:80vh; border:none; background:white;"></iframe>';
+            stage.innerHTML = '<iframe src="' + url + '" class="rounded-xl border border-white/10 bg-white" style="width: 88vw; max-width: 1100px; height: 80vh;"></iframe>';
         }
-    } else if (ext === 'jpg' || ext === 'jpeg' || ext === 'png') {
-        var img = document.createElement('img');
-        img.src = url;
-        img.className = 'max-w-full max-h-[80vh] rounded-xl object-contain shadow-2xl';
-        img.alt = title;
-        img.onerror = function() {
-            content.innerHTML = '<p class="text-sm text-red-400">Erro ao carregar imagem. <a href="' + url + '" target="_blank" class="text-purple-400 underline">Abrir em nova aba</a></p>';
-        };
-        content.innerHTML = '';
-        content.appendChild(img);
     } else {
-        content.innerHTML = '<p class="text-sm text-zinc-400">Formato não suportado. <a href="' + url + '" target="_blank" class="text-purple-400 underline">Abrir em nova aba</a></p>';
+        // Imagem (JPG, JPEG, PNG, WEBP)
+        currentDocIsImage = true;
+        zoomControls.classList.remove('hidden');
+        zoomHint.classList.remove('hidden');
+
+        const img = document.createElement('img');
+        img.src = url;
+        img.className = 'max-w-[88vw] max-h-[75vh] object-contain rounded-xl shadow-2xl pointer-events-none';
+        img.alt = title;
+        img.onload = function() {
+            stage.innerHTML = '';
+            stage.appendChild(img);
+            docZoomReset();
+        };
+        img.onerror = function() {
+            stage.innerHTML = '<div class="text-center p-6 bg-red-500/10 rounded-2xl border border-red-500/20">' +
+                '<p class="text-sm text-red-400 font-semibold mb-2">Erro ao carregar imagem.</p>' +
+                '<a href="' + url + '" target="_blank" class="text-xs text-purple-400 underline">Tentar abrir arquivo diretamente</a></div>';
+        };
     }
 }
 
 function closeDocModal() {
-    var modal = document.getElementById('doc-modal');
+    const modal = document.getElementById('doc-modal');
     modal.classList.add('hidden');
-    document.getElementById('doc-modal-content').innerHTML = '';
+    document.getElementById('doc-stage').innerHTML = '';
     document.body.style.overflow = '';
+    docZoomReset();
 }
 
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeDocModal();
+    if (currentDocIsImage && !document.getElementById('doc-modal').classList.contains('hidden')) {
+        if (e.key === '+' || e.key === '=') docZoom(0.25);
+        if (e.key === '-' || e.key === '_') docZoom(-0.25);
+        if (e.key === '0') docZoomReset();
+    }
 });
 </script>
 {% endblock %}

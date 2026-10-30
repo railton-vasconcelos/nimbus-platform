@@ -222,3 +222,98 @@ class ExportarListaTests(TestCase):
 
         config_atualizada = ConfiguracaoOnibus.load()
         self.assertEqual(config_atualizada.senha_motorista, '')
+
+
+class CadastroDetailMultiDocTests(TestCase):
+    def setUp(self):
+        from core.models import TipoDocumento
+        from accounts.models import DocumentoAluno
+
+        self.client = Client()
+        self.admin_user = User.objects.create_superuser(
+            username='admin_multidoc',
+            email='admin_md@test.com',
+            password='password123'
+        )
+        self.perfil_admin = self.admin_user.perfil
+        self.perfil_admin.role = Perfil.Role.ADMIN
+        self.perfil_admin.status_analise = Perfil.StatusAnalise.APROVADO
+        self.perfil_admin.save()
+
+        self.student_user = User.objects.create_user(
+            username='student_multidoc',
+            email='student_md@test.com',
+            password='password123'
+        )
+        self.student_perfil = self.student_user.perfil
+        self.student_perfil.nome_civil = 'Aluno Multi Doc'
+        self.student_perfil.cpf = '12345678909'
+        self.student_perfil.instituicao = 'UFC'
+        self.student_perfil.curso = 'Ciencia da Computacao'
+        self.student_perfil.ano_ingresso = '2023.1'
+        self.student_perfil.ano_formatura = '2027.2'
+        self.student_perfil.status_analise = Perfil.StatusAnalise.PENDENTE
+        self.student_perfil.save()
+
+        self.tipo_rg = TipoDocumento.objects.create(
+            nome='Identidade (RG)',
+            obrigatorio=True,
+            ativo=True,
+            formato_aceito='imagem',
+            ordem=1
+        )
+        self.tipo_mat = TipoDocumento.objects.create(
+            nome='Comprovante de Matrícula',
+            obrigatorio=True,
+            ativo=True,
+            formato_aceito='pdf',
+            ordem=2
+        )
+
+        DocumentoAluno.objects.create(
+            perfil=self.student_perfil,
+            tipo_documento=self.tipo_rg,
+            arquivo_url='rg_frente.jpg'
+        )
+        DocumentoAluno.objects.create(
+            perfil=self.student_perfil,
+            tipo_documento=self.tipo_rg,
+            arquivo_url='rg_verso.jpg'
+        )
+        DocumentoAluno.objects.create(
+            perfil=self.student_perfil,
+            tipo_documento=self.tipo_mat,
+            arquivo_url='comprovante.pdf'
+        )
+
+        self.client.force_login(self.admin_user)
+
+    def test_cadastro_detail_renders_all_files_and_zoom_and_no_navbar(self):
+        url = reverse('admin_panel:admin_cadastro_detail', kwargs={'pk': self.student_perfil.pk})
+        response = self.client.get(url, secure=True)
+        self.assertEqual(response.status_code, 200)
+
+        # Context checks
+        self.assertFalse(response.context['show_navbar'])
+        self.assertEqual(len(response.context['documentos_detalhe']), 3)
+
+        labels = [d['label'] for d in response.context['documentos_detalhe']]
+        self.assertIn('Identidade (RG) (Arquivo 1 de 2)', labels)
+        self.assertIn('Identidade (RG) (Arquivo 2 de 2)', labels)
+        self.assertIn('Comprovante de Matrícula', labels)
+
+        # HTML checks
+        content = response.content.decode('utf-8')
+        # Zoom modal controls
+        self.assertIn('id="doc-modal"', content)
+        self.assertIn('id="btn-zoom-in"', content)
+        self.assertIn('id="btn-zoom-out"', content)
+        self.assertIn('id="btn-zoom-reset"', content)
+        self.assertIn('id="doc-zoom-level"', content)
+
+        # Action bar pinned with safe area
+        self.assertIn('fixed bottom-0 inset-x-0', content)
+
+        # Verify bottom navigation tabs (Ticket, Lista, Chamada) are not present
+        self.assertNotIn('href="/passageiros/"', content)
+        self.assertNotIn('href="/chamada/"', content)

@@ -266,17 +266,29 @@ class OnboardingView(LoginRequiredMixin, View):
 
         # Documentos já enviados
         from .models import DocumentoAluno
-        docs_existentes = {
-            da.tipo_documento_id: da
-            for da in DocumentoAluno.objects.filter(perfil=perfil)
-        }
+        user_docs = list(DocumentoAluno.objects.filter(perfil=perfil))
+        docs_existentes = {da.tipo_documento_id: da for da in user_docs}
+        docs_count = {}
+        for da in user_docs:
+            docs_count[da.tipo_documento_id] = docs_count.get(da.tipo_documento_id, 0) + 1
+
+        tipos_exigidos_data = []
+        for t in tipos_exigidos:
+            cnt = docs_count.get(t.pk, 0)
+            tipos_exigidos_data.append({
+                'tipo': t,
+                'tem_doc': cnt > 0,
+                'doc_count': cnt,
+            })
 
         return render(request, 'accounts/onboarding.html', {
             'form': form,
             'perfil': perfil,
             'is_resubmit': is_resubmit,
             'tipos_exigidos': tipos_exigidos,
+            'tipos_exigidos_data': tipos_exigidos_data,
             'docs_existentes': docs_existentes,
+            'docs_count': docs_count,
             'show_navbar': False,
         })
 
@@ -332,31 +344,36 @@ class OnboardingView(LoginRequiredMixin, View):
                 uploaded_files = request.FILES.getlist(file_key)
 
                 if uploaded_files:
-                    # Take the first file only (model stores one per type)
-                    uploaded_file = uploaded_files[0]
+                    # Validar formato de todos os arquivos deste tipo
+                    tipo_has_error = False
+                    for uploaded_file in uploaded_files:
+                        try:
+                            validate_upload_dynamic(uploaded_file, tipo)
+                        except Exception as e:
+                            doc_errors.append(f'{tipo.nome}: {e}')
+                            tipo_has_error = True
+                            break
 
-                    # Validar formato
-                    try:
-                        validate_upload_dynamic(uploaded_file, tipo)
-                    except Exception as e:
-                        doc_errors.append(f'{tipo.nome}: {e}')
+                    if tipo_has_error:
                         continue
 
-                    # Salvar arquivo
-                    filename = save_upload(uploaded_file)
+                    # Deletar arquivos antigos do mesmo tipo para substituição completa
+                    DocumentoAluno.objects.filter(perfil=perfil, tipo_documento=tipo).delete()
 
-                    # Criar ou atualizar DocumentoAluno
-                    DocumentoAluno.objects.update_or_create(
-                        perfil=perfil,
-                        tipo_documento=tipo,
-                        defaults={'arquivo_url': filename}
-                    )
-
-                    # Compatibilidade legado
-                    if tipo.nome == 'Identidade (RG)':
-                        perfil.rg_url = filename
-                    elif tipo.nome == 'Comprovante de Matrícula':
-                        perfil.matricula_url = filename
+                    # Salvar todos os arquivos enviados (ex: frente e verso do RG)
+                    for idx, uploaded_file in enumerate(uploaded_files):
+                        filename = save_upload(uploaded_file)
+                        DocumentoAluno.objects.create(
+                            perfil=perfil,
+                            tipo_documento=tipo,
+                            arquivo_url=filename
+                        )
+                        # Compatibilidade legado com o primeiro arquivo
+                        if idx == 0:
+                            if tipo.nome == 'Identidade (RG)':
+                                perfil.rg_url = filename
+                            elif tipo.nome == 'Comprovante de Matrícula':
+                                perfil.matricula_url = filename
 
                 elif not is_resubmit:
                     # Se não é reenvio e não tem documento anterior, erro
@@ -364,10 +381,16 @@ class OnboardingView(LoginRequiredMixin, View):
                         doc_errors.append(f'{tipo.nome}: arquivo obrigatório.')
 
             if doc_errors:
-                docs_existentes = {da.tipo_documento_id: da for da in DocumentoAluno.objects.filter(perfil=perfil)}
+                user_docs = list(DocumentoAluno.objects.filter(perfil=perfil))
+                docs_existentes = {da.tipo_documento_id: da for da in user_docs}
+                docs_count = {}
+                for da in user_docs:
+                    docs_count[da.tipo_documento_id] = docs_count.get(da.tipo_documento_id, 0) + 1
+                tipos_exigidos_data = [{'tipo': t, 'tem_doc': docs_count.get(t.pk, 0) > 0, 'doc_count': docs_count.get(t.pk, 0)} for t in tipos_exigidos]
                 return render(request, 'accounts/onboarding.html', {
                     'form': form, 'perfil': perfil, 'is_resubmit': is_resubmit,
-                    'tipos_exigidos': tipos_exigidos, 'docs_existentes': docs_existentes,
+                    'tipos_exigidos': tipos_exigidos, 'tipos_exigidos_data': tipos_exigidos_data,
+                    'docs_existentes': docs_existentes, 'docs_count': docs_count,
                     'doc_errors': doc_errors, 'show_navbar': False,
                 })
 
@@ -383,10 +406,16 @@ class OnboardingView(LoginRequiredMixin, View):
         tipos_doc = TD.objects.filter(ativo=True, obrigatorio=True)
         tipos_exigidos = [t for t in tipos_doc if perfil._documento_exigido(t)]
         from .models import DocumentoAluno as DA
-        docs_existentes = {da.tipo_documento_id: da for da in DA.objects.filter(perfil=perfil)}
+        user_docs = list(DA.objects.filter(perfil=perfil))
+        docs_existentes = {da.tipo_documento_id: da for da in user_docs}
+        docs_count = {}
+        for da in user_docs:
+            docs_count[da.tipo_documento_id] = docs_count.get(da.tipo_documento_id, 0) + 1
+        tipos_exigidos_data = [{'tipo': t, 'tem_doc': docs_count.get(t.pk, 0) > 0, 'doc_count': docs_count.get(t.pk, 0)} for t in tipos_exigidos]
         return render(request, 'accounts/onboarding.html', {
             'form': form, 'perfil': perfil, 'is_resubmit': is_resubmit,
-            'tipos_exigidos': tipos_exigidos, 'docs_existentes': docs_existentes,
+            'tipos_exigidos': tipos_exigidos, 'tipos_exigidos_data': tipos_exigidos_data,
+            'docs_existentes': docs_existentes, 'docs_count': docs_count,
             'show_navbar': False,
         })
 

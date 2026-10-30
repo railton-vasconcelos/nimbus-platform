@@ -149,8 +149,52 @@ class CadastroDetailView(AdminRequiredMixin, View):
             MotivoRejeicao.objects.filter(ativo=True).values_list('texto', flat=True)
         )
 
-        # Documentos dinâmicos
-        documentos = DocumentoAluno.objects.filter(perfil=perfil).select_related('tipo_documento')
+        # Documentos dinâmicos do aluno
+        documentos = list(
+            DocumentoAluno.objects.filter(perfil=perfil)
+            .select_related('tipo_documento')
+            .order_by('tipo_documento__ordem', 'created_at', 'id')
+        )
+
+        # Fallback para legados caso perfil não tenha DocumentoAluno mas tenha rg_url / matricula_url
+        if not documentos:
+            from core.models import TipoDocumento
+            if perfil.rg_url:
+                tipo_rg = TipoDocumento.objects.filter(nome__icontains='RG').first() or TipoDocumento(nome='Identidade (RG)')
+                documentos.append(DocumentoAluno(perfil=perfil, arquivo_url=perfil.rg_url, tipo_documento=tipo_rg))
+            if perfil.matricula_url:
+                tipo_mat = TipoDocumento.objects.filter(nome__icontains='Matrícula').first() or TipoDocumento(nome='Comprovante de Matrícula')
+                documentos.append(DocumentoAluno(perfil=perfil, arquivo_url=perfil.matricula_url, tipo_documento=tipo_mat))
+
+        from collections import defaultdict
+        docs_por_tipo = defaultdict(list)
+        for doc in documentos:
+            docs_por_tipo[doc.tipo_documento_id].append(doc)
+
+        documentos_detalhe = []
+        for doc in documentos:
+            total_deste_tipo = len(docs_por_tipo[doc.tipo_documento_id])
+            pos = docs_por_tipo[doc.tipo_documento_id].index(doc) + 1
+            if total_deste_tipo > 1:
+                label_arquivo = f"{doc.tipo_documento.nome} (Arquivo {pos} de {total_deste_tipo})"
+            else:
+                label_arquivo = doc.tipo_documento.nome
+
+            ext = doc.arquivo_url.split('.')[-1].upper() if '.' in doc.arquivo_url else 'DOC'
+            is_image = ext.lower() in ('jpg', 'jpeg', 'png', 'webp')
+            is_pdf = ext.lower() == 'pdf'
+
+            documentos_detalhe.append({
+                'obj': doc,
+                'arquivo_url': doc.arquivo_url,
+                'label': label_arquivo,
+                'tipo_nome': doc.tipo_documento.nome,
+                'pos': pos,
+                'total': total_deste_tipo,
+                'ext': ext,
+                'is_image': is_image,
+                'is_pdf': is_pdf,
+            })
 
         # Última viagem e recorrência
         ultima_viagem = Chamada.objects.filter(
@@ -182,12 +226,13 @@ class CadastroDetailView(AdminRequiredMixin, View):
             'perfil': perfil,
             'motivos_chips': motivos_chips,
             'documentos': documentos,
+            'documentos_detalhe': documentos_detalhe,
             'ultima_viagem': ultima_viagem,
             'total_viagens': total_viagens,
             'inativo': inativo,
             'dias_sem_viagem': dias_sem_viagem,
             'viagens_recentes': viagens_recentes,
-            'show_navbar': True,
+            'show_navbar': False,
             'active_tab': 'admin',
         })
 

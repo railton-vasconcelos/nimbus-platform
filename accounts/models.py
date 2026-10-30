@@ -213,9 +213,7 @@ class DocumentoAluno(models.Model):
     class Meta:
         verbose_name = 'Documento do Aluno'
         verbose_name_plural = 'Documentos dos Alunos'
-        constraints = [
-            models.UniqueConstraint(fields=['perfil', 'tipo_documento'], name='unique_doc_per_tipo')
-        ]
+        ordering = ['tipo_documento__ordem', 'created_at', 'id']
 
     def __str__(self):
         return f'{self.perfil} — {self.tipo_documento.nome}'

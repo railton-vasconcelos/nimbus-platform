@@ -148,3 +148,131 @@ class FormatPersonNameTest(TestCase):
         )
 
 
+
+
+class MultiDocumentOnboardingTest(TestCase):
+    """Testa upload de multiplos arquivos por tipo de documento e reenvio apos reprovacao."""
+
+    def setUp(self):
+        from core.models import TipoDocumento
+        from accounts.models import DocumentoAluno
+        TipoDocumento.objects.all().delete()
+        DocumentoAluno.objects.all().delete()
+
+        self.tipo_rg = TipoDocumento.objects.create(
+            nome='Identidade (RG)',
+            descricao='Frente e verso do RG',
+            obrigatorio=True,
+            ativo=True,
+            formato_aceito='ambos',
+            ordem=1
+        )
+        self.tipo_mat = TipoDocumento.objects.create(
+            nome='Comprovante de Matrícula',
+            descricao='Comprovante atualizado',
+            obrigatorio=True,
+            ativo=True,
+            formato_aceito='pdf',
+            ordem=2
+        )
+
+        self.client = Client()
+        self.user = User.objects.create_user(
+            username='candidato@test.com',
+            email='candidato@test.com',
+            password='testpass123'
+        )
+        self.perfil = self.user.perfil
+        self.perfil.status_analise = 'pendente'
+        self.perfil.save()
+        self.url = reverse('onboarding')
+
+    def test_upload_multi_arquivos_rg_e_resubmissao_reprovado(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from accounts.models import DocumentoAluno
+
+        self.client.login(username='candidato@test.com', password='testpass123')
+
+        # Fake files com magic bytes validos
+        rg_frente = SimpleUploadedFile(
+            'rg_frente.jpg',
+            b'\xff\xd8\xff\xe0' + b'fake_jpeg_content_frente',
+            content_type='image/jpeg'
+        )
+        rg_verso = SimpleUploadedFile(
+            'rg_verso.jpg',
+            b'\xff\xd8\xff\xe0' + b'fake_jpeg_content_verso',
+            content_type='image/jpeg'
+        )
+        mat_pdf = SimpleUploadedFile(
+            'matricula.pdf',
+            b'%PDF-1.4 fake pdf content',
+            content_type='application/pdf'
+        )
+
+        post_data = {
+            'nome_completo': 'Candidato Multi Docs',
+            'cpf': '52998224725',
+            'instituicao': 'UFC',
+            'curso': 'Engenharia',
+            'ano_ingresso': '2022.1',
+            'ano_formatura': '2026.2',
+            'whatsapp': '85999998888',
+            f'doc_{self.tipo_rg.pk}': [rg_frente, rg_verso],
+            f'doc_{self.tipo_mat.pk}': [mat_pdf],
+        }
+
+        response = self.client.post(self.url, post_data)
+        self.assertEqual(response.status_code, 302)
+
+        docs_rg = DocumentoAluno.objects.filter(perfil=self.perfil, tipo_documento=self.tipo_rg)
+        self.assertEqual(docs_rg.count(), 2)
+
+        docs_mat = DocumentoAluno.objects.filter(perfil=self.perfil, tipo_documento=self.tipo_mat)
+        self.assertEqual(docs_mat.count(), 1)
+
+        self.perfil.refresh_from_db()
+        self.assertEqual(self.perfil.status_analise, 'pendente')
+        self.assertTrue(bool(self.perfil.rg_url))
+        self.assertTrue(bool(self.perfil.matricula_url))
+
+        # Simular reprovacao pelo administrador
+        self.perfil.status_analise = 'reprovado'
+        self.perfil.motivo_rejeicao = 'Documento ilegivel'
+        self.perfil.save()
+
+        # Reenvio: usuario corrige anexando novas imagens para RG
+        novo_rg_frente = SimpleUploadedFile(
+            'novo_rg_frente.png',
+            b'\x89PNG\r\n\x1a\n' + b'fake_png_frente',
+            content_type='image/png'
+        )
+        novo_rg_verso = SimpleUploadedFile(
+            'novo_rg_verso.png',
+            b'\x89PNG\r\n\x1a\n' + b'fake_png_verso',
+            content_type='image/png'
+        )
+
+        post_data_resubmit = {
+            'nome_completo': 'Candidato Multi Docs Corrigido',
+            'cpf': '52998224725',
+            'instituicao': 'UFC',
+            'curso': 'Engenharia',
+            'ano_ingresso': '2022.1',
+            'ano_formatura': '2026.2',
+            'whatsapp': '85999998888',
+            f'doc_{self.tipo_rg.pk}': [novo_rg_frente, novo_rg_verso],
+        }
+
+        response_resubmit = self.client.post(self.url, post_data_resubmit)
+        self.assertEqual(response_resubmit.status_code, 302)
+
+        docs_rg_after = DocumentoAluno.objects.filter(perfil=self.perfil, tipo_documento=self.tipo_rg)
+        self.assertEqual(docs_rg_after.count(), 2)
+        # O documento da matricula continuou mantido da submissao original
+        docs_mat_after = DocumentoAluno.objects.filter(perfil=self.perfil, tipo_documento=self.tipo_mat)
+        self.assertEqual(docs_mat_after.count(), 1)
+
+        self.perfil.refresh_from_db()
+        self.assertEqual(self.perfil.status_analise, 'pendente')
+        self.assertEqual(self.perfil.motivo_rejeicao, '')
