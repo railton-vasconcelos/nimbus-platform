@@ -311,8 +311,10 @@ class CadastroDetailMultiDocTests(TestCase):
         self.assertIn('id="btn-zoom-reset"', content)
         self.assertIn('id="doc-zoom-level"', content)
 
-        # Action bar pinned with safe area
+        # Action bar pinned with safe area and solid #0d1117 background
         self.assertIn('fixed bottom-0 inset-x-0', content)
+        self.assertIn('background: #0d1117', content)
+        self.assertIn('padding-bottom: 240px', content)
 
         # Verify bottom navigation tabs (Ticket, Lista, Chamada) are not present
         self.assertNotIn('href="/passageiros/"', content)

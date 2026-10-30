@@ -17,3 +17,4 @@ class Migration(migrations.Migration):
             name='unique_doc_per_tipo',
         ),
     ]
+
