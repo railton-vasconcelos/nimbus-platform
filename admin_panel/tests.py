@@ -289,7 +289,7 @@ class CadastroDetailMultiDocTests(TestCase):
         self.client.force_login(self.admin_user)
 
     def test_cadastro_detail_renders_all_files_and_zoom_and_no_navbar(self):
-        url = reverse('admin_panel:admin_cadastro_detail', kwargs={'pk': self.student_perfil.pk})
+        url = reverse('admin_panel:admin_cadastro_detail', kwargs={'perfil_id': self.student_perfil.pk})
         response = self.client.get(url, secure=True)
         self.assertEqual(response.status_code, 200)
 

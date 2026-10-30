@@ -32,7 +32,7 @@ class ProfileEditViewTest(TestCase):
 
     def test_unauthenticated_user_redirected(self):
         """Unauthenticated users should be redirected to login."""
-        response = self.client.post(self.url, {'instituicao': 'UECE', 'curso': 'Direito'})
+        response = self.client.post(self.url, secure=True, data= {'instituicao': 'UECE', 'curso': 'Direito'})
         self.assertEqual(response.status_code, 302)
 
     def test_non_approved_user_forbidden(self):
@@ -40,14 +40,14 @@ class ProfileEditViewTest(TestCase):
         self.perfil.status_analise = 'pendente'
         self.perfil.save()
         self.client.login(username='aluno@test.com', password='testpass123')
-        response = self.client.post(self.url, {'instituicao': 'UECE', 'curso': 'Direito'})
+        response = self.client.post(self.url, secure=True, data= {'instituicao': 'UECE', 'curso': 'Direito'})
         # Middleware redirects pendente users to awaiting review page
         self.assertIn(response.status_code, [302, 403])
 
     def test_get_returns_edit_form(self):
         """GET should return the edit form partial."""
         self.client.login(username='aluno@test.com', password='testpass123')
-        response = self.client.get(self.url)
+        response = self.client.get(self.url, secure=True)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'UFC')
         self.assertContains(response, 'Computação')
@@ -55,7 +55,7 @@ class ProfileEditViewTest(TestCase):
     def test_post_updates_instituicao_and_curso(self):
         """POST should update instituicao and curso fields."""
         self.client.login(username='aluno@test.com', password='testpass123')
-        response = self.client.post(self.url, {
+        response = self.client.post(self.url, secure=True, data= {
             'instituicao': 'UECE',
             'curso': 'Direito',
             'ano_ingresso': '2022.1',
@@ -69,7 +69,7 @@ class ProfileEditViewTest(TestCase):
     def test_post_does_not_change_status_analise(self):
         """POST should NOT alter status_analise."""
         self.client.login(username='aluno@test.com', password='testpass123')
-        self.client.post(self.url, {
+        self.client.post(self.url, secure=True, data= {
             'instituicao': 'IFCE',
             'curso': 'Engenharia',
             'ano_ingresso': '2022.1',
@@ -82,7 +82,7 @@ class ProfileEditViewTest(TestCase):
     def test_post_invalid_data_returns_form_with_errors(self):
         """POST with empty fields should return form errors."""
         self.client.login(username='aluno@test.com', password='testpass123')
-        response = self.client.post(self.url, {
+        response = self.client.post(self.url, secure=True, data= {
             'instituicao': '',
             'curso': '',
         })
@@ -93,7 +93,7 @@ class ProfileEditViewTest(TestCase):
     def test_post_does_not_change_other_fields(self):
         """POST should not alter nome_completo, cpf, or other fields."""
         self.client.login(username='aluno@test.com', password='testpass123')
-        self.client.post(self.url, {
+        self.client.post(self.url, secure=True, data= {
             'instituicao': 'UECE',
             'curso': 'Direito',
         })
@@ -222,7 +222,7 @@ class MultiDocumentOnboardingTest(TestCase):
             f'doc_{self.tipo_mat.pk}': [mat_pdf],
         }
 
-        response = self.client.post(self.url, post_data)
+        response = self.client.post(self.url, secure=True, data= post_data)
         self.assertEqual(response.status_code, 302)
 
         docs_rg = DocumentoAluno.objects.filter(perfil=self.perfil, tipo_documento=self.tipo_rg)
@@ -264,7 +264,7 @@ class MultiDocumentOnboardingTest(TestCase):
             f'doc_{self.tipo_rg.pk}': [novo_rg_frente, novo_rg_verso],
         }
 
-        response_resubmit = self.client.post(self.url, post_data_resubmit)
+        response_resubmit = self.client.post(self.url, secure=True, data= post_data_resubmit)
         self.assertEqual(response_resubmit.status_code, 302)
 
         docs_rg_after = DocumentoAluno.objects.filter(perfil=self.perfil, tipo_documento=self.tipo_rg)
