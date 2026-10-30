@@ -160,7 +160,7 @@ class MultiDocumentOnboardingTest(TestCase):
         DocumentoAluno.objects.all().delete()
 
         inst = Instituicao.objects.create(nome='UFC', ativo=True)
-        Curso.objects.create(nome='Engenharia', ativo=True, instituicao=inst)
+        Curso.objects.create(nome='Engenharia', ativo=True)
 
         self.tipo_rg = TipoDocumento.objects.create(
             nome='Identidade (RG)',
