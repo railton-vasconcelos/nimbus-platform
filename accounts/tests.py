@@ -154,10 +154,13 @@ class MultiDocumentOnboardingTest(TestCase):
     """Testa upload de multiplos arquivos por tipo de documento e reenvio apos reprovacao."""
 
     def setUp(self):
-        from core.models import TipoDocumento
+        from core.models import TipoDocumento, Instituicao, Curso
         from accounts.models import DocumentoAluno
         TipoDocumento.objects.all().delete()
         DocumentoAluno.objects.all().delete()
+
+        inst = Instituicao.objects.create(nome='UFC', ativo=True)
+        Curso.objects.create(nome='Engenharia', ativo=True, instituicao=inst)
 
         self.tipo_rg = TipoDocumento.objects.create(
             nome='Identidade (RG)',
