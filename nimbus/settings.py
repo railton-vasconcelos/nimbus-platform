@@ -42,7 +42,6 @@ elif DEBUG:
     CSRF_TRUSTED_ORIGINS = [
         'http://localhost:8000',
         'http://127.0.0.1:8000',
-        'http://192.168.3.36:8000',
     ]
 
 # Application definition
@@ -163,7 +162,7 @@ EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = True
 
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Nimbus <nimbuspentecoste@gmail.com>')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Nimbus <noreply@example.com>')
 SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000')
 
 # Login URLs

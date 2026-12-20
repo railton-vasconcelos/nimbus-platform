@@ -3,7 +3,7 @@
   "appName": "Nimbus",
   "webDir": "www",
   "server": {
-    "url": "https://nimbus.atlab.ufc.br",
+    "url": "https://nimbus.example.com",
     "cleartext": false
   },
   "android": {
